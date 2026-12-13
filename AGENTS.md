@@ -196,7 +196,6 @@ A deprecated local tool sets `deprecated=True`.
 
 ```bash
 docker compose up -d                 # db / backend:8000 / networkx-api:8001 / frontend:5173
-                                     # reloads on save, migrates at start (ADR 0066)
 scripts/local/start.sh               # non-Docker macOS runner (state under .local/)
 
 cd backend       && pytest
