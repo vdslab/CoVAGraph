@@ -119,3 +119,55 @@ async def test_restore_tool_writes_back_draws_and_records_a_new_version(db, chat
     assert db.get(models.Chat, chat.id).visualization_state == DRAWING
     missing = await local_tools.execute_local_tool("view_restore", {"version": 9}, ctx)
     assert "does not exist" in missing["error"]
+
+
+WEBP = b"RIFF\x10\x00\x00\x00WEBPVP8 " + b"\x00" * 8
+PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 8
+
+
+def _version(db, chat, number):
+    version = models.ViewVersion(
+        chat_id=chat.id,
+        network_id=chat.network_id,
+        number=number,
+        source="turn",
+        snapshot=_snapshot(),
+        content_hash=str(number),
+    )
+    db.add(version)
+    db.commit()
+    return version
+
+
+def test_save_image_stores_a_picture_of_the_latest_version_once(db, chat):  # noqa: F811
+    _version(db, chat, 1)
+    _version(db, chat, 2)
+    with pytest.raises(view_versions.ImageError) as older:
+        view_versions.save_image(db, chat.id, 1, WEBP, "image/webp")
+    assert older.value.status == 409
+
+    saved = view_versions.save_image(db, chat.id, 2, WEBP, "image/webp")
+    assert saved.image == WEBP and saved.image_type == "image/webp"
+    assert view_versions.describe(db, saved)["has_image"] is True
+
+    with pytest.raises(view_versions.ImageError) as again:
+        view_versions.save_image(db, chat.id, 2, PNG, "image/png")
+    assert again.value.status == 409
+    assert view_versions.get(db, chat.id, 2).image == WEBP
+
+
+@pytest.mark.parametrize(
+    "data, content_type, status",
+    [
+        (WEBP, "image/gif", 415),
+        (b"", "image/png", 413),
+        (PNG, "image/webp", 422),
+        (WEBP, "image/webp", 404),
+    ],
+)
+def test_save_image_rejects_what_it_cannot_store(db, chat, data, content_type, status):  # noqa: F811
+    if status != 404:
+        _version(db, chat, 1)
+    with pytest.raises(view_versions.ImageError) as error:
+        view_versions.save_image(db, chat.id, 1, data, content_type)
+    assert error.value.status == status

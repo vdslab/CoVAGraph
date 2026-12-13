@@ -103,7 +103,11 @@ _PROTOCOL_TOOLS = (
     ),
     ToolDefinition(
         name="list_resources",
-        description="Lists all available resources on the MCP server.",
+        description=(
+            "Lists the MCP server's resources. Every network resource is a URI "
+            "template (e.g. network://{network_id}/metadata): fill in the "
+            "placeholders, then call read_resource with the result."
+        ),
         parameters={
             "type": "object",
             "properties": {},
@@ -346,8 +350,14 @@ async def _read_resource_as_tool(session: ClientSession, uri: str) -> dict:
 
 
 async def _list_resources_as_tool(session: ClientSession) -> dict:
-    """The `list_resources` protocol tool."""
+    """The `list_resources` protocol tool: fixed resources and URI templates.
+
+    MCP lists a resource with a placeholder (`network://{network_id}/...`)
+    only under `resources/templates/list`, and every resource this server
+    has is one, so `resources/list` alone would answer with nothing.
+    """
     result = await session.list_resources()
+    templates = await session.list_resource_templates()
     return {
         "resources": [
             {
@@ -357,7 +367,16 @@ async def _list_resources_as_tool(session: ClientSession) -> dict:
                 "mimeType": r.mime_type,
             }
             for r in result.resources
-        ]
+        ],
+        "resource_templates": [
+            {
+                "uriTemplate": t.uri_template,
+                "name": t.name,
+                "description": t.description,
+                "mimeType": t.mime_type,
+            }
+            for t in templates.resource_templates
+        ],
     }
 
 

@@ -70,3 +70,6 @@
 | [0061](./0061-interaction-ui-inline-in-conversation.md) | 操作 UI を会話の流れの中に出す（タブをやめる） | 採用 |
 | [0062](./0062-layout-preview-sampling.md) | レイアウトプレビューの標本を、ネットワーク全体の形が残るように取る | 採用 |
 | [0063](./0063-vertex-pricing-and-hydrogen-default.md) | Gemini の単価は Vertex の料金表を正とし、既定モデルを Gemini 4 Hydrogen にする | 採用 |
+| [0064](./0064-view-version-images.md) | 表示の版に、その時点の図の画像を残す | 採用 |
+| [0065](./0065-usage-export.md) | トークン使用量の詳細を JSON で書き出す隠し機能を置く | 採用 |
+| [0066](./0066-dev-reload-and-startup-migration.md) | 開発用の Docker では、保存で再起動し、起動のたびにマイグレーションを適用する | 採用 |

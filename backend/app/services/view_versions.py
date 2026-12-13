@@ -22,6 +22,13 @@ logger = get_logger(__name__)
 THUMBNAIL_NODES = 200
 THUMBNAIL_EDGES = 400
 
+# A picture of the canvas the browser sends once per version (ADR 0064).
+MAX_IMAGE_BYTES = 3 * 1024 * 1024
+_IMAGE_SIGNATURES = {
+    "image/png": lambda data: data.startswith(b"\x89PNG\r\n\x1a\n"),
+    "image/webp": lambda data: data[:4] == b"RIFF" and data[8:12] == b"WEBP",
+}
+
 # Calls that change what the canvas shows. Read-only `visualization_get_*`
 # calls change nothing, and the content hash drops them anyway.
 _DRAWING_LOCAL_TOOLS = frozenset({"apply_parameter_tuning", "view_restore"})
@@ -173,6 +180,7 @@ def describe(db: Session, version: models.ViewVersion) -> Dict[str, Any]:
         "layout": snapshot.get("layout_name"),
         "styles": sorted(channel for channel, config in styles.items() if config),
         "made_by": _summary(db, version),
+        "has_image": version.image_type is not None,
         "created_at": version.created_at.isoformat() if version.created_at else None,
     }
 
@@ -196,6 +204,44 @@ def get(db: Session, chat_id: int, number: int) -> Optional[models.ViewVersion]:
         )
         .first()
     )
+
+
+class ImageError(Exception):
+    """A picture that cannot be stored; `status` is the HTTP status to answer."""
+
+    def __init__(self, message: str, status: int = 422):
+        super().__init__(message)
+        self.status = status
+
+
+def save_image(
+    db: Session, chat_id: int, number: int, data: bytes, content_type: str
+) -> models.ViewVersion:
+    """Store the picture of version `number`, once (ADR 0064).
+
+    Only the chat's latest version takes a picture: that is the display the
+    canvas shows, so the picture cannot belong to another version.
+    """
+    content_type = (content_type or "").split(";")[0].strip().lower()
+    check = _IMAGE_SIGNATURES.get(content_type)
+    if check is None:
+        raise ImageError(f"Unsupported image type {content_type!r}", 415)
+    if not data or len(data) > MAX_IMAGE_BYTES:
+        raise ImageError("The image is empty or larger than allowed", 413)
+    if not check(data):
+        raise ImageError("The image does not match its type")
+    version = get(db, chat_id, number)
+    if version is None:
+        raise ImageError(f"Version {number} does not exist in this chat.", 404)
+    newest = latest(db, chat_id)
+    if newest is None or newest.number != number:
+        raise ImageError("Only the latest version can take a picture", 409)
+    if version.image_type is not None:
+        raise ImageError("This version already has a picture", 409)
+    version.image = data
+    version.image_type = content_type
+    db.commit()
+    return version
 
 
 class RestoreError(Exception):

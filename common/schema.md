@@ -264,6 +264,8 @@ erDiagram
         INTEGER restored_from "nullable"
         JSON snapshot
         JSON thumbnail "nullable"
+        LARGE_BINARY image "nullable"
+        STRING image_type "nullable"
         STRING content_hash
         DATETIME created_at "nullable"
     }

@@ -1651,6 +1651,20 @@
   background: var(--md-sys-color-surface-container-low);
 }
 
+.view-thumbnail--image {
+  width: 240px;
+  max-height: 180px;
+  object-fit: contain;
+  border: 1px solid var(--md-sys-color-outline-subtle);
+  background: #ffffff;
+}
+
+.view-thumbnail__note {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
 .view-thumbnail--loading {
   border-radius: 6px;
   background: var(--md-sys-color-surface-container);

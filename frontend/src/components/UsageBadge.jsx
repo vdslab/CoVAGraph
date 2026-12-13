@@ -12,6 +12,7 @@ import {
   formatTotalCost,
 } from '../utils/usageFormat';
 import './usage/usage.css';
+import { downloadUsageOnAltClick } from '../utils/usageExport';
 
 const POPOVER_WIDTH = 420;
 const VIEWPORT_GUTTER = 16;
@@ -137,7 +138,8 @@ const UsageBadge = () => {
 
   if (totalTokens === 0) return null;
 
-  const toggle = () => {
+  const toggle = (event) => {
+    if (downloadUsageOnAltClick(event, chatId)) return;
     if (!open) fetchChatUsage().catch(() => {});
     setOpen(!open);
   };

@@ -6,6 +6,7 @@ import { formatCost, formatTokenCount } from '../../utils/usageFormat';
 import { fillDays } from '../../utils/usageDays';
 import DailyChart from './DailyChart';
 import UsageTable from './UsageTable';
+import { downloadUsageOnAltClick } from '../../utils/usageExport';
 
 const PERIODS = [
   { id: '7', label: 'Last 7 days', params: { days: 7 } },
@@ -48,7 +49,8 @@ const UsageTab = () => {
   return (
     <section className="settings-section" aria-labelledby="settings-usage">
       <div className="settings-toolbar">
-        <h3 id="settings-usage" className="settings-section__title">Token usage</h3>
+        <h3 id="settings-usage" className="settings-section__title"
+          onClick={(event) => downloadUsageOnAltClick(event)}>Token usage</h3>
         <select className="input settings-toolbar__select" value={period}
           onChange={(e) => setPeriod(e.target.value)} aria-label="Period">
           {PERIODS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}

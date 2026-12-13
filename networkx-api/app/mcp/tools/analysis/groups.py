@@ -6,13 +6,13 @@ from pydantic import Field
 
 from app.core.database import get_db_context
 from app.core.decorators import handle_tool_errors
-from app.core.mcp import mcp
+from app.core.mcp import READ_ONLY, mcp
 from app.logic import exploration
 
 NetworkId = Annotated[int, Field(description="ID of the network to query.")]
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @handle_tool_errors
 def analysis_attribute_distribution(
     network_id: NetworkId,
@@ -54,7 +54,7 @@ def analysis_attribute_distribution(
         )
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @handle_tool_errors
 def analysis_group_connectivity(
     network_id: NetworkId,

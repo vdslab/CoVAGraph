@@ -1,4 +1,5 @@
 import os
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -7,15 +8,24 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
 
 from app.api.v1.endpoints import auth, chat, networks, users
+from app.core import migrations
 from app.core.database import is_lock_timeout
 from app.core.logging import get_logger
 from app.middleware.logging import LoggingMiddleware
 
 logger = get_logger(__name__)
 
-# Database schema is managed exclusively by Alembic (see backend/alembic/),
-# which runs via `alembic upgrade head` before this app starts (see
-# docker-compose.yml / backend/Dockerfile). Do not create tables here.
+# Database schema is managed exclusively by Alembic (see backend/alembic/).
+# In Docker development it runs at startup, on every reload (ADR 0066);
+# backend/Dockerfile and the other compose files run it before uvicorn.
+# Do not create tables here.
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    if migrations.enabled():
+        migrations.upgrade_to_head()
+    yield
 
 # Create FastAPI app with Swagger UI configuration
 app = FastAPI(
@@ -25,6 +35,7 @@ app = FastAPI(
         "clients (Bearer tokens)."
     ),
     version="1.0.0",
+    lifespan=lifespan,
     swagger_ui_parameters={
         "persistAuthorization": True,  # Remember authorization between refreshes
         "tryItOutEnabled": True,  # Enable testing endpoints directly from Swagger

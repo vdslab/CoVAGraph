@@ -150,6 +150,15 @@ export const listViewVersions = (chatId) => api.get(`/chat/${chatId}/view-versio
 export const getViewVersionThumbnail = (chatId, number) =>
   api.get(`/chat/${chatId}/view-versions/${number}/thumbnail`);
 
+// A picture of the canvas for a version, sent once (ADR 0064)
+export const putViewVersionImage = (chatId, number, blob) =>
+  api.put(`/chat/${chatId}/view-versions/${number}/image`, blob, {
+    headers: { 'Content-Type': blob.type },
+  });
+
+export const viewVersionImageUrl = (chatId, number) =>
+  `/api/chat/${chatId}/view-versions/${number}/image`;
+
 export const restoreViewVersion = (chatId, number) =>
   api.post(`/chat/${chatId}/view-versions/${number}/restore`);
 
@@ -161,6 +170,11 @@ export const applyParameterTuning = (chatId, tuningId, values) =>
 
 // Token usage and estimated cost of every LLM task in a chat
 export const getChatUsage = (chatId) => api.get(`/chat/${chatId}/usage`);
+
+// Detailed usage as a JSON file, per call and with the tools run (ADR 0065)
+export const exportChatUsage = (chatId) =>
+  api.get(`/chat/${chatId}/usage/export`, { responseType: 'blob' });
+export const exportUserUsage = () => api.get('/users/me/usage/export', { responseType: 'blob' });
 
 // Current user's settings, usage report and password
 export const getUserSettings = () => api.get('/users/me/settings');
