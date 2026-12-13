@@ -10,7 +10,12 @@ const PILL = {
   gap: '6px',
 };
 
-const stamp = () => new Date().toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-');
+// Local time, as the user reads their clock: 20261213-153149.
+const stamp = (now = new Date()) => {
+  const two = (n) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}${two(now.getMonth() + 1)}${two(now.getDate())}-`
+    + `${two(now.getHours())}${two(now.getMinutes())}${two(now.getSeconds())}`;
+};
 
 /** Download the whole drawing as PNG or WebP (ADR 0064). */
 const ImageDownload = ({ chatId }) => {
