@@ -30,6 +30,8 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
+      args:
+        PREFER_IPV6: ${PREFER_IPV6_GAI_CONF:+1}
     container_name: graphvis-backend
     logging: *default-logging
     # Set DISABLE_CONTAINER_IPV6=1 in .env on networks where the container's
@@ -73,7 +75,10 @@ services:
       - GOOGLE_APPLICATION_CREDENTIALS=/app/application_default_credentials.json
       - COOKIE_SECURE=${COOKIE_SECURE:-}
       - LOG_LEVEL=${LOG_LEVEL:-}
-    command: ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --timeout-keep-alive ${KEEP_ALIVE_TIMEOUT:-86400}"]
+      - MIGRATE_ON_STARTUP=1
+    # Reloads on a saved .py change in app/, common/ or alembic/, and applies
+    # any new migration at each start (MIGRATE_ON_STARTUP, ADR 0066).
+    command: ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port 8000 --timeout-keep-alive ${KEEP_ALIVE_TIMEOUT:-86400} --reload --reload-dir app --reload-dir common --reload-dir alembic"]
     depends_on:
       db:
         condition: service_healthy
@@ -124,6 +129,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    # Reloads on a saved .py change in app/ or common/ (ADR 0066).
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8001", "--timeout-keep-alive", "60", "--reload", "--reload-dir", "app", "--reload-dir", "common"]
     restart: always
     volumes:
       - ./networkx-api:/app

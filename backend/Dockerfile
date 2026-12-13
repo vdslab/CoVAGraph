@@ -3,7 +3,12 @@ FROM python:3.12.16-slim-bookworm
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 
-COPY backend/gai.conf /etc/gai.conf
+# pip prefers IPv6 only when .env asks for it (PREFER_IPV6_GAI_CONF), as the
+# running container does; on networks with broken IPv6 the baked-in file
+# made every build time out on PyPI.
+ARG PREFER_IPV6=
+COPY backend/gai.conf /tmp/gai.conf
+RUN if [ -n "$PREFER_IPV6" ]; then cp /tmp/gai.conf /etc/gai.conf; fi
 COPY backend/requirements.lock .
 RUN pip install --no-cache-dir --require-hashes -r requirements.lock
 

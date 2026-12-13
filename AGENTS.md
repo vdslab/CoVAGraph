@@ -203,6 +203,11 @@ cd networkx-api  && python -m pytest
 cd frontend      && npm run test:ci && npm run lint
 ```
 
+In Docker, backend and networkx-api reload on a saved `.py` change, and the
+backend applies new migrations each time it starts (ADR 0066); a failed
+migration keeps it down, with the reason in `docker compose logs backend`.
+Changing a `requirements.txt` still needs `docker compose build`.
+
 Schema changes need an Alembic revision in `backend/alembic/versions/` and
 `python -m common.schema_doc` (from `backend/`) to regenerate the ER diagram
 `common/schema.md`; a test fails otherwise (ADR 0031). Lint: root

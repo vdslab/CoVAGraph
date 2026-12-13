@@ -70,6 +70,10 @@ Create a subgraph of the largest connected component
 You can switch the LLM provider and model from the selector in the chat UI; the
 choice is remembered per chat.
 
+With Docker, backend and networkx-api reload when a `.py` file is saved, and
+the backend applies new Alembic migrations each time it starts. A changed
+`requirements.txt` still needs `docker compose build backend networkx-api`.
+
 ## Running without Docker
 
 `scripts/local/start.sh` runs the whole stack on macOS without Docker, keeping

@@ -1,5 +1,7 @@
 fastapi
 uvicorn
+# uvicorn --reload uses it to see new files too, e.g. a new migration (ADR 0066)
+watchfiles
 networkx>=3.7,<3.8
 sqlalchemy
 psycopg2-binary
