@@ -7,11 +7,12 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     Integer,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
 )
-from sqlalchemy.orm import declarative_base, relationship
+from sqlalchemy.orm import declarative_base, deferred, relationship
 from sqlalchemy.sql import func
 
 Base = declarative_base()
@@ -515,6 +516,8 @@ class ViewVersion(Base):
 
     `snapshot` is what restoring writes back (styles, layout, coordinates);
     `thumbnail` is a thinned copy of the drawing, only for looking at.
+    `image` is a picture of the canvas the browser sent once (ADR 0064);
+    it is loaded only when asked for.
     Restoring records a new version; versions are never rewritten.
     """
 
@@ -540,5 +543,7 @@ class ViewVersion(Base):
     restored_from = Column(Integer, nullable=True)
     snapshot = Column(JSON, nullable=False)
     thumbnail = Column(JSON, nullable=True)
+    image = deferred(Column(LargeBinary, nullable=True))
+    image_type = Column(String(32), nullable=True)  # image/webp | image/png
     content_hash = Column(String(64), nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())

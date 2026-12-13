@@ -363,6 +363,49 @@ def get_view_version_thumbnail(
     return {**view_versions.describe(db, version), "thumbnail": version.thumbnail}
 
 
+@router.put("/{chat_id}/view-versions/{number}/image", status_code=204)
+async def put_view_version_image(
+    chat_id: int,
+    number: int,
+    request: Request,
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(database.get_db),
+):
+    """Store a picture of the canvas for the latest version, once (ADR 0064).
+
+    The body is the image itself (image/webp or image/png).
+    """
+    data = await request.body()  # read before the transaction starts (ADR 0038)
+    verify_chat_ownership(chat_id, current_user.id, db)
+    try:
+        view_versions.save_image(
+            db, chat_id, number, data, request.headers.get("content-type", "")
+        )
+    except view_versions.ImageError as exc:
+        db.rollback()
+        raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
+    return Response(status_code=204)
+
+
+@router.get("/{chat_id}/view-versions/{number}/image")
+def get_view_version_image(
+    chat_id: int,
+    number: int,
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(database.get_db),
+):
+    """The picture of version `number`; a version's picture never changes."""
+    verify_chat_ownership(chat_id, current_user.id, db)
+    version = view_versions.get(db, chat_id, number)
+    if version is None or version.image_type is None:
+        raise HTTPException(status_code=404, detail="This version has no picture")
+    return Response(
+        content=version.image,
+        media_type=version.image_type,
+        headers={"Cache-Control": "private, max-age=31536000, immutable"},
+    )
+
+
 @router.post("/{chat_id}/view-versions/{number}/restore")
 async def restore_view_version(
     chat_id: int,
