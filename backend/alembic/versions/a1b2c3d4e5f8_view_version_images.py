@@ -1,7 +1,7 @@
 """Pictures of the canvas on view versions (ADR 0064).
 
 Revision ID: a1b2c3d4e5f8
-Revises: f7a1b2c3d4e5
+Revises: e3f4a5b6c7d8
 """
 
 from typing import Sequence, Union
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "a1b2c3d4e5f8"
-down_revision: Union[str, Sequence[str], None] = "f7a1b2c3d4e5"
+down_revision: Union[str, Sequence[str], None] = "e3f4a5b6c7d8"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
