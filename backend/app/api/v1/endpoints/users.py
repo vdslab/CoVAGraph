@@ -2,12 +2,13 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from app import schemas
 from app.api.v1.endpoints.auth import get_current_user
 from app.core import database
-from app.services import usage_report
+from app.services import usage_export, usage_report
 from app.services.llm.catalog import get_available_provider_catalog
 from common import models
 
@@ -75,3 +76,15 @@ def read_usage(
     """The current user's LLM usage: totals, and per model, chat and day."""
     since = None if all_time else datetime.now(timezone.utc) - timedelta(days=days)
     return usage_report.user_usage(db, current_user.id, since=since, tz=tz)
+
+
+@router.get("/me/usage/export")
+def export_usage(
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(database.get_db),
+):
+    """Detailed usage of every chat of the current user as a JSON download (ADR 0065)."""
+    return JSONResponse(
+        usage_export.export(db, current_user.id),
+        headers={"Content-Disposition": 'attachment; filename="usage-all.json"'},
+    )

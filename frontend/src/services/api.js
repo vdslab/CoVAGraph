@@ -171,6 +171,11 @@ export const applyParameterTuning = (chatId, tuningId, values) =>
 // Token usage and estimated cost of every LLM task in a chat
 export const getChatUsage = (chatId) => api.get(`/chat/${chatId}/usage`);
 
+// Detailed usage as a JSON file, per call and with the tools run (ADR 0065)
+export const exportChatUsage = (chatId) =>
+  api.get(`/chat/${chatId}/usage/export`, { responseType: 'blob' });
+export const exportUserUsage = () => api.get('/users/me/usage/export', { responseType: 'blob' });
+
 // Current user's settings, usage report and password
 export const getUserSettings = () => api.get('/users/me/settings');
 

@@ -10,6 +10,7 @@ from fastapi import (
     Response,
     UploadFile,
 )
+from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 from sse_starlette.sse import EventSourceResponse
 
@@ -23,6 +24,7 @@ from app.services import (
     sample_networks,
     turn_service,
     upload_service,
+    usage_export,
     usage_report,
     view_versions,
 )
@@ -109,6 +111,22 @@ def get_chat_usage(
     """Token usage and estimated cost of every LLM task in this chat, oldest first."""
     verify_chat_ownership(chat_id, current_user.id, db)
     return usage_report.chat_usage(db, chat_id)
+
+
+@router.get("/{chat_id}/usage/export")
+def export_chat_usage(
+    chat_id: int,
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(database.get_db),
+):
+    """Detailed usage of this chat as a JSON download (ADR 0065)."""
+    verify_chat_ownership(chat_id, current_user.id, db)
+    return JSONResponse(
+        usage_export.export(db, current_user.id, chat_id=chat_id),
+        headers={
+            "Content-Disposition": f'attachment; filename="usage-chat{chat_id}.json"'
+        },
+    )
 
 
 @router.get("/{chat_id}/export")
