@@ -6,7 +6,7 @@ from pydantic import Field
 
 from app.core.database import get_db_context
 from app.core.decorators import handle_tool_errors
-from app.core.mcp import mcp
+from app.core.mcp import READ_ONLY, mcp
 from app.logic import centrality, edit, exploration, search
 from app.logic import filter as filter_logic
 from app.logic.exploration import MAX_COMPARED_NODES
@@ -17,7 +17,7 @@ from app.schemas.filter import AttributeCondition
 logger = logging.getLogger(__name__)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @handle_tool_errors
 def node_search(
     network_id: NetworkId,
@@ -49,7 +49,7 @@ def node_search(
         return json.dumps(results, default=str)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @handle_tool_errors
 def node_get_details(
     network_id: NetworkId,
@@ -77,7 +77,7 @@ def node_get_details(
         return json.dumps(result, default=str)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @handle_tool_errors
 def node_get_top_ranked(
     network_id: NetworkId,
@@ -114,7 +114,7 @@ def node_get_top_ranked(
         )
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @handle_tool_errors
 def node_filter(
     network_id: NetworkId,
@@ -158,7 +158,7 @@ def node_filter(
         )
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @handle_tool_errors
 def node_get_neighbors(
     network_id: NetworkId,
@@ -250,7 +250,7 @@ def node_get_neighbors(
         )
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @handle_tool_errors
 def node_common_neighbors(
     network_id: NetworkId,
@@ -275,7 +275,7 @@ def node_common_neighbors(
         return exploration.common_neighbors(network_id, db, node_a, node_b, limit)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @handle_tool_errors
 def node_compare(
     network_id: NetworkId,

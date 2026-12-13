@@ -7,7 +7,7 @@ from pydantic import Field
 
 from app.core.database import get_db_context
 from app.core.decorators import handle_tool_errors
-from app.core.mcp import mcp
+from app.core.mcp import READ_ONLY, mcp
 from app.logic import exploration, paths
 
 NetworkId = Annotated[int, Field(description="ID of the network to query.")]
@@ -28,7 +28,7 @@ Method = Annotated[
 ]
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @handle_tool_errors
 def analysis_shortest_path(
     network_id: NetworkId,
@@ -106,7 +106,7 @@ def analysis_single_source_distances(
         )
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @handle_tool_errors
 def analysis_has_path(
     network_id: NetworkId,
@@ -122,7 +122,7 @@ def analysis_has_path(
         return paths.has_path(network_id, source_node_id, target_node_id, db)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @handle_tool_errors
 def analysis_k_shortest_paths(
     network_id: NetworkId,

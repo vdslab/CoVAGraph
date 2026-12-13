@@ -6,7 +6,7 @@ from pydantic import Field
 
 from app.core.database import get_db_context
 from app.core.decorators import handle_tool_errors
-from app.core.mcp import mcp
+from app.core.mcp import READ_ONLY, mcp
 from app.logic import structure_metrics
 
 NetworkId = Annotated[int, Field(description="Network to measure.")]
@@ -119,7 +119,7 @@ def analysis_edge_betweenness(
         )
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @handle_tool_errors
 def analysis_modularity(
     network_id: NetworkId,
@@ -156,7 +156,7 @@ def analysis_modularity(
         )
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @handle_tool_errors
 def analysis_assortativity(
     network_id: NetworkId,

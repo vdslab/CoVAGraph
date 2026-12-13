@@ -196,17 +196,13 @@ A deprecated local tool sets `deprecated=True`.
 
 ```bash
 docker compose up -d                 # db / backend:8000 / networkx-api:8001 / frontend:5173
+                                     # reloads on save, migrates at start (ADR 0066)
 scripts/local/start.sh               # non-Docker macOS runner (state under .local/)
 
 cd backend       && pytest
 cd networkx-api  && python -m pytest
 cd frontend      && npm run test:ci && npm run lint
 ```
-
-In Docker, backend and networkx-api reload on a saved `.py` change, and the
-backend applies new migrations each time it starts (ADR 0066); a failed
-migration keeps it down, with the reason in `docker compose logs backend`.
-Changing a `requirements.txt` still needs `docker compose build`.
 
 Schema changes need an Alembic revision in `backend/alembic/versions/` and
 `python -m common.schema_doc` (from `backend/`) to regenerate the ER diagram

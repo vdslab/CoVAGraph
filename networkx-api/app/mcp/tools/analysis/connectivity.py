@@ -6,7 +6,7 @@ from pydantic import Field
 
 from app.core.database import get_db_context
 from app.core.decorators import handle_tool_errors
-from app.core.mcp import mcp
+from app.core.mcp import READ_ONLY, mcp
 from app.logic import connectivity
 
 NetworkId = Annotated[int, Field(description="ID of the network to analyze.")]
@@ -129,7 +129,7 @@ def analysis_articulation_points(network_id: NetworkId, limit: ListLimit = 50) -
         return connectivity.articulation_points(network_id, db, limit, save=True)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @handle_tool_errors
 def analysis_transitivity(network_id: NetworkId) -> dict:
     """Return global unweighted triangle closure for an undirected graph.

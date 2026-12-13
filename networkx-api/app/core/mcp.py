@@ -5,8 +5,15 @@ import inspect
 
 import anyio
 from mcp.server import MCPServer
+from mcp.types import ToolAnnotations
 
 TOOL_THREADS = anyio.CapacityLimiter(4)
+
+# For a tool that changes nothing a user could see: no stored attribute,
+# style, layout or network. Filling in a cached `measurement` or `description`
+# on first read (`logic/attributes/stats.py`) does not count; that value is
+# the same whether or not it was saved.
+READ_ONLY = ToolAnnotations(read_only_hint=True)
 
 
 class GraphMCPServer(MCPServer):

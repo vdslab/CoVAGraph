@@ -6,7 +6,7 @@ from pydantic import Field
 
 from app.core.database import get_db_context
 from app.core.decorators import handle_tool_errors
-from app.core.mcp import mcp
+from app.core.mcp import READ_ONLY, mcp
 from app.logic import filter as filter_logic
 from app.logic import network_metadata, subgraph
 from app.mcp.tools.params import NetworkId
@@ -15,7 +15,7 @@ from app.schemas.filter import AttributeCondition, Range
 logger = logging.getLogger(__name__)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @handle_tool_errors
 def subgraph_list(
     network_id: Annotated[int, Field(description="The ID of the parent network.")],

@@ -11,7 +11,7 @@ from pydantic import Field
 
 from app.core.database import get_db_context
 from app.core.decorators import handle_tool_errors
-from app.core.mcp import mcp
+from app.core.mcp import READ_ONLY, mcp
 from app.logic.layout_optimizer import suggest_parameters
 from app.logic.layouts.profile import (
     profile_graph,
@@ -26,7 +26,7 @@ from app.logic.utils.graph_builder import (
 from app.mcp.tools.params import NetworkId
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @handle_tool_errors
 def layout_profile(
     network_id: NetworkId,
@@ -56,7 +56,7 @@ def layout_profile(
         }
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @handle_tool_errors
 def layout_suggest_parameters(
     network_id: NetworkId,

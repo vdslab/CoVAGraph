@@ -4,11 +4,11 @@ from pydantic import Field
 
 from app.core.database import get_db_context
 from app.core.decorators import handle_tool_errors
-from app.core.mcp import mcp
+from app.core.mcp import READ_ONLY, mcp
 from app.logic import reduction
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @handle_tool_errors
 def subgraph_suggest_reduction(
     network_id: Annotated[int, Field(description="The ID of the network to shrink.")],

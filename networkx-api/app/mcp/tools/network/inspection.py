@@ -6,14 +6,14 @@ from pydantic import Field
 
 from app.core.database import get_db_context
 from app.core.decorators import handle_tool_errors
-from app.core.mcp import mcp
+from app.core.mcp import READ_ONLY, mcp
 from app.logic import network_metadata
 from app.mcp.tools.params import NetworkId
 
 logger = logging.getLogger(__name__)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @handle_tool_errors
 def network_list_all() -> str:
     """
@@ -50,7 +50,7 @@ def network_list_all() -> str:
         return json.dumps(result, default=str)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @handle_tool_errors
 def network_get_info(
     network_id: NetworkId,
@@ -69,7 +69,7 @@ def network_get_info(
         return json.dumps({**structure, **metadata}, default=str)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @handle_tool_errors
 def network_list_node_attributes(
     network_id: NetworkId,
@@ -96,7 +96,7 @@ def network_list_node_attributes(
         )
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @handle_tool_errors
 def network_list_edge_attributes(
     network_id: NetworkId,

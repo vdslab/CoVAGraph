@@ -5,7 +5,7 @@ from pydantic import Field
 
 from app.core.database import get_db_context
 from app.core.decorators import handle_tool_errors
-from app.core.mcp import mcp
+from app.core.mcp import READ_ONLY, mcp
 from app.logic import visualization_builder
 from app.logic.attributes import load_node_attribute_values
 from app.logic.drawing_description import MAX_CATEGORIES, describe_drawing
@@ -56,7 +56,7 @@ def visualization_generate(
         return visualization_builder.drawing_receipt(vis_data)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @handle_tool_errors
 def visualization_get_state(
     network_id: NetworkId,
@@ -74,7 +74,7 @@ def visualization_get_state(
         return visualization_builder.get_current_visualization(db, network_id)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @handle_tool_errors
 def visualization_describe(
     network_id: NetworkId,
