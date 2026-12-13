@@ -8,6 +8,7 @@ import {
   placeLabels,
   viewportTransform,
 } from '../utils/graphView';
+import { registerGraphExporter } from '../utils/graphImage';
 
 // Edges are drawn translucent so dense regions read as density; a highlighted
 // edge is the exception the user is meant to see.
@@ -243,6 +244,44 @@ const NetworkGraph = memo(({
         frame = requestAnimationFrame(() => layoutLabels(event.transform));
       });
 
+    // A picture is the whole drawing, unzoomed, `outWidth` pixels wide
+    // (ADR 0064): the same elements, with labels thinned for that size.
+    const unregisterExporter = registerGraphExporter((outWidth) => {
+      const source = svgRef.current;
+      if (!source) return null;
+      const outHeight = Math.max(1, Math.round((outWidth * box.height) / box.width));
+      const unit = box.width / outWidth; // user units per output pixel
+      const copy = source.cloneNode(true);
+      copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      copy.setAttribute('width', String(outWidth));
+      copy.setAttribute('height', String(outHeight));
+      copy.removeAttribute('style');
+      copy.querySelector('g.graph-content')?.removeAttribute('transform');
+      const visible = placeLabels(
+        candidates,
+        (d) => [d.x / unit, (d.y - nodeRadius(d)) / unit],
+        { fontPx, maxLength },
+      );
+      const originals = source.querySelectorAll('g.graph-labels text');
+      const copies = copy.querySelectorAll('g.graph-labels text');
+      originals.forEach((original, i) => {
+        const d = d3.select(original).datum();
+        const text = copies[i];
+        if (!d || !text) return;
+        text.setAttribute('y', String(d.y - nodeRadius(d) - 3 * unit));
+        text.setAttribute('font-size', String(fontPx * unit));
+        text.setAttribute('stroke-width', String(3 * unit));
+        text.setAttribute('font-family', getComputedStyle(source).fontFamily || 'sans-serif');
+        if (visible.has(d.id)) text.removeAttribute('display');
+        else text.setAttribute('display', 'none');
+      });
+      return {
+        svg: new XMLSerializer().serializeToString(copy),
+        width: outWidth,
+        height: outHeight,
+      };
+    });
+
     svg.call(zoom);
     // Restore the previous pan/zoom instead of resetting to identity.
     svg.call(zoom.transform, zoomTransformRef.current);
@@ -264,6 +303,7 @@ const NetworkGraph = memo(({
     
     // Cleanup before this effect runs again, and on unmount
     return () => {
+      unregisterExporter();
       if (frame) cancelAnimationFrame(frame);
       svg.interrupt();
       if (viewportTargetRef.current) {

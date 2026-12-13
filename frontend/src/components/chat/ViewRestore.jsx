@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { History } from 'lucide-react';
+import { viewVersionImageUrl } from '../../services/api';
 import { useViewVersionStore } from '../../stores/viewVersionStore';
 import ViewThumbnail from './ViewThumbnail';
 
@@ -15,10 +16,10 @@ const TEXT = {
 export default function ViewRestore({ version, japanese }) {
   const text = TEXT[japanese ? 'ja' : 'en'];
   const [open, setOpen] = useState(false);
-  const { thumbnails, thumbnail, restore, restoring } = useViewVersionStore();
+  const { chatId, thumbnails, thumbnail, restore, restoring } = useViewVersionStore();
   const show = () => {
     setOpen(true);
-    thumbnail(version.number);
+    if (!version.has_image) thumbnail(version.number);
   };
   const busy = restoring === version.number;
 
@@ -32,7 +33,9 @@ export default function ViewRestore({ version, japanese }) {
       </button>
       {open && (
         <div className="view-restore__popup" role="tooltip">
-          <ViewThumbnail thumbnail={thumbnails[version.number]?.thumbnail} label={text.version(version.number)} />
+          <ViewThumbnail thumbnail={thumbnails[version.number]?.thumbnail}
+            image={version.has_image ? viewVersionImageUrl(chatId, version.number) : null}
+            label={text.version(version.number)} japanese={japanese} />
           <div className="view-restore__caption">
             {text.version(version.number)}
             {version.layout && ` · ${version.layout}`}

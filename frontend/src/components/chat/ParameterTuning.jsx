@@ -3,6 +3,7 @@ import { SlidersHorizontal } from 'lucide-react';
 import { applyParameterTuning, getApiErrorMessage, getParameterTuning } from '../../services/api';
 import { useChatStore } from '../../stores/chatStore';
 import { useNetworkStore } from '../../stores/networkStore';
+import { useViewVersionStore } from '../../stores/viewVersionStore';
 import { useLiveInteraction } from '../../hooks/useLiveInteraction';
 import { formatValue, sameValues, snap } from '../../utils/parameterTuning';
 import { tuningStringsFor } from './tuningStrings';
@@ -88,6 +89,9 @@ export default function ParameterTuning({ tuning }) {
       setCurrent(data.tuning);
       setDraft({ ...data.tuning.values });
       if (data.visualization) setNetworkData(data.visualization);
+      // An apply records a version (ADR 0028); it gets its picture now.
+      const versionStore = useViewVersionStore.getState();
+      versionStore.load(versionStore.chatId);
     } catch (failure) {
       setError(getApiErrorMessage(failure));
     } finally {

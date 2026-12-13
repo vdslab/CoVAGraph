@@ -150,6 +150,15 @@ export const listViewVersions = (chatId) => api.get(`/chat/${chatId}/view-versio
 export const getViewVersionThumbnail = (chatId, number) =>
   api.get(`/chat/${chatId}/view-versions/${number}/thumbnail`);
 
+// A picture of the canvas for a version, sent once (ADR 0064)
+export const putViewVersionImage = (chatId, number, blob) =>
+  api.put(`/chat/${chatId}/view-versions/${number}/image`, blob, {
+    headers: { 'Content-Type': blob.type },
+  });
+
+export const viewVersionImageUrl = (chatId, number) =>
+  `/api/chat/${chatId}/view-versions/${number}/image`;
+
 export const restoreViewVersion = (chatId, number) =>
   api.post(`/chat/${chatId}/view-versions/${number}/restore`);
 

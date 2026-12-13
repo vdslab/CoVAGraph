@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import clsx from 'clsx';
 import { SlidersHorizontal } from 'lucide-react';
 import { MARK_KINDS, MIN_MARKS } from '../../utils/railMarks';
+import { viewVersionImageUrl } from '../../services/api';
 import { useViewVersionStore } from '../../stores/viewVersionStore';
 import ViewThumbnail from './ViewThumbnail';
 
@@ -34,7 +35,7 @@ export default function ConversationRail({ marks, scrollRef, japanese }) {
   const [hidden, setHidden] = useState(() => new Set());
   const [hovered, setHovered] = useState(null);
   const [filterOpen, setFilterOpen] = useState(false);
-  const { thumbnails, thumbnail } = useViewVersionStore();
+  const { chatId, thumbnails, thumbnail } = useViewVersionStore();
 
   const measure = useCallback(() => {
     const scroller = scrollRef.current;
@@ -65,7 +66,7 @@ export default function ConversationRail({ marks, scrollRef, japanese }) {
   };
   const hover = (mark) => {
     setHovered(mark);
-    if (mark?.kind === 'view') thumbnail(mark.version.number);
+    if (mark?.kind === 'view' && !mark.version.has_image) thumbnail(mark.version.number);
   };
   const toggle = (kind) => setHidden((current) => {
     const next = new Set(current);
@@ -114,7 +115,8 @@ export default function ConversationRail({ marks, scrollRef, japanese }) {
           {hovered.kind === 'view' ? (
             <>
               <ViewThumbnail thumbnail={thumbnails[hovered.version.number]?.thumbnail}
-                label={text.version(hovered.version.number)} />
+                image={hovered.version.has_image ? viewVersionImageUrl(chatId, hovered.version.number) : null}
+                label={text.version(hovered.version.number)} japanese={japanese} />
               <div className="conversation-rail__popup-meta">
                 {text.version(hovered.version.number)}
                 {hovered.version.layout && ` · ${hovered.version.layout}`}

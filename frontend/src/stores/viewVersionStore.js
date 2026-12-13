@@ -1,6 +1,15 @@
 import { create } from 'zustand';
-import { getViewVersionThumbnail, listViewVersions, restoreViewVersion } from '../services/api';
+import {
+  getViewVersionThumbnail,
+  listViewVersions,
+  putViewVersionImage,
+  restoreViewVersion,
+} from '../services/api';
+import { VERSION_IMAGE_WIDTH, captureGraph } from '../utils/graphImage';
 import { useNetworkStore } from './networkStore';
+
+// Lets the canvas finish drawing what the latest reply sent before the picture.
+export const CAPTURE_DELAY_MS = 400;
 
 /**
  * The displays this chat showed, numbered (ADR 0028). Shared by the restore
@@ -18,9 +27,41 @@ export const useViewVersionStore = create((set, get) => ({
     if (get().chatId !== chatId) set({ chatId, versions: [], thumbnails: {}, error: '' });
     try {
       const { data } = await listViewVersions(chatId);
-      if (get().chatId === chatId) set({ versions: data });
+      if (get().chatId === chatId) {
+        set({ versions: data });
+        get().captureLatest();
+      }
     } catch {
       // The rail and buttons simply do not appear; the chat still works.
+    }
+  },
+
+  // The latest version is what the canvas shows: give it a picture once
+  // (ADR 0064). Older versions without one keep the drawn thumbnail.
+  capturing: null,
+  captureLatest: async () => {
+    const { chatId, versions, capturing } = get();
+    const latest = versions.at(-1);
+    if (!latest || latest.has_image) return;
+    const key = `${chatId}:${latest.number}`;
+    if (capturing === key) return;
+    set({ capturing: key });
+    try {
+      await new Promise((resolve) => { setTimeout(resolve, CAPTURE_DELAY_MS); });
+      if (get().chatId !== chatId || get().versions.at(-1)?.number !== latest.number) return;
+      const blob = await captureGraph({ format: 'webp', width: VERSION_IMAGE_WIDTH });
+      if (!blob) return;
+      await putViewVersionImage(chatId, latest.number, blob);
+      if (get().chatId !== chatId) return;
+      set({
+        versions: get().versions.map((v) => (
+          v.number === latest.number ? { ...v, has_image: true } : v
+        )),
+      });
+    } catch {
+      // A version without a picture still shows its drawn thumbnail.
+    } finally {
+      if (get().capturing === key) set({ capturing: null });
     }
   },
 
