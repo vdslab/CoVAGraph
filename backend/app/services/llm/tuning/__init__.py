@@ -16,7 +16,13 @@ from .forms import (
     TuningInactive,
     coerce_value,
 )
-from .offer import context_block, offer_hint, offerable_pipeline
+from .offer import (
+    confirmed_block,
+    context_block,
+    offer_hint,
+    offerable_pipeline,
+    unreported_confirmation,
+)
 from .panel import (
     active_tuning,
     confirm,
@@ -47,12 +53,14 @@ __all__ = [
     "apply_from_agent",
     "coerce_value",
     "confirm",
+    "confirmed_block",
     "context_block",
     "is_rendering_tool",
     "is_tunable_tool",
     "latest_confirmed",
     "offer_hint",
     "offerable_pipeline",
+    "unreported_confirmation",
     "present_tuning",
     "serialize_tuning",
 ]

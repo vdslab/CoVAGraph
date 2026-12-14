@@ -948,3 +948,53 @@ def test_style_reset_does_not_foreground_the_old_tuning_pipeline(user_text):
 def test_numeric_tuning_requests_are_not_style_resets():
     assert not tuning.offer._is_style_reset("resolutionを初期値に戻してください")
     assert not tuning.offer._is_style_reset("ノードサイズを2倍にしてください")
+
+
+@pytest.mark.asyncio
+async def test_confirmed_panel_is_reported_once_as_already_applied(db, chat):
+    """Chat 311: the model read the confirmation as a request to apply again."""
+    panel = _offer(db, chat)[0]["parameter_tuning"]
+    row = db.get(models.ParameterTuning, panel["id"])
+    with _remote({"content": "ok"}, PAYLOAD):
+        await tuning.apply(
+            db,
+            row,
+            {f"{LOUVAIN}.resolution": 2.0},
+            source="form",
+            active_network_id=chat.network_id,
+        )
+    user = db.get(models.User, chat.user_id)
+    payload = schemas.ChatProcessRequest(
+        message={"content": "この値で決定"}, parameter_tuning_id=panel["id"]
+    )
+    process_message(chat.id, payload, BackgroundTasks(), user, db)
+
+    def turn_start():
+        ctx = hooks.build_context(
+            hooks.HookEvent.TURN_START,
+            chat_id=chat.id,
+            network_id=chat.network_id,
+            turn_state={},
+            db=db,
+        )
+        inject_active_tuning(ctx)
+        return "\n".join(ctx.context_additions), ctx.turn_state
+
+    block, state = turn_start()
+    assert "Confirmed Parameter Tuning" in block
+    assert f"{LOUVAIN}.resolution = 2.0" in block
+    assert "already shows these values" in block
+    assert "tuning_tools" not in state
+    assert "Confirmed Parameter Tuning" not in turn_start()[0]
+
+    result = await tuning.apply_from_agent(
+        chat.id,
+        db,
+        {
+            "tuning_id": panel["id"],
+            "changes": [{"param": f"{LOUVAIN}.resolution", "value": 2.0}],
+        },
+        _louvain_turn(chat),
+    )
+    assert "already confirmed this panel" in result["error"]
+    assert f"{LOUVAIN}.resolution = 2.0" in result["error"]

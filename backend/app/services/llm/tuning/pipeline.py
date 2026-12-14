@@ -22,6 +22,7 @@ from .forms import (
     TuningExecutionError,
     TuningInactive,
     coerce_value,
+    format_value,
     readable_error,
 )
 from .panel import active_tuning
@@ -228,6 +229,22 @@ async def apply_from_agent(
         row = query.filter_by(id=request.tuning_id).first()
     else:
         row = active_tuning(db, chat_id, chat.network_id)
+    if row is None and request.tuning_id:
+        closed = (
+            db.query(models.ParameterTuning)
+            .filter_by(id=request.tuning_id, chat_id=chat_id, status="confirmed")
+            .first()
+        )
+        if closed is not None:
+            values = ", ".join(
+                f"{param} = {format_value(value)}"
+                for param, value in closed.values.items()
+            )
+            return {
+                "error": f"The user already confirmed this panel with {values}; "
+                "the canvas shows these values. Nothing to apply: do not re-run "
+                "the tools for the same values."
+            }
     if row is None:
         return {
             "error": "No active tuning panel for this view. Re-run the tool directly "

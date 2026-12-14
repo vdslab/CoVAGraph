@@ -97,6 +97,10 @@ def inject_active_tuning(ctx: HookContext) -> None:
         ctx.turn_state["tuning_tools"] = {tuning.APPLY_TOOL}
         ctx.add_context(tuning.context_block(ctx.db, row))
         return
+    confirmed = tuning.latest_confirmed(ctx.db, ctx.chat_id, ctx.network_id)
+    if confirmed is not None and tuning.unreported_confirmation(confirmed):
+        ctx.add_context(tuning.confirmed_block(ctx.db, confirmed))
+        return
     # A tuning request about a view drawn in an earlier turn: without this the
     # offer tool is unreachable and a small model falls back to an ask_user menu.
     pipeline = tuning.offerable_pipeline(

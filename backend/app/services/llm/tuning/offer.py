@@ -144,3 +144,33 @@ def context_block(db, row) -> str:
     row.reported_at = datetime.now(timezone.utc)
     db.commit()
     return "\n".join(lines)
+
+
+def unreported_confirmation(row) -> bool:
+    """Whether the agent has yet to hear that the user confirmed `row`."""
+    return row.confirmed_at is not None and (
+        row.reported_at is None or as_utc(row.confirmed_at) > as_utc(row.reported_at)
+    )
+
+
+def confirmed_block(db, row) -> str:
+    """What the agent must know on the turn after the user confirmed a panel.
+
+    The confirmation message only lists the values, which reads as a request
+    to apply them; they were applied when the user moved the controls, and the
+    panel is closed (chat 311). Marks the confirmation as reported.
+    """
+    steps = " → ".join(step["tool"] for step in row.steps)
+    values = ", ".join(
+        f"{param} = {format_value(value)}" for param, value in row.values.items()
+    )
+    row.reported_at = datetime.now(timezone.utc)
+    db.commit()
+    return (
+        "# Confirmed Parameter Tuning\n"
+        f"The user closed the tuning panel (id {row.id}) by confirming {values}. "
+        f"The canvas already shows these values: {steps} ran with them before "
+        f"the confirmation. Do not call {APPLY_TOOL} (the panel is closed) and do "
+        "not re-run these tools for the same values. Acknowledge the chosen values "
+        "briefly and continue with anything else the user asked."
+    )
