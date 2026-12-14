@@ -34,8 +34,8 @@ const renderChooser = (overrides = {}) => {
 
 const groupedSamples = [
   {
-    id: 'syllabus-set-x',
-    name: 'Set X: Information Science courses',
+    id: 'syllabus-info-sci',
+    name: 'セットX：情報科学科の履修科目',
     description: 'An experiment network.',
     node_count: 23,
     edge_count: 195,
@@ -75,8 +75,8 @@ describe('NetworkDataChooser', () => {
     expect(details).not.toHaveAttribute('open');
     expect(details.querySelector('summary')).toHaveTextContent('More samples (2)');
     expect(details).toHaveTextContent("Zachary's Karate Club");
-    expect(details).not.toHaveTextContent('Set X');
-    expect(screen.getByText('Set X: Information Science courses')).toBeInTheDocument();
+    expect(details).not.toHaveTextContent('セットX');
+    expect(screen.getByText('セットX：情報科学科の履修科目')).toBeInTheDocument();
     expect(screen.getByText('60,953 edges')).toBeInTheDocument();
   });
 

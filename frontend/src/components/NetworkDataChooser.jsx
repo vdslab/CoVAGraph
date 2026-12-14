@@ -69,8 +69,7 @@ const NetworkDataChooser = ({
         <div>
           <h2 id="network-chooser-title">Choose a network to explore</h2>
           <p>
-            Upload your own GraphML data, or start instantly with a classic
-            network.
+            Upload your own GraphML data, or start with a sample network.
           </p>
         </div>
       </div>

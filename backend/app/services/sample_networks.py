@@ -41,22 +41,13 @@ class SampleNetwork:
 SYLLABUS_SOURCE_URL = "https://syllabus.chs.nihon-u.ac.jp/op/bunri.html"
 
 
-def _experiment_set(letter: str, scope: str, base: str, nodes: int, edges: int):
-    return SampleNetwork(
-        id=f"syllabus-set-{letter.lower()}",
-        name=f"Set {letter}: {scope}",
-        description=(f"{base} and the courses linked to it by syllabus similarity."),
-        asset_filename=f"syllabus-set-{letter.lower()}.graphml.gz",
-        node_count=nodes,
-        edge_count=edges,
-        source_url=SYLLABUS_SOURCE_URL,
-        group="experiment",
-        layout_filename=f"syllabus-set-{letter.lower()}.layout.json",
-    )
-
-
 def _syllabus_network(
-    program: str, name: str, description: str, nodes: int, edges: int
+    program: str,
+    name: str,
+    description: str,
+    nodes: int,
+    edges: int,
+    group: Literal["experiment", "more"] = "more",
 ):
     return SampleNetwork(
         id=f"syllabus-{program}",
@@ -66,15 +57,40 @@ def _syllabus_network(
         node_count=nodes,
         edge_count=edges,
         source_url=SYLLABUS_SOURCE_URL,
+        group=group,
+        # The evaluation's networks ship their initial layout (ADR 0070).
+        layout_filename=(
+            f"syllabus-{program}.layout.json" if group == "experiment" else None
+        ),
     )
 
 
 SAMPLE_NETWORKS = (
-    _experiment_set(
-        "X", "Information Science courses", "博物館実習１（学内）／勝木言一郎", 23, 195
+    _syllabus_network(
+        "info-sci",
+        "セットX：情報科学科の履修科目",
+        "情報科学科の学生が履修できる科目を、シラバスの内容の類似度で結んだネットワーク。",
+        457,
+        6914,
+        group="experiment",
     ),
-    _experiment_set("Y", "Department courses", "社会福祉調査法", 22, 121),
-    _experiment_set("Z", "Graduate courses", "気圏科学特論I", 21, 143),
+    _syllabus_network(
+        "bachelor-major",
+        "セットY：学部の学科専門科目",
+        "文理学部全18学科の学科専門科目を、シラバスの内容の類似度で結んだネットワーク。",
+        2124,
+        60953,
+        group="experiment",
+    ),
+    _syllabus_network(
+        "master-division",
+        "セットZ：大学院博士前期課程の科目",
+        "博士前期課程の全専攻の科目を、シラバスの内容の類似度で結んだネットワーク。"
+        "総合基礎科学研究科の科目は部門で分ける。",
+        690,
+        10208,
+        group="experiment",
+    ),
     SampleNetwork(
         id="karate-club",
         name="Zachary's Karate Club",
@@ -127,46 +143,23 @@ SAMPLE_NETWORKS = (
 
 SAMPLE_NETWORKS += (
     _syllabus_network(
-        "info-sci",
-        "Syllabi: Information Science",
-        "Courses Information Science students can take, linked by syllabus similarity.",
-        457,
-        6914,
-    ),
-    _syllabus_network(
         "info-sci-full",
-        "Syllabi: Information Science (full text)",
-        "The Information Science network with each syllabus's text as attributes.",
+        "情報科学科の履修科目（詳細版）",
+        "セットXに、各シラバスの授業概要・到達目標・授業計画などを属性として加えたもの。",
         457,
         6914,
-    ),
-    _syllabus_network(
-        "bachelor-major",
-        "Syllabi: Department courses",
-        "Department courses of all 18 undergraduate departments, "
-        "linked by syllabus similarity.",
-        2124,
-        60953,
     ),
     _syllabus_network(
         "bachelor-major-full",
-        "Syllabi: Department courses (full text)",
-        "The department course network with each syllabus's text as attributes.",
+        "学部の学科専門科目（詳細版）",
+        "セットYに、各シラバスの授業概要・到達目標・授業計画などを属性として加えたもの。",
         2124,
         60953,
     ),
     _syllabus_network(
-        "master-division",
-        "Syllabi: Graduate courses",
-        "Master's courses of every major, grouped by major or division, "
-        "linked by syllabus similarity.",
-        690,
-        10208,
-    ),
-    _syllabus_network(
         "master-division-full",
-        "Syllabi: Graduate courses (full text)",
-        "The graduate course network with each syllabus's text as attributes.",
+        "大学院博士前期課程の科目（詳細版）",
+        "セットZに、各シラバスの授業概要・到達目標・授業計画などを属性として加えたもの。",
         690,
         10208,
     ),

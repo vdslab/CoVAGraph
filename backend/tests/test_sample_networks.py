@@ -48,18 +48,15 @@ async def test_list_samples_returns_public_catalog(async_client, db):
     assert response.status_code == 200
     samples = response.json()
     assert [sample["id"] for sample in samples] == [
-        "syllabus-set-x",
-        "syllabus-set-y",
-        "syllabus-set-z",
+        "syllabus-info-sci",
+        "syllabus-bachelor-major",
+        "syllabus-master-division",
         "karate-club",
         "les-miserables",
         "florentine-families",
         "davis-southern-women",
-        "syllabus-info-sci",
         "syllabus-info-sci-full",
-        "syllabus-bachelor-major",
         "syllabus-bachelor-major-full",
-        "syllabus-master-division",
         "syllabus-master-division-full",
     ]
     assert [s["group"] for s in samples[:3]] == ["experiment"] * 3
@@ -112,10 +109,10 @@ async def test_select_experiment_sample_passes_its_saved_layout(async_client, db
         "app.services.upload_service.handle_upload_background",
         new_callable=AsyncMock,
     ) as handle_upload:
-        response = await async_client.post(f"/chat/{chat.id}/samples/syllabus-set-x")
+        response = await async_client.post(f"/chat/{chat.id}/samples/syllabus-info-sci")
 
     assert response.status_code == 202
-    sample = sample_networks.get_sample("syllabus-set-x")
+    sample = sample_networks.get_sample("syllabus-info-sci")
     saved_layout = handle_upload.await_args.kwargs["saved_layout"]
     assert saved_layout == sample_networks.load_saved_layout(sample)
 
