@@ -68,3 +68,29 @@ def test_serialized_observation_keeps_japanese_literal_and_compact():
 
     assert text == '{"composer":"モーツァルト","count":2}'
     assert serialize_observation("already text") == "already text"
+
+
+def test_rows_a_tool_already_bounded_are_not_cut_again():
+    """Chat 352: 36 neighbours with omitted=0 reached the model as 15 + a marker,
+    and it invented the other 21 when asked to list them."""
+    neighbors = [
+        {"id": f"n{i}", "degree": i, "tags": list(range(20))} for i in range(36)
+    ]
+    compact = truncate_tool_result(
+        {"node_id": "Valjean", "neighbors": neighbors, "omitted": 0}
+    )
+    assert [row["id"] for row in compact["neighbors"]] == [f"n{i}" for i in range(36)]
+    # Lists inside each row keep the default budget.
+    assert len(compact["neighbors"][0]["tags"]) == 16
+
+
+def test_a_bounded_result_past_the_largest_limit_still_says_what_is_hidden():
+    compact = truncate_tool_result({"nodes": list(range(250)), "omitted": 0})
+    assert len(compact["nodes"]) == 201
+    assert compact["nodes"][-1].startswith("[50 more items not shown to you")
+
+
+def test_unbounded_lists_keep_the_short_preview_with_a_count():
+    compact = truncate_tool_result({"items": list(range(40))})
+    assert len(compact["items"]) == 16
+    assert "never name or describe them" in compact["items"][-1]

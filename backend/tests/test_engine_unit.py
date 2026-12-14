@@ -658,7 +658,7 @@ def test_truncate_tool_result_limits_long_lists():
     truncated = _truncate_tool_result(result, max_list_items=15)
 
     assert len(truncated["items"]) == 16  # 15 items + omission marker
-    assert "omitted" in truncated["items"][-1]
+    assert "85 more items not shown to you" in truncated["items"][-1]
     assert len(truncated["nested"][0]) == 16
 
 

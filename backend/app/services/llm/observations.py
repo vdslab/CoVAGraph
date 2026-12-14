@@ -20,6 +20,12 @@ import re
 from typing import Any, Dict, List
 
 MAX_LIST_ITEMS = 15
+# A result that reports its own `omitted` count was already cut by the tool to
+# the `limit` the model asked for (ADR 0024). Cutting it again to
+# MAX_LIST_ITEMS contradicted that count, and a model asked to list the rows
+# invented the ones it could not see (chat 352). Such lists keep up to the
+# largest `limit` a tool accepts.
+BOUNDED_LIST_ITEMS = 200
 # A mapping with more scalar entries than this is treated as a per-item table
 # (node -> value) rather than a record, and summarized.
 MAX_MAP_ITEMS = 40
@@ -28,7 +34,16 @@ PAST_OBSERVATION_CHAR_BUDGET = 1500
 PAST_STRING_CHARS = 200
 PAST_NOTE = "Earlier result shortened; re-run the tool if its detail is needed."
 
-_OMISSION = re.compile(r"\[(\d+) items omitted for brevity\]")
+_OMISSION = re.compile(
+    r"\[(\d+) (?:items omitted for brevity|more items not shown to you[^\]]*)\]"
+)
+
+
+def _omission_marker(count: int) -> str:
+    return (
+        f"[{count} more items not shown to you; never name or describe them "
+        "from guesswork. Call the tool again with a narrower request to read them]"
+    )
 
 
 def _list_cardinality(items: List[Any]) -> int:
@@ -102,21 +117,32 @@ def truncate_tool_result(result: Any, max_list_items: int = MAX_LIST_ITEMS) -> A
         )
         return compact
     if isinstance(result, list):
-        if len(result) > max_list_items:
-            truncated = [
-                truncate_tool_result(item, max_list_items)
-                for item in result[:max_list_items]
-            ]
-            truncated.append(
-                f"[{len(result) - max_list_items} items omitted for brevity]"
-            )
-            return truncated
-        return [truncate_tool_result(item, max_list_items) for item in result]
+        return _truncate_list(result, max_list_items, max_list_items)
     if isinstance(result, dict):
         if len(result) > MAX_MAP_ITEMS and all(_is_scalar(v) for v in result.values()):
             return _summarize_map(result)
-        return {k: truncate_tool_result(v, max_list_items) for k, v in result.items()}
+        # The tool already bounded this result's rows and said how many it left
+        # out; its own lists are the rows the model asked for.
+        list_cap = (
+            max(max_list_items, BOUNDED_LIST_ITEMS)
+            if _is_number(result.get("omitted"))
+            else max_list_items
+        )
+        return {
+            k: _truncate_list(v, list_cap, max_list_items)
+            if isinstance(v, list)
+            else truncate_tool_result(v, max_list_items)
+            for k, v in result.items()
+        }
     return result
+
+
+def _truncate_list(items: List[Any], cap: int, max_list_items: int) -> List[Any]:
+    """At most `cap` items, each truncated with the default budget."""
+    shown = [truncate_tool_result(item, max_list_items) for item in items[:cap]]
+    if len(items) > cap:
+        shown.append(_omission_marker(len(items) - cap))
+    return shown
 
 
 def serialize_observation(result: Any) -> str:
