@@ -149,8 +149,13 @@ async def handle_upload_background(
     network_id: int,
     graphml_data: str,
     filename: Optional[str] = None,
+    saved_layout: Optional[dict] = None,
 ) -> None:
-    """Import the file, lay it out, draw it, and describe it, reporting each step."""
+    """Import the file, lay it out, draw it, and describe it, reporting each step.
+
+    `saved_layout` is a bundled sample's display snapshot (ADR 0070): it is
+    restored in place of computing the initial layout.
+    """
     logger.info(
         f"Background upload started for chat_id={chat_id}, network_id={network_id}"
     )
@@ -166,8 +171,17 @@ async def handle_upload_background(
         # the placeholder the network was created with.
         _name_network_after_file(final_network_id, filename)
 
-        await steps.start("Calculating initial layout")
-        layout_name = await network_service.calculate_initial_layout(final_network_id)
+        if saved_layout:
+            await steps.start("Loading saved layout")
+            restored = await network_service.restore_view_snapshot(
+                final_network_id, saved_layout
+            )
+            layout_name = restored["layout_name"]
+        else:
+            await steps.start("Calculating initial layout")
+            layout_name = await network_service.calculate_initial_layout(
+                final_network_id
+            )
 
         await steps.start("Generating initial visualization")
         vis_data = await network_service.build_visualization(final_network_id)

@@ -256,6 +256,7 @@ async def load_sample_network(
         chat.network_id,
         sample_networks.load_graphml(sample),
         sample.upload_filename,
+        saved_layout=sample_networks.load_saved_layout(sample),
     )
 
     return {"status": "accepted"}

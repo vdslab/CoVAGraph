@@ -1,8 +1,15 @@
-"""Catalog and file access for the bundled sample networks."""
+"""Catalog and file access for the bundled sample networks.
 
+Samples come in two groups (ADR 0070): the networks of the thesis evaluation,
+listed first, and the rest. A sample may ship its initial layout as a display
+snapshot (ADR 0028), which loading restores instead of computing a layout.
+"""
+
+import gzip
+import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 SAMPLE_DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "samples"
 
@@ -16,6 +23,9 @@ class SampleNetwork:
     node_count: int
     edge_count: int
     source_url: str
+    group: Literal["experiment", "more"] = "more"
+    # A `view-snapshot` JSON written by scripts/precompute_sample_layouts.sh.
+    layout_filename: str | None = None
 
     @property
     def upload_filename(self) -> str:
@@ -24,10 +34,47 @@ class SampleNetwork:
     def public_data(self) -> dict[str, Any]:
         data = asdict(self)
         data.pop("asset_filename")
+        data.pop("layout_filename")
         return data
 
 
+SYLLABUS_SOURCE_URL = "https://syllabus.chs.nihon-u.ac.jp/op/bunri.html"
+
+
+def _experiment_set(letter: str, scope: str, base: str, nodes: int, edges: int):
+    return SampleNetwork(
+        id=f"syllabus-set-{letter.lower()}",
+        name=f"Set {letter}: {scope}",
+        description=(f"{base} and the courses linked to it by syllabus similarity."),
+        asset_filename=f"syllabus-set-{letter.lower()}.graphml.gz",
+        node_count=nodes,
+        edge_count=edges,
+        source_url=SYLLABUS_SOURCE_URL,
+        group="experiment",
+        layout_filename=f"syllabus-set-{letter.lower()}.layout.json",
+    )
+
+
+def _syllabus_network(
+    program: str, name: str, description: str, nodes: int, edges: int
+):
+    return SampleNetwork(
+        id=f"syllabus-{program}",
+        name=name,
+        description=description,
+        asset_filename=f"syllabus-{program}.graphml.gz",
+        node_count=nodes,
+        edge_count=edges,
+        source_url=SYLLABUS_SOURCE_URL,
+    )
+
+
 SAMPLE_NETWORKS = (
+    _experiment_set(
+        "X", "Information Science courses", "博物館実習１（学内）／勝木言一郎", 23, 195
+    ),
+    _experiment_set("Y", "Department courses", "社会福祉調査法", 22, 121),
+    _experiment_set("Z", "Graduate courses", "気圏科学特論I", 21, 143),
     SampleNetwork(
         id="karate-club",
         name="Zachary's Karate Club",
@@ -78,6 +125,53 @@ SAMPLE_NETWORKS = (
     ),
 )
 
+SAMPLE_NETWORKS += (
+    _syllabus_network(
+        "info-sci",
+        "Syllabi: Information Science",
+        "Courses Information Science students can take, linked by syllabus similarity.",
+        457,
+        6914,
+    ),
+    _syllabus_network(
+        "info-sci-full",
+        "Syllabi: Information Science (full text)",
+        "The Information Science network with each syllabus's text as attributes.",
+        457,
+        6914,
+    ),
+    _syllabus_network(
+        "bachelor-major",
+        "Syllabi: Department courses",
+        "Department courses of all 18 undergraduate departments, "
+        "linked by syllabus similarity.",
+        2124,
+        60953,
+    ),
+    _syllabus_network(
+        "bachelor-major-full",
+        "Syllabi: Department courses (full text)",
+        "The department course network with each syllabus's text as attributes.",
+        2124,
+        60953,
+    ),
+    _syllabus_network(
+        "master-division",
+        "Syllabi: Graduate courses",
+        "Master's courses of every major, grouped by major or division, "
+        "linked by syllabus similarity.",
+        690,
+        10208,
+    ),
+    _syllabus_network(
+        "master-division-full",
+        "Syllabi: Graduate courses (full text)",
+        "The graduate course network with each syllabus's text as attributes.",
+        690,
+        10208,
+    ),
+)
+
 _SAMPLES_BY_ID = {sample.id: sample for sample in SAMPLE_NETWORKS}
 
 
@@ -92,5 +186,20 @@ def get_sample(sample_id: str) -> SampleNetwork | None:
 
 
 def load_graphml(sample: SampleNetwork) -> str:
-    """Read one allowlisted bundled GraphML asset as UTF-8 text."""
-    return (SAMPLE_DATA_DIR / sample.asset_filename).read_text(encoding="utf-8")
+    """Read one allowlisted bundled GraphML asset as UTF-8 text.
+
+    Large samples are stored gzip-compressed (`.graphml.gz`).
+    """
+    path = SAMPLE_DATA_DIR / sample.asset_filename
+    if path.suffix == ".gz":
+        return gzip.decompress(path.read_bytes()).decode("utf-8")
+    return path.read_text(encoding="utf-8")
+
+
+def load_saved_layout(sample: SampleNetwork) -> dict[str, Any] | None:
+    """The sample's bundled display snapshot, or None when it has none."""
+    if sample.layout_filename is None:
+        return None
+    return json.loads(
+        (SAMPLE_DATA_DIR / sample.layout_filename).read_text(encoding="utf-8")
+    )
