@@ -901,3 +901,52 @@ def test_scope_guard_follows_a_switch_made_earlier_in_the_turn():
     state["network_id"] = 9  # what on_view_switch records
 
     assert guards.guard_scope_is_shown_network(hook_ctx) is None
+
+
+# --------------------------------------------------------------------------
+# guard_unknown_arguments
+# --------------------------------------------------------------------------
+
+
+def _filter_call(args, schema=None):
+    from app.services.llm.hooks.builtin.guards import guard_unknown_arguments
+    from app.services.llm.hooks.types import HookContext, HookEvent
+
+    schema = schema if schema is not None else {
+        "type": "object",
+        "properties": {
+            "network_id": {"type": "integer"},
+            "conditions": {"type": "array"},
+            "limit": {"type": "integer"},
+        },
+    }
+    state = {}
+    ToolCatalog([ToolDefinition("node_filter", "", schema)]).initialize_turn(state)
+    return guard_unknown_arguments(
+        HookContext(
+            event=HookEvent.PRE_TOOL,
+            chat_id=1,
+            network_id=1,
+            turn_state=state,
+            tool_name="node_filter",
+            args=args,
+        )
+    )
+
+
+def test_unknown_argument_is_denied_with_the_real_parameters():
+    """Chat 311: `attribute`/`value` were dropped and every node matched."""
+    decision = _filter_call(
+        {"network_id": 1, "attribute": "科目群", "value": "情報科学科", "limitt": 5}
+    )
+    assert decision.action == "deny"
+    assert "'attribute', 'limitt', 'value'" in decision.reason
+    assert "conditions, limit, network_id" in decision.reason
+    assert "'limitt' → 'limit'?" in decision.reason
+
+
+def test_known_arguments_and_open_schemas_pass():
+    assert _filter_call({"network_id": 1, "conditions": []}) is None
+    open_schema = {"type": "object", "properties": {}, "additionalProperties": True}
+    assert _filter_call({"anything": 1}, schema=open_schema) is None
+    assert _filter_call({"anything": 1}, schema={}) is None

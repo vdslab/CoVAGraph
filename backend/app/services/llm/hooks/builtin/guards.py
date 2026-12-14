@@ -15,6 +15,7 @@ A denied call is not an exception. The engine records
 reason and corrects itself on the next iteration.
 """
 
+import difflib
 import json
 import os
 from typing import Any, Dict, List, Optional
@@ -82,6 +83,41 @@ def guard_tool_is_exposed(ctx: HookContext) -> Optional[ToolCallDecision]:
     return ToolCallDecision.defer(
         f"'{ctx.tool_name}' is not in the live tool catalogue. Use tool_search "
         f"with a capability or domain prefix and choose a returned live name.{hint}"
+    )
+
+
+@hook(HookEvent.PRE_TOOL, tools="*", priority=43, name="guard_unknown_arguments")
+def guard_unknown_arguments(ctx: HookContext) -> Optional[ToolCallDecision]:
+    """Deny a call that names a parameter the tool does not have.
+
+    The tool servers drop unknown keyword arguments, so a misnamed filter ran
+    with its default and answered a different question: `node_filter` with
+    `attribute`/`value` instead of `conditions` listed every node as matching
+    (chat 311, ADR 0067). Runs after normalization, which only adds parameters
+    the schema declares.
+    """
+    catalog = ctx.turn_state.get("tool_catalog")
+    if catalog is None or not isinstance(ctx.args, dict):
+        return None
+    definition = catalog.get(ctx.tool_name)
+    schema = (definition.parameters or {}) if definition else {}
+    properties = schema.get("properties")
+    if not isinstance(properties, dict) or schema.get("additionalProperties") is True:
+        return None
+    unknown = sorted(name for name in ctx.args if name not in properties)
+    if not unknown:
+        return None
+    hints = []
+    for name in unknown:
+        close = difflib.get_close_matches(name, list(properties), n=1)
+        if close:
+            hints.append(f"'{name}' → '{close[0]}'?")
+    hint = f" Did you mean: {', '.join(hints)}" if hints else ""
+    return ToolCallDecision.deny(
+        f"'{ctx.tool_name}' has no parameter {', '.join(repr(n) for n in unknown)}, "
+        "so nothing ran: an ignored argument would silently change the result. "
+        f"Its parameters are: {', '.join(sorted(properties))}.{hint} Read the "
+        "parameter descriptions and call it again with those names."
     )
 
 
