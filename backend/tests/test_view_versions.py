@@ -125,7 +125,7 @@ WEBP = b"RIFF\x10\x00\x00\x00WEBPVP8 " + b"\x00" * 8
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 8
 
 
-def _version(db, chat, number):
+def _version(db, chat, number):  # noqa: F811
     version = models.ViewVersion(
         chat_id=chat.id,
         network_id=chat.network_id,
@@ -150,10 +150,9 @@ def test_save_image_stores_a_picture_of_the_latest_version_once(db, chat):  # no
     assert saved.image == WEBP and saved.image_type == "image/webp"
     assert view_versions.describe(db, saved)["has_image"] is True
 
-    with pytest.raises(view_versions.ImageError) as again:
-        view_versions.save_image(db, chat.id, 2, PNG, "image/png")
-    assert again.value.status == 409
-    assert view_versions.get(db, chat.id, 2).image == WEBP
+    # A reloaded page captures the same display again: accepted, first kept.
+    again = view_versions.save_image(db, chat.id, 2, PNG, "image/png")
+    assert again.image == WEBP and again.image_type == "image/webp"
 
 
 @pytest.mark.parametrize(
