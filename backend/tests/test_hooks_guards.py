@@ -912,14 +912,18 @@ def _filter_call(args, schema=None):
     from app.services.llm.hooks.builtin.guards import guard_unknown_arguments
     from app.services.llm.hooks.types import HookContext, HookEvent
 
-    schema = schema if schema is not None else {
-        "type": "object",
-        "properties": {
-            "network_id": {"type": "integer"},
-            "conditions": {"type": "array"},
-            "limit": {"type": "integer"},
-        },
-    }
+    schema = (
+        schema
+        if schema is not None
+        else {
+            "type": "object",
+            "properties": {
+                "network_id": {"type": "integer"},
+                "conditions": {"type": "array"},
+                "limit": {"type": "integer"},
+            },
+        }
+    )
     state = {}
     ToolCatalog([ToolDefinition("node_filter", "", schema)]).initialize_turn(state)
     return guard_unknown_arguments(
