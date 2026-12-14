@@ -119,7 +119,7 @@ export const getNodeDetails = (networkId, nodeId) =>
   api.get(`/networks/${networkId}/nodes/${nodeId}`);
 
 // Create chat
-// `presentation_mode` ('ui' | 'text', ADR 0068) is fixed once the chat exists.
+// `presentation_mode` ('ui' | 'text', ADR 0069) is fixed once the chat exists.
 export const createChat = (name, provider, model, presentationMode) =>
   api.post('/chat', {
     name, provider, model,

@@ -167,7 +167,7 @@ class AcceptedMessage:
     # True when it answers a question or confirms a tuning panel: the turn then
     # resumes the task that asked (ADR 0014, 0016).
     resumed_from_input: bool
-    # For a question's answer: `card`, `typed_number` or `typed_free` (ADR 0068).
+    # For a question's answer: `card`, `typed_number` or `typed_free` (ADR 0069).
     answer_channel: Optional[str] = None
 
 

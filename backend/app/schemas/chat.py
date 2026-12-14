@@ -18,7 +18,7 @@ PresentationMode = Literal["ui", "text"]
 class ChatCreate(ChatBase):
     provider: Optional[str] = None
     model: Optional[str] = None
-    # Omitted: DEFAULT_PRESENTATION_MODE, else "ui". Fixed once created (ADR 0068).
+    # Omitted: DEFAULT_PRESENTATION_MODE, else "ui". Fixed once created (ADR 0069).
     presentation_mode: Optional[PresentationMode] = None
 
 

@@ -480,7 +480,7 @@ def numbered_answer(form: "InputForm", text: str) -> dict | None:
     """The values a typed option number stands for, or None to keep it as text.
 
     Only a question with a single select or multiselect field is answered by
-    number, in every presentation mode (ADR 0068): "2" picks the second option
+    number, in every presentation mode (ADR 0069): "2" picks the second option
     exactly as clicking it on the card would. Anything else (several fields, a
     number out of range, prose) stays a free-text answer.
     """
@@ -504,7 +504,7 @@ def numbered_answer(form: "InputForm", text: str) -> dict | None:
 
 
 def answer_channel(values, content, form: "InputForm") -> str:
-    """How an answer arrived: `card`, `typed_number` or `typed_free` (ADR 0068)."""
+    """How an answer arrived: `card`, `typed_number` or `typed_free` (ADR 0069)."""
     if values is not None:
         return "card"
     return "typed_number" if numbered_answer(form, content or "") else "typed_free"
@@ -519,7 +519,7 @@ def accept_answer(chat, db, request_id, values, content):
         raise LookupError("Question not found in this chat")
     form = InputForm.model_validate(request.specification)
     if values is None:
-        # A typed option number is the same answer as the click (ADR 0068).
+        # A typed option number is the same answer as the click (ADR 0069).
         values = numbered_answer(form, content or "")
     answer = values if values is not None else {"free_text": content.strip()}
     if request.status == "answered" and request.answer == answer:

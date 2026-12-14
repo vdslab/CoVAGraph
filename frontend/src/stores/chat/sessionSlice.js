@@ -41,7 +41,7 @@ export const createSessionSlice = (set, get) => {
     chatName: null,
     // Per-chat LLM provider/model pin (null means "use the default").
     chatProvider: null,
-    // 'ui' or 'text': how questions and tuning panels are shown (ADR 0068).
+    // 'ui' or 'text': how questions and tuning panels are shown (ADR 0069).
     chatPresentation: 'ui',
     chatModel: null,
 
@@ -86,7 +86,7 @@ export const createSessionSlice = (set, get) => {
       return res.data;
     },
 
-    // `presentationMode` is set only by the experimenter's URL (ADR 0068).
+    // `presentationMode` is set only by the experimenter's URL (ADR 0069).
     createChat: async (name, { presentationMode } = {}) => {
       const res = await createChat(name, undefined, undefined, presentationMode);
       get().setChatId(res.data.id);

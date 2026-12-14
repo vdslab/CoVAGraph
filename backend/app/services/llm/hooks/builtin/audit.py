@@ -43,7 +43,7 @@ def audit_tool_success(ctx: HookContext) -> None:
         revisions = ctx.turn_state.setdefault("layout_revisions", {})
         revisions[network_id] = revisions.get(network_id, 0) + 1
 
-    # Study counts (ADR 0068): panels put in front of the user, and panel
+    # Study counts (ADR 0069): panels put in front of the user, and panel
     # changes the agent carried out from the user's words.
     result = ctx.result if isinstance(ctx.result, dict) else {}
     if tool_name == "offer_parameter_tuning" and result.get("parameter_tuning"):

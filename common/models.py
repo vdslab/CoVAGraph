@@ -106,7 +106,7 @@ class Chat(Base):
     )
     # How questions and tuning panels are shown: "ui" (choice card, slider
     # panel) or "text" (the same content as numbered text). Fixed at creation;
-    # never part of what the model sees (ADR 0068).
+    # never part of what the model sees (ADR 0069).
     presentation_mode = Column(
         String, nullable=False, server_default="ui", default="ui"
     )

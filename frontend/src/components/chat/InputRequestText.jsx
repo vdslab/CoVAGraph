@@ -1,6 +1,6 @@
 import { answersByNumber, looksJapanese } from '../../utils/chatInteraction';
 
-/** The only words this adds to what the agent wrote (ADR 0068): short and neutral. */
+/** The only words this adds to what the agent wrote (ADR 0069): short and neutral. */
 const STRINGS = {
   en: {
     byNumber: 'Reply with a number or in your own words.',
@@ -23,7 +23,7 @@ const stringsFor = (request) => (
 
 /**
  * An ask_user question written out as text, for a chat in the text
- * presentation mode (ADR 0068).
+ * presentation mode (ADR 0069).
  *
  * The question, labels and options are the ones the choice card shows, in the
  * same order; the backend maps a typed option number to that option. No

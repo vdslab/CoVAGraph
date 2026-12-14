@@ -1,7 +1,7 @@
 """Add presentation_mode to chats
 
 How a chat shows ask_user questions and tuning panels: `ui` draws the choice
-card and the panel, `text` writes the same content as numbered text (ADR 0068).
+card and the panel, `text` writes the same content as numbered text (ADR 0069).
 Fixed when the chat is created. Existing chats are `ui`.
 
 Revision ID: b2c3d4e5f6a9

@@ -2,7 +2,7 @@ import { looksJapanese } from '../../utils/chatInteraction';
 import { formatValue } from '../../utils/parameterTuning';
 import { tuningStringsFor } from './tuningStrings';
 
-/** Text-mode wording (ADR 0068); the rest comes from the panel's own strings. */
+/** Text-mode wording (ADR 0069); the rest comes from the panel's own strings. */
 const HINT = {
   ja: '値を変えるときは、チャットで入力してください。',
   en: 'To change a value, type it in the chat.',
@@ -10,7 +10,7 @@ const HINT = {
 
 /**
  * A tuning panel written out as text, for a chat in the text presentation
- * mode (ADR 0068): the same fields, values, ranges and suggestions as the
+ * mode (ADR 0069): the same fields, values, ranges and suggestions as the
  * panel, as of when it was offered. There is no Apply: a value typed in the
  * chat reaches the pipeline through the agent (apply_parameter_tuning).
  */

@@ -9,7 +9,7 @@ import { useNetworkStore } from '../stores/networkStore';
 import { answersByNumber } from '../utils/chatInteraction';
 import { requestedPresentation } from '../hooks/useChatRoute';
 
-// ADR 0068: the same question and panel, written out as text.
+// ADR 0069: the same question and panel, written out as text.
 vi.mock('../services/api', async (importOriginal) => {
   const actual = await importOriginal();
   Object.assign(actual.default, { get: vi.fn(), post: vi.fn() });

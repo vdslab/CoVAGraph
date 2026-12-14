@@ -65,7 +65,7 @@ const ChatInterface = ({ contextNode, onMessageSent, onCancelContext }) => {
     streamingMessageId: state.streamingMessageId,
   })));
   const nodes = useNetworkStore((state) => state.nodes);
-  // ADR 0068: a study chat in the text presentation mode carries a small mark
+  // ADR 0069: a study chat in the text presentation mode carries a small mark
   // for the experimenter; there is no control to change it.
   const textPresentation = useChatStore((state) => state.chatPresentation) === 'text';
   // Replacing the network from the composer's attach button.
@@ -273,7 +273,7 @@ const ChatInterface = ({ contextNode, onMessageSent, onCancelContext }) => {
       <div className="chat__header">
         <h3 className="chat__title">Chat</h3>
         {textPresentation && (
-          <span className="chat__presentation-mark" title="Text presentation (ADR 0068)"
+          <span className="chat__presentation-mark" title="Text presentation (ADR 0069)"
             aria-hidden="true">T</span>
         )}
         <div className="chat__header-actions">

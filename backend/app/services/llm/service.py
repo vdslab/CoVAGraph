@@ -100,7 +100,7 @@ async def process_chat(
             user_text=user_message,
             resumed_from_input=resumed_from_input,
             # Recorded in the trace and audit log only; the model never sees
-            # either (ADR 0068).
+            # either (ADR 0069).
             presentation_mode=chat.presentation_mode or "ui",
             answer_channel=answer_channel,
         )

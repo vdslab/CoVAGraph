@@ -33,7 +33,7 @@ export const looksJapanese = (text) => /[぀-ヿ一-鿿]/.test(text ?? '');
 
 /**
  * Whether a typed option number answers this question: it has one select or
- * multiselect field. Mirrors `inputs.numbered_answer` in the backend (ADR 0068).
+ * multiselect field. Mirrors `inputs.numbered_answer` in the backend (ADR 0069).
  */
 export const answersByNumber = (request) => (
   (request?.fields ?? []).length === 1

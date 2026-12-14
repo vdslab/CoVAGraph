@@ -1,4 +1,4 @@
-"""Text presentation changes how questions are shown, never the model (ADR 0068)."""
+"""Text presentation changes how questions are shown, never the model (ADR 0069)."""
 
 from contextlib import asynccontextmanager
 from unittest.mock import AsyncMock, MagicMock, patch

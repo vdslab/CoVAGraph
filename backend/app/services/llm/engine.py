@@ -166,7 +166,7 @@ class GraphVisAgent:
         turn_state["user_text"] = user_text
         # From the context fetch; read by inject_skill_suggestions (ADR 0034).
         turn_state["network_large"] = network_large
-        # How the chat panel shows questions and tuning panels (ADR 0068). For
+        # How the chat panel shows questions and tuning panels (ADR 0069). For
         # the trace and the audit log only: nothing the model receives may
         # depend on it, so the study conditions differ only in presentation.
         turn_state["presentation_mode"] = presentation_mode

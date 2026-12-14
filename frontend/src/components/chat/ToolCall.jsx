@@ -64,7 +64,7 @@ const ToolCall = ({ execution }) => {
   const [showSummary, setShowSummary] = useState(false);
   const summaryId = useId();
   const summary = useToolDescriptions()[execution.tool_name];
-  // ADR 0068: the same question or panel, written out as text instead of controls.
+  // ADR 0069: the same question or panel, written out as text instead of controls.
   const asText = useChatStore((state) => state.chatPresentation) === 'text';
 
   const status = execution.status || 'completed';

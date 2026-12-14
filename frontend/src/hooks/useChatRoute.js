@@ -5,7 +5,7 @@ import { useNetworkStore } from '../stores/networkStore';
 
 /**
  * The presentation mode an experimenter asked for with `/chat/new?presentation=text`
- * (ADR 0068), or undefined to leave it to the server default.
+ * (ADR 0069), or undefined to leave it to the server default.
  */
 export const requestedPresentation = (search) => {
   const value = new URLSearchParams(search).get('presentation');

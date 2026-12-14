@@ -1836,7 +1836,7 @@
   height: auto;
 }
 
-/* ADR 0068: a question or tuning panel written out as text. It reads as part
+/* ADR 0069: a question or tuning panel written out as text. It reads as part
    of the agent's reply, so it has the message's type and no card chrome. */
 .text-presentation {
   margin: 8px 0;
