@@ -412,7 +412,7 @@ async def test_partial_change_keeps_other_values(db, chat):
     "changes, source, error",
     [
         ({f"{LOUVAIN}.resolution": 5.0}, "form", "outside"),
-        ({f"{LOUVAIN}.resolution": 1.05}, "form", "outside"),
+        ({f"{LOUVAIN}.resolution": 1.05}, "form", "not on the step grid"),
         ({f"{LOUVAIN}.seed": 3}, "form", "not a field"),
         ({f"{FA2}.gravity": 3}, "agent", "not part of this pipeline"),
         ({f"{LOUVAIN}.network_id": 3}, "agent", "cannot be tuned"),
@@ -998,3 +998,14 @@ async def test_confirmed_panel_is_reported_once_as_already_applied(db, chat):
     )
     assert "already confirmed this panel" in result["error"]
     assert f"{LOUVAIN}.resolution = 2.0" in result["error"]
+
+
+def test_an_off_grid_value_names_the_grid_and_the_nearest_step():
+    """Chat 351: 5.3 inside 1–20 was reported as "outside" the range."""
+    from app.services.llm.tuning.forms import TuningError, coerce_value
+
+    spec = {"id": "f", "kind": "slider", "minimum": 1, "maximum": 20, "step": 0.5}
+    with pytest.raises(TuningError, match=r"not on the step grid .*; use 5\.5"):
+        coerce_value(spec, 5.3)
+    with pytest.raises(TuningError, match="is outside"):
+        coerce_value(spec, 25)

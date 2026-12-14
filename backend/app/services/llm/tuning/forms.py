@@ -325,6 +325,16 @@ def format_bounds(spec: dict) -> str:
     return text
 
 
+def _nearest_step(spec: dict, value) -> str:
+    """The grid value closest to `value`, inside the bounds."""
+    start = spec.get("minimum") or 0
+    step = spec["step"]
+    nearest = start + round((value - start) / step) * step
+    if spec.get("maximum") is not None and nearest > spec["maximum"]:
+        nearest -= step
+    return format_value(round(nearest, 10))
+
+
 def coerce_value(spec: dict, value, *, label: str | None = None):
     """Validate one field value against the panel's own contract."""
     name = label or spec["id"]
@@ -339,6 +349,13 @@ def coerce_value(spec: dict, value, *, label: str | None = None):
     if not is_valid_number(
         value, spec.get("minimum"), spec.get("maximum"), spec.get("step")
     ):
+        if is_valid_number(value, spec.get("minimum"), spec.get("maximum")):
+            # In range, between two steps: "outside" sent a model looking at
+            # the bounds instead of the grid.
+            raise TuningError(
+                f"{name}={value!r} is not on the step grid of "
+                f"{format_bounds(spec)}; use {_nearest_step(spec, value)}"
+            )
         raise TuningError(f"{name}={value!r} is outside {format_bounds(spec)}")
     return value
 
