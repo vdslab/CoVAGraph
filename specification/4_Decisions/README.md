@@ -74,3 +74,4 @@
 | [0065](./0065-usage-export.md) | トークン使用量の詳細を JSON で書き出す隠し機能を置く | 採用 |
 | [0066](./0066-dev-reload-and-startup-migration.md) | 開発用の Docker では、保存で再起動し、起動のたびにマイグレーションを適用する | 採用 |
 | [0067](./0067-reject-unknown-tool-arguments.md) | ツールにない引数名を含む呼び出しは実行せずに返す | 採用 |
+| [0068](./0068-cova-deployment.md) | Cova の本番環境を開発用 Compose から分ける | 採用 |

@@ -99,6 +99,14 @@ def is_provider_available(provider_id: str) -> bool:
     return True
 
 
+def allowed_models() -> set[str] | None:
+    """Unset permits all models. An explicitly empty list denies all."""
+    value = os.getenv("LLM_ALLOWED_MODELS")
+    if value is None:
+        return None
+    return {item.strip() for item in value.split(",") if item.strip()}
+
+
 def get_available_provider_catalog() -> List[Dict[str, Any]]:
     """Return only providers that are usable in the current environment."""
     lmstudio_models = list_lmstudio_model_ids()
@@ -117,6 +125,15 @@ def get_available_provider_catalog() -> List[Dict[str, Any]]:
                 ],
             }
         )
+
+    allowed = allowed_models()
+    if allowed is not None:
+        filtered = []
+        for provider in providers:
+            models = [model for model in provider["models"] if model["id"] in allowed]
+            if models:
+                filtered.append({**provider, "models": models})
+        providers = filtered
 
     default_provider = resolve_default_provider()
     default_model = resolve_default_model(default_provider, lmstudio_models)

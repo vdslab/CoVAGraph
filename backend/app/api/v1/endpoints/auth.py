@@ -1,3 +1,4 @@
+import os
 from datetime import timedelta
 from typing import Any, Dict, Optional
 
@@ -42,6 +43,8 @@ def register(
     user: schemas.UserCreate, response: Response, db: Session = Depends(database.get_db)
 ):
     """Register a new user with username and password."""
+    if os.getenv("ALLOW_REGISTRATION", "true").lower() != "true":
+        raise HTTPException(status_code=403, detail="Registration is disabled")
     db_user = (
         db.query(models.User).filter(models.User.username == user.username).first()
     )

@@ -1,0 +1,122 @@
+# Cova の配備と更新
+
+Linux 1 台で運用する。開発用の作業コピーは ~/develop/LLMGraphvis、本番は ~/cova に置く。公開先は https://cova.shirashoji.com 。Tunnel を通ると誰でもログイン画面に到達する。アカウントは運用者が作成する。
+
+## 初回の準備
+
+以下は新規環境で実行する。設定済みの秘密鍵と DB パスワードは更新時も引き継ぐ。
+
+```bash
+umask 077
+mkdir -p ~/cova/{app,backups,secrets/tunnel}
+cd ~/develop/LLMGraphvis
+git fetch origin main
+git archive origin/main | tar -x -C ~/cova/app
+cd ~/cova
+test ! -e .env && {
+  echo "SECRET_KEY=$(openssl rand -hex 48)"
+  echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"
+  echo "TUNNEL_UID=$(id -u)"
+  echo 'GOOGLE_APPLICATION_CREDENTIALS=../secrets/vertex.json'
+  echo 'LLM_ALLOWED_MODELS=gemini-4-hydrogen,gemini-3.8-flash'
+  echo 'VERTEX_PROJECT_ID=REPLACE_ME'
+} > .env
+```
+
+.env の REPLACE_ME を Google Cloud のプロジェクト ID に置き換え、Vertex AI にアクセスできる本番用 ADC を ~/cova/secrets/vertex.json に置く。ファイルは所有者のみ読み取り可能にする。API と対象モデルをプロジェクトで有効にする。既定は Gemini 4 Hydrogen。Claude の利用確認後は許可リストに claude-haiku-5-5 と claude-sonnet-5-5 を追加できる。既定モデルも許可リストに含める。コンテナからの IPv6 通信がタイムアウトする環境では DISABLE_CONTAINER_IPV6=1 を設定する。
+
+Cloudflare にログイン済みの端末で初回のみ `cloudflared tunnel create cova` を実行する。生成された Tunnel 専用 JSON を ~/cova/secrets/tunnel/credentials.json に転送し、同じディレクトリに config.yml を置く。ファイルとディレクトリは TUNNEL_UID が読めるようにする。
+
+```yaml
+tunnel: <作成した UUID>
+credentials-file: /etc/cloudflared/credentials.json
+ingress:
+  - hostname: cova.shirashoji.com
+    service: http://web:80
+  - service: http_status:404
+```
+
+## 起動とアカウント発行
+
+以降はサーバーで次の関数を定義して使う。
+
+```bash
+cd ~/cova/app
+cova() {
+  docker compose --env-file "$HOME/cova/.env" -f "$HOME/cova/app/compose.production.yml" "$@"
+}
+cova build
+cova up -d --no-build --wait
+curl -fsS http://127.0.0.1:18080/api/health
+cova exec backend python -m app.create_user USERNAME
+cova --profile public up -d --no-build --wait
+```
+
+USERNAME は利用者ごとに置き換える。パスワードはプロンプトで入力する。サーバーでビルド時にだけ名前解決が失敗する場合は、信頼済みのソースで次の 3 コマンドを cova build の代わりに実行する。
+
+```bash
+docker build --network host -t cova-backend -f backend/Dockerfile .
+docker build --network host -t cova-networkx-api -f networkx-api/Dockerfile .
+docker build --network host --target production --build-arg VITE_ALLOW_REGISTRATION=false -t cova-web frontend
+```
+
+初回のみ管理端末で `cloudflared tunnel route dns cova cova.shirashoji.com` を実行する。公開 URL でログインし、GraphML のアップロード、描画、チャットの逐次応答を確認する。障害時は `cova logs --tail 100 backend web tunnel` を確認する。ログには入力内容が含まれ得る。
+
+## 手動更新とバックアップ
+
+main の CI 成功を確認し、利用者と停止時間を調整する。新しいコードを別ディレクトリに展開し、旧版を残す。以下は同じ Bash セッションでエラーが出たら中断する。実行中の分析が終了してから Tunnel を停止する。
+
+```bash
+set -eo pipefail
+umask 077
+cd ~/develop/LLMGraphvis
+git fetch origin main
+release=$(git rev-parse origin/main)
+stamp=$(date +%Y%m%d-%H%M%S)
+mkdir ~/cova/"$release"
+git archive "$release" | tar -x -C ~/cova/"$release"
+cd ~/cova
+cova --profile public stop tunnel
+cova stop web backend networkx-api
+cova exec -T db pg_dump -U cova -Fc cova > "backups/$stamp.dump"
+cova exec -T db pg_restore -l < "backups/$stamp.dump" > /dev/null
+mv app "previous-$stamp"
+mv "$release" app
+cd app
+cova build
+cova up -d --no-build --wait
+curl -fsS http://127.0.0.1:18080/api/health
+cova --profile public up -d --no-build --wait
+```
+
+起動時に Alembic が DB を移行する。バックアップは別ホストにも保管する。更新後は初回と同じ動作確認を行う。
+
+## 復元
+
+更新前の stamp を指定する。旧 DB を残し、別の DB に復元して内容を確認してから名前を切り替える。復元時点より後の変更は切り替え先には含まれない。
+
+```bash
+set -eo pipefail
+cd ~/cova
+cova --profile public stop tunnel
+cova stop web backend networkx-api
+cova exec -T db createdb -U cova cova_restore
+cova exec -T db pg_restore -U cova --exit-on-error -d cova_restore < "backups/$stamp.dump"
+cova exec -T db psql -U cova -d cova_restore -c 'SELECT count(*) FROM chats'
+```
+
+件数を確認し、cova_previous が未使用であることを確認してから実行する。
+
+```bash
+cova exec -T db psql -U cova -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+BEGIN;
+ALTER DATABASE cova RENAME TO cova_previous;
+ALTER DATABASE cova_restore RENAME TO cova;
+COMMIT;
+SQL
+mv app "failed-$(date +%Y%m%d-%H%M%S)"
+mv "previous-$stamp" app
+cd app
+cova build
+cova --profile public up -d --no-build --wait
+```

@@ -1,5 +1,7 @@
 # Quick Start Guide
 
+For the production server, see [Cova deployment](DEPLOYMENT.md).
+
 ## Prerequisites
 
 - Docker and Docker Compose

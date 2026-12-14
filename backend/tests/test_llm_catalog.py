@@ -121,3 +121,24 @@ def test_every_provider_default_is_in_the_catalog():
     }
     for provider_id, (_, default_model) in PROVIDER_MODEL_DEFAULTS.items():
         assert default_model in listed[provider_id]
+
+
+def test_restricted_catalog_and_direct_model_selection(monkeypatch):
+    import pytest
+
+    from app.services.llm.providers.factory import build
+
+    monkeypatch.setenv("LLM_ALLOWED_MODELS", "gemini-4-hydrogen")
+    monkeypatch.setenv("LLM_PROVIDER", "google")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-4-hydrogen")
+    with patch("app.services.llm.catalog.list_lmstudio_model_ids", return_value=[]):
+        catalog = get_available_provider_catalog()
+        assert [provider["id"] for provider in catalog] == ["google"]
+        assert [model["id"] for model in catalog[0]["models"]] == ["gemini-4-hydrogen"]
+        assert catalog[0]["models"][0]["default"]
+        with pytest.raises(ValueError, match="unavailable"):
+            build("google", "gemini-4-argon")
+        monkeypatch.setenv("LLM_ALLOWED_MODELS", "")
+        assert get_available_provider_catalog() == []
+        with pytest.raises(ValueError, match="unavailable"):
+            build("google")

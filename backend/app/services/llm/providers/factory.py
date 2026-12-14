@@ -4,7 +4,12 @@ import importlib
 import os
 from typing import Any, Optional, Tuple
 
-from ..catalog import DEFAULT_PROVIDER
+from ..catalog import (
+    DEFAULT_PROVIDER,
+    allowed_models,
+    get_available_provider_catalog,
+    resolve_default_model,
+)
 from .base import LLMProvider
 
 # Imported only when chosen: each provider pulls in its own SDK, and a
@@ -42,6 +47,14 @@ def build(provider_name: str, model_name: Optional[str] = None) -> LLMProvider:
         module_name, class_name = _PROVIDERS[provider_name]
     except KeyError:
         raise ValueError(f"Unsupported LLM provider: {provider_name}") from None
+    if allowed_models() is not None:
+        model_name = model_name or resolve_default_model(provider_name, [])
+        if not any(
+            provider["id"] == provider_name and model["id"] == model_name
+            for provider in get_available_provider_catalog()
+            for model in provider["models"]
+        ):
+            raise ValueError("Model is unavailable on this server")
     module = importlib.import_module(f"{__package__}.{module_name}")
     return getattr(module, class_name)(model_name=model_name)
 

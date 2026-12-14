@@ -154,16 +154,18 @@ const Layout = ({ children, fullScreen = false }) => {
               >
                 Sign in
               </Link>
-              <Link
-                to="/register"
-                className="btn btn-outline"
-                style={{
-                  padding: '0.4375rem 1rem',
-                  fontSize: '0.875rem',
-                }}
-              >
-                Create account
-              </Link>
+              {import.meta.env.VITE_ALLOW_REGISTRATION !== 'false' && (
+                <Link
+                  to="/register"
+                  className="btn btn-outline"
+                  style={{
+                    padding: '0.4375rem 1rem',
+                    fontSize: '0.875rem',
+                  }}
+                >
+                  Create account
+                </Link>
+              )}
             </div>
           )}
         </div>

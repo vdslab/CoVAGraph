@@ -78,7 +78,9 @@ const HomePage = () => {
           NetworkX analysis and redraws the network as you go.
         </p>
         <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-          <Link to="/register" className="btn btn-primary">Create account</Link>
+          {import.meta.env.VITE_ALLOW_REGISTRATION !== 'false' && (
+            <Link to="/register" className="btn btn-primary">Create account</Link>
+          )}
           <Link to="/login" className="btn btn-outline">Sign in</Link>
         </div>
       </div>

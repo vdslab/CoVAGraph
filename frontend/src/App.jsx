@@ -88,7 +88,9 @@ function App() {
       <Routes>
         <Route path="/" element={<Layout><HomePage /></Layout>} />
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
+        {import.meta.env.VITE_ALLOW_REGISTRATION !== 'false' && (
+          <Route path="/register" element={<RegisterPage />} />
+        )}
         <Route 
           path="/chat/:id" 
           element={

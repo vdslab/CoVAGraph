@@ -1,0 +1,88 @@
+name: cova
+x-runtime: &runtime
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+x-database: &database
+  POSTGRES_USER: cova
+  POSTGRES_DB: cova
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+  POSTGRES_HOST: db
+  POSTGRES_PORT: "5432"
+services:
+  db:
+    <<: *runtime
+    image: postgres:15.19
+    environment: *database
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "cova"]
+      interval: 5s
+      retries: 12
+  networkx-api:
+    <<: *runtime
+    build:
+      context: .
+      dockerfile: networkx-api/Dockerfile
+    environment: *database
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 5s
+      retries: 12
+  backend:
+    <<: *runtime
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    depends_on:
+      networkx-api: {condition: service_healthy}
+    environment:
+      <<: *database
+      CORS_ORIGINS: https://cova.shirashoji.com
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY}
+      COOKIE_SECURE: "true"
+      ALLOW_REGISTRATION: "false"
+      NETWORKX_API_URL: http://networkx-api:8001
+      LLM_PROVIDER: google
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-4-hydrogen}
+      CLAUDE_MODEL: claude-haiku-5-5
+      LLM_ALLOWED_MODELS: ${LLM_ALLOWED_MODELS-gemini-4-hydrogen,gemini-3.8-flash,claude-haiku-5-5,claude-sonnet-5-5}
+      VERTEX_PROJECT_ID: ${VERTEX_PROJECT_ID:?Set VERTEX_PROJECT_ID}
+      VERTEX_LOCATION: global
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/vertex
+      AGENT_TRACE: "0"
+    sysctls:
+      net.ipv6.conf.all.disable_ipv6: ${DISABLE_CONTAINER_IPV6:-0}
+    secrets: [vertex]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      retries: 18
+  web:
+    <<: *runtime
+    build:
+      context: ./frontend
+      target: production
+      args: {VITE_ALLOW_REGISTRATION: "false"}
+    depends_on:
+      backend: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:${COVA_PORT:-18080}:80"
+  tunnel:
+    <<: *runtime
+    profiles: [public]
+    image: cloudflare/cloudflared:2026.12.0
+    user: "${TUNNEL_UID:-1000}"
+    depends_on: [web]
+    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
+    volumes:
+      - ${TUNNEL_DIR:-../secrets/tunnel}:/etc/cloudflared:ro
+volumes:
+  pgdata:
+secrets:
+  vertex:
+    file: ${GOOGLE_APPLICATION_CREDENTIALS:?Set GOOGLE_APPLICATION_CREDENTIALS}

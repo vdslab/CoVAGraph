@@ -103,25 +103,27 @@ const LoginPage = () => {
           </button>
         </form>
 
-        <div
-          style={{
-            marginTop: '1.75rem',
-            textAlign: 'center',
-            fontSize: '0.875rem',
-            color: 'var(--md-sys-color-on-surface-variant)',
-          }}
-        >
-          Don&apos;t have an account?{' '}
-          <Link
-            to="/register"
+        {import.meta.env.VITE_ALLOW_REGISTRATION !== 'false' && (
+          <div
             style={{
-              color: 'var(--md-sys-color-primary)',
-              fontWeight: 600,
+              marginTop: '1.75rem',
+              textAlign: 'center',
+              fontSize: '0.875rem',
+              color: 'var(--md-sys-color-on-surface-variant)',
             }}
           >
-            Sign up
-          </Link>
-        </div>
+            Don&apos;t have an account?{' '}
+            <Link
+              to="/register"
+              style={{
+                color: 'var(--md-sys-color-primary)',
+                fontWeight: 600,
+              }}
+            >
+              Sign up
+            </Link>
+          </div>
+        )}
       </div>
     </div>
   );
