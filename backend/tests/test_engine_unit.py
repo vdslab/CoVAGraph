@@ -898,3 +898,27 @@ async def test_turn_end_runs_for_a_failed_turn(mock_agent, mock_queue, turn_end_
         await mock_agent.process_turn([], mock_queue, chat_id=1, network_id=1)
 
     assert seen == ["ConnectionError: mcp down"]
+
+
+@pytest.mark.asyncio
+async def test_a_continuation_thought_does_not_glue_onto_the_previous_text(
+    mock_agent, mock_queue
+):
+    """A directive mid-line renders as literal `:::thought` text (chat 311)."""
+    mock_agent.provider.generate = MagicMock(
+        side_effect=lambda *a, **k: _async_iter(
+            [StreamChunk(thought="Now act."), StreamChunk(text="Done.")]
+        )
+    )
+    final_text, _, _ = await mock_agent._execute_tool_loop(
+        initial_stream=_async_iter(
+            [StreamChunk(text="I will visualize the network now.")]
+        ),
+        history=[],
+        all_tools=[],
+        queue=mock_queue,
+        chat_id=1,
+        network_id=1,
+        session=None,
+    )
+    assert "now.\n\n:::thought\nNow act.\n:::\n\nDone." in final_text

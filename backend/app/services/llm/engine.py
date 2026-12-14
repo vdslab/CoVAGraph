@@ -350,7 +350,9 @@ class GraphVisAgent:
                 )
 
             if chunk_thought:
-                full_transcript += f"{markup.thought_block(chunk_thought)}\n\n"
+                full_transcript = markup.append_block(
+                    full_transcript, markup.thought_block(chunk_thought)
+                )
             if chunk_text:
                 full_transcript += chunk_text
 
@@ -483,10 +485,15 @@ class GraphVisAgent:
             )
 
         # Step G: Budget exhausted with the last round's results still unread.
-        closing = await self._closing_report(
+        thought, text = await self._closing_report(
             history, tool_catalog, turn_state, queue, total_usage, iteration
         )
-        full_transcript += closing
+        if thought:
+            full_transcript = markup.append_block(
+                full_transcript, markup.thought_block(thought)
+            )
+        if text:
+            full_transcript = markup.append_block(full_transcript, text).rstrip("\n")
         if not markup.visible_text(full_transcript).strip():
             return (
                 "I have completed the requested actions, but the process reached its "
@@ -505,8 +512,8 @@ class GraphVisAgent:
         queue: Any,
         total_usage: TurnUsage,
         iteration: int,
-    ) -> str:
-        """One last generation that reports instead of acting.
+    ) -> Tuple[str, str]:
+        """One last generation that reports instead of acting: (thought, text).
 
         The tools stay declared (a history of tool calls with no tools declared
         is rejected by some providers); any call the model still makes is
@@ -532,7 +539,7 @@ class GraphVisAgent:
             )
         except Exception:
             logger.exception("Closing report generation failed")
-            return ""
+            return "", ""
         if not usage.is_empty:
             total_usage.add_call(usage)
             await self._emit_usage_update(
@@ -544,13 +551,7 @@ class GraphVisAgent:
                 len(dropped_calls),
                 [call.name for call in dropped_calls],
             )
-        text = markup.sanitize_model_text(text)
-        closing = ""
-        if thought:
-            closing += f"{markup.thought_block(thought)}\n\n"
-        if text:
-            closing += f"\n\n{text}"
-        return closing
+        return thought, markup.sanitize_model_text(text)
 
     async def _execute_tools_and_update_history(
         self,

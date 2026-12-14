@@ -54,3 +54,11 @@ def test_sanitize_model_text_removes_engine_owned_markers_copied_by_model():
     assert markup.sanitize_model_text(text) == (
         "\n<thought>Keep the supported thinking protocol.</thought>"
     )
+
+
+def test_append_block_starts_a_directive_on_its_own_line():
+    block = markup.thought_block("Plan.")
+    assert markup.append_block("", block) == ":::thought\nPlan.\n:::\n\n"
+    assert markup.append_block("Done.", block).startswith("Done.\n\n:::thought")
+    assert markup.append_block("Done.\n", block).startswith("Done.\n\n:::thought")
+    assert markup.append_block("Done.\n\n", block).startswith("Done.\n\n:::thought")

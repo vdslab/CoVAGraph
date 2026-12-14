@@ -52,6 +52,17 @@ def thought_block(body: str) -> str:
     return _container_directive("thought", body)
 
 
+def append_block(transcript: str, block: str) -> str:
+    """Append a container directive to a transcript on a line of its own.
+
+    A directive is only recognised at the start of a line, so a block glued to
+    the previous round's last sentence renders as literal `:::` text.
+    """
+    if transcript and not transcript.endswith("\n\n"):
+        transcript += "\n" if transcript.endswith("\n") else "\n\n"
+    return f"{transcript}{block}\n\n"
+
+
 def error_block(title: str, summary: str, detail: str = "") -> str:
     """Wrap a failed turn's error in the directive rendered as an error card."""
     # A quoted directive attribute cannot hold a double quote or a newline.
