@@ -4,7 +4,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 SAMPLES=backend/app/data/samples
-for stem in syllabus-set-x syllabus-set-y syllabus-set-z; do
+for stem in syllabus-info-sci syllabus-bachelor-major syllabus-master-division; do
   gunzip -c "$SAMPLES/$stem.graphml.gz" \
     | docker compose exec -T networkx-api python scripts/precompute_layout.py \
     > "$SAMPLES/$stem.layout.json"
