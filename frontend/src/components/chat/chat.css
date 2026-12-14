@@ -37,6 +37,14 @@
   min-width: 0;
 }
 
+.chat__presentation-mark {
+  font-size: 0.625rem;
+  line-height: 1;
+  color: var(--md-sys-color-outline);
+  opacity: 0.6;
+  user-select: none;
+}
+
 .chat__header-actions {
   display: flex;
   align-items: center;
@@ -1826,4 +1834,39 @@
 .conversation-rail__popup .view-thumbnail {
   width: 100%;
   height: auto;
+}
+
+/* ADR 0068: a question or tuning panel written out as text. It reads as part
+   of the agent's reply, so it has the message's type and no card chrome. */
+.text-presentation {
+  margin: 8px 0;
+  color: var(--md-sys-color-on-surface);
+  line-height: 1.6;
+}
+
+.text-presentation p {
+  margin: 0 0 6px;
+}
+
+.text-presentation__question {
+  font-weight: 600;
+}
+
+.text-presentation__options {
+  margin: 0 0 6px;
+  padding-left: 1.5em;
+}
+
+.text-presentation__field + .text-presentation__field {
+  margin-top: 4px;
+}
+
+.text-presentation__detail {
+  font-size: 0.875rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.text-presentation__hint {
+  font-size: 0.875rem;
+  color: var(--md-sys-color-on-surface-variant);
 }

@@ -119,8 +119,12 @@ export const getNodeDetails = (networkId, nodeId) =>
   api.get(`/networks/${networkId}/nodes/${nodeId}`);
 
 // Create chat
-export const createChat = (name, provider, model) =>
-  api.post('/chat', { name, provider, model });
+// `presentation_mode` ('ui' | 'text', ADR 0068) is fixed once the chat exists.
+export const createChat = (name, provider, model, presentationMode) =>
+  api.post('/chat', {
+    name, provider, model,
+    ...(presentationMode ? { presentation_mode: presentationMode } : {}),
+  });
 
 // Update chat (e.g. rename, or pin its LLM provider/model)
 export const updateChat = (chatId, data) => api.patch(`/chat/${chatId}`, data);

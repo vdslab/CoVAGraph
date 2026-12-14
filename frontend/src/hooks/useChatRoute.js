@@ -1,7 +1,16 @@
 import { useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useChatStore } from '../stores/chatStore';
 import { useNetworkStore } from '../stores/networkStore';
+
+/**
+ * The presentation mode an experimenter asked for with `/chat/new?presentation=text`
+ * (ADR 0068), or undefined to leave it to the server default.
+ */
+export const requestedPresentation = (search) => {
+  const value = new URLSearchParams(search).get('presentation');
+  return value === 'text' || value === 'ui' ? value : undefined;
+};
 
 /** The numeric chat id in a `/chat/:id` route, or null (`new`, garbage). */
 export const parseChatId = (routeId) => {
@@ -18,26 +27,28 @@ export const parseChatId = (routeId) => {
  */
 export const useChatRoute = (routeId, isAuthenticated) => {
   const navigate = useNavigate();
+  const { search } = useLocation();
   const chatId = parseChatId(routeId);
   const creationAttempted = useRef(false);
 
   useEffect(() => {
     if (!isAuthenticated) {
-      navigate('/login', { state: { from: `/chat/${routeId}` } });
+      navigate('/login', { state: { from: `/chat/${routeId}${search}` } });
     }
-  }, [isAuthenticated, navigate, routeId]);
+  }, [isAuthenticated, navigate, routeId, search]);
 
   useEffect(() => {
     if (routeId !== 'new' || !isAuthenticated || creationAttempted.current) return;
     creationAttempted.current = true;
-    useChatStore.getState().createChat('New Chat')
+    useChatStore.getState()
+      .createChat('New Chat', { presentationMode: requestedPresentation(search) })
       .then((chat) => navigate(`/chat/${chat.id}`, { replace: true }))
       .catch((error) => {
         console.error('Failed to create new chat:', error);
         navigate('/');
         creationAttempted.current = false;
       });
-  }, [routeId, isAuthenticated, navigate]);
+  }, [routeId, isAuthenticated, navigate, search]);
 
   useEffect(() => {
     if (chatId === null || !isAuthenticated) return;
