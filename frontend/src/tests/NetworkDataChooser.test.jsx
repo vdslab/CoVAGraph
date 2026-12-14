@@ -32,7 +32,71 @@ const renderChooser = (overrides = {}) => {
 };
 
 
+const groupedSamples = [
+  {
+    id: 'syllabus-set-x',
+    name: 'Set X: Information Science courses',
+    description: 'An experiment network.',
+    node_count: 23,
+    edge_count: 195,
+    source_url: 'https://example.com/syllabus',
+    group: 'experiment',
+  },
+  { ...samples[0], group: 'more' },
+  {
+    id: 'syllabus-bachelor-major',
+    name: 'Syllabi: Department courses',
+    description: 'A whole network.',
+    node_count: 2124,
+    edge_count: 60953,
+    source_url: 'https://example.com/syllabus',
+    group: 'more',
+  },
+];
+
+
 describe('NetworkDataChooser', () => {
+  it('lists experiment networks first and folds the rest away', () => {
+    const { container } = render(
+      <NetworkDataChooser
+        samples={groupedSamples}
+        catalogStatus="success"
+        catalogError={null}
+        busy={false}
+        loadingSampleId={null}
+        onUpload={vi.fn()}
+        onSelectSample={vi.fn()}
+        fileInputRef={createRef()}
+      />,
+    );
+
+    const details = container.querySelector('details.network-chooser__more');
+    expect(details).not.toBeNull();
+    expect(details).not.toHaveAttribute('open');
+    expect(details.querySelector('summary')).toHaveTextContent('More samples (2)');
+    expect(details).toHaveTextContent("Zachary's Karate Club");
+    expect(details).not.toHaveTextContent('Set X');
+    expect(screen.getByText('Set X: Information Science courses')).toBeInTheDocument();
+    expect(screen.getByText('60,953 edges')).toBeInTheDocument();
+  });
+
+  it('shows ungrouped samples without folding them', () => {
+    const { container } = render(
+      <NetworkDataChooser
+        samples={samples}
+        catalogStatus="success"
+        catalogError={null}
+        busy={false}
+        loadingSampleId={null}
+        onUpload={vi.fn()}
+        onSelectSample={vi.fn()}
+        fileInputRef={createRef()}
+      />,
+    );
+
+    expect(container.querySelector('details')).toBeNull();
+  });
+
   it('shows sample metadata and selects a sample', () => {
     const props = renderChooser();
 
