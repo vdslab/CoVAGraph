@@ -29,7 +29,13 @@ const LEGACY_BLOCK_PATTERN = new RegExp(
   'gi',
 );
 
+// A thought directive is only recognised at the start of a line. Replies
+// stored before the engine kept it there have it glued to a sentence
+// ("…しました。:::thought"), which rendered as literal colons.
+const GLUED_THOUGHT_DIRECTIVE = /([^\n:])(:{3,}thought\b)/g;
+
 const normalizeLegacyTags = (content) => content
+  .replace(GLUED_THOUGHT_DIRECTIVE, '$1\n\n$2')
   .replace(/&lt;\s*(\/?)\s*thought\s*&gt;/gi, '<$1thought>')
   .replace(/<\s*(\/?)\s*thought\s*>/gi, '<$1thought>')
   .replace(

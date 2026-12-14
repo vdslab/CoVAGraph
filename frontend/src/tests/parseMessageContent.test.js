@@ -32,6 +32,15 @@ describe('parseMessageContent', () => {
     ]);
   });
 
+  it('reads a thought directive glued to the previous sentence', () => {
+    const blocks = parseMessageContent(
+      '配置しました。:::thought\n**Next**\n\nPlan.\n:::\n\n::tool-execution{index="0"}\n\n完了です。',
+    );
+    expect(blocks.map((block) => block.type)).toEqual(['text', 'thought', 'tool', 'text']);
+    expect(blocks[0].content).toBe('配置しました。');
+    expect(blocks[1].content).toContain('Plan.');
+  });
+
   it('recognizes escaped or loosely formatted thought tags', () => {
     const blocks = parseMessageContent(
       '&lt; Thought &gt;private plan&lt; /Thought &gt;answer',
