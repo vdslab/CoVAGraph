@@ -1,4 +1,4 @@
-"""Exploratory prompt evaluation bridge for GraphVisAgent."""
+"""Exploratory prompt evaluation bridge for CoVAGraph."""
 
 __all__ = ["__version__"]
 

@@ -1,4 +1,4 @@
-# GraphVisAgent
+# CoVAGraph
 
 A web application for interactive network visualization driven by an LLM agent. Users upload GraphML files and drive all analysis and visual encoding through conversation.
 
@@ -171,12 +171,12 @@ run one service at a time, see [QUICKSTART.md](QUICKSTART.md#running-without-doc
 
 ### Using a local model with LM Studio
 
-GraphVisAgent can use LM Studio's OpenAI-compatible Chat Completions endpoint,
+CoVAGraph can use LM Studio's OpenAI-compatible Chat Completions endpoint,
 including streaming and tool calls.
 
 1. In LM Studio, load a model with tool-use support and start the server from
    the **Developer** tab (the default port is `1234`).
-2. Restart the backend and open the model selector. GraphVisAgent reads
+2. Restart the backend and open the model selector. CoVAGraph reads
    `GET /api/v1/models` and lists the chat-capable models available in LM Studio.
 3. Optionally set a model to use when a chat has no pinned model:
 
@@ -200,15 +200,15 @@ reliable graph-agent behavior.
 ### Exploratory prompt evaluation with Cline
 
 To have Cline freely design conversations that evaluate the current system
-prompt, Skills, and MCP descriptions against a real isolated GraphVisAgent:
+prompt, Skills, and MCP descriptions against a real isolated CoVAGraph:
 
 ```bash
 scripts/evaluate \
-  --target "GraphVisAgentのシステムプロンプトとSkillsの有効性を評価する"
+  --target "CoVAGraphのシステムプロンプトとSkillsの有効性を評価する"
 ```
 
 This workflow does not use Git diffs or stored test scenarios. It pins Cline and
-GraphVisAgent to `google/gemma-4-e4b`, records tool/Skill/state/PNG evidence, and
+CoVAGraph to `google/gemma-4-e4b`, records tool/Skill/state/PNG evidence, and
 writes recommendation-only JSON and Markdown reports. See
 [`evaluation/README.md`](evaluation/README.md) for setup and architecture.
 

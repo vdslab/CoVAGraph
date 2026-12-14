@@ -29,7 +29,7 @@ async def lifespan(_app: FastAPI):
 
 # Create FastAPI app with Swagger UI configuration
 app = FastAPI(
-    title="GraphVisAgent Backend",
+    title="CoVAGraph Backend",
     description=(
         "API with authentication support for both browser clients (cookies) and API "
         "clients (Bearer tokens)."
@@ -147,7 +147,7 @@ app.include_router(users.router)
 
 @app.get("/")
 def read_root():
-    return {"message": "Welcome to GraphVisAgent API"}
+    return {"message": "Welcome to CoVAGraph API"}
 
 
 @app.get("/health")

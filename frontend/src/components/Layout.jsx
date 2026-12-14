@@ -59,7 +59,7 @@ const Layout = ({ children, fullScreen = false }) => {
             }}
           >
             <Logo />
-            GraphVisAgent
+            CoVAGraph
           </Link>
 
           {isAuthenticated && (

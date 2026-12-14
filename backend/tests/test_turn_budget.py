@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from app.services.llm import engine
-from app.services.llm.engine import GraphVisAgent
+from app.services.llm.engine import CoVAGraphAgent
 from app.services.llm.providers.types import FunctionCallData, StreamChunk
 from common import models
 
@@ -46,7 +46,7 @@ def _calls(name, n, start=0):
 
 def _agent(db, responses):
     with patch("app.services.llm.providers.factory.build", return_value=MagicMock()):
-        agent = GraphVisAgent(db=db)
+        agent = CoVAGraphAgent(db=db)
     agent.provider.generate = MagicMock(side_effect=[_stream(r) for r in responses])
     return agent
 

@@ -12,7 +12,7 @@ from app.api.v1.endpoints.chat import (
     process_message,
 )
 from app.services.llm import hooks, inputs, local_tools, tuning
-from app.services.llm.engine import GraphVisAgent
+from app.services.llm.engine import CoVAGraphAgent
 from app.services.llm.hooks.builtin.context_blocks import inject_active_tuning
 from app.services.llm.hooks.builtin.tuning import expose_tuning_offer
 from app.services.llm.providers.types import StreamChunk, ToolDefinition
@@ -694,7 +694,7 @@ async def test_turn_with_active_panel_exposes_apply_tool(db, chat):
 
     _offer(db, chat)
     with patch("app.services.llm.providers.factory.build", return_value=MagicMock()):
-        agent = GraphVisAgent(db=db)
+        agent = CoVAGraphAgent(db=db)
     exposed = []
 
     def record(history, tools, system_instruction):

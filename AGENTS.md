@@ -1,4 +1,4 @@
-# AGENTS.md — GraphVisAgent
+# AGENTS.md — CoVAGraph
 
 Chat-driven network visual analytics (master's thesis): the user uploads GraphML
 and converses; an LLM agent turns intent into MCP calls against a NetworkX

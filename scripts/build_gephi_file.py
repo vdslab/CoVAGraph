@@ -109,7 +109,7 @@ def main(graphml_path: Path, drawing_path: Path, out_path: Path) -> None:
 
     gexf = ET.Element(_g("gexf"), {"version": "1.2"})
     meta = ET.SubElement(gexf, _g("meta"))
-    ET.SubElement(meta, _g("creator")).text = "GraphVisAgent (ADR 0070)"
+    ET.SubElement(meta, _g("creator")).text = "CoVAGraph (ADR 0070)"
     ET.SubElement(meta, _g("description")).text = (
         graph_in.findtext(f"{GRAPHML}desc") or ""
     ).strip()

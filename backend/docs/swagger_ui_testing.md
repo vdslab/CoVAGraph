@@ -1,10 +1,10 @@
-# GraphVisAgent API Testing with Swagger UI
+# CoVAGraph API Testing with Swagger UI
 
-This document provides instructions for testing the GraphVisAgent API using Swagger UI with authentication.
+This document provides instructions for testing the CoVAGraph API using Swagger UI with authentication.
 
 ## Overview
 
-The GraphVisAgent API uses JWT-based authentication and supports two authentication methods:
+The CoVAGraph API uses JWT-based authentication and supports two authentication methods:
 
 1. **Cookie-based authentication**: Used by the frontend application
 2. **Bearer token authentication**: Used for API testing via Swagger UI or other API clients

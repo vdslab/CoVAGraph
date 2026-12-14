@@ -198,7 +198,7 @@ def _prompt(root: Path, target: str, dataset: str, max_probes: int, run_id: str)
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Run a free-form Cline evaluation of GraphVisAgent prompt surfaces."
+        description="Run a free-form Cline evaluation of CoVAGraph prompt surfaces."
     )
     parser.add_argument(
         "--target", required=True, help="Evaluation objective for Cline."
@@ -241,7 +241,7 @@ def main(argv: list[str] | None = None) -> int:
         dataset = str(dataset_path.relative_to(root))
     except ValueError as exc:
         raise SystemExit(
-            "--dataset must resolve inside the GraphVisAgent repository"
+            "--dataset must resolve inside the CoVAGraph repository"
         ) from exc
     if not dataset_path.is_file():
         raise SystemExit(f"Dataset not found: {dataset_path}")
@@ -306,11 +306,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         preflight = _model_preflight(lm_studio_url)
         if isolated:
-            print("Starting isolated GraphVisAgent evaluation stack…", flush=True)
+            print("Starting isolated CoVAGraph evaluation stack…", flush=True)
             stack_started = True
             _compose(root, project, ["up", "-d", "--build"], child_env)
-        _wait_http(f"{api_url}/health", "GraphVisAgent backend")
-        _wait_http(frontend_url, "GraphVisAgent frontend")
+        _wait_http(f"{api_url}/health", "CoVAGraph backend")
+        _wait_http(frontend_url, "CoVAGraph frontend")
         _wait_http(nx_url.rsplit("/mcp", 1)[0] + "/health", "NetworkX API")
 
         with temporary_cline_configuration(python, mcp_env) as cline_model:

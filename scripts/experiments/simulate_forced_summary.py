@@ -21,7 +21,7 @@ sys.modules["google.genai"] = MagicMock()
 sys.modules["google.genai.types"] = MagicMock()
 
 # Now we can import
-from app.services.llm.engine import GraphVisAgent
+from app.services.llm.engine import CoVAGraphAgent
 from google.genai import types # This will use our mock, but we need to setup types properly for our test usage
 
 
@@ -73,7 +73,7 @@ async def mock_stream(parts_list):
     yield chunk
 
 
-class TestGraphVisAgent(GraphVisAgent):
+class TestCoVAGraphAgent(CoVAGraphAgent):
     def __init__(self):
         self.db = None
         self.model_name = "test-model"
@@ -114,7 +114,7 @@ class TestGraphVisAgent(GraphVisAgent):
         pass
 
 async def test_forced_summary():
-    agent = TestGraphVisAgent()
+    agent = TestCoVAGraphAgent()
     
     # Queue mock
     queue = AsyncMock()

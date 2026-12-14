@@ -1,6 +1,6 @@
 # Running without Docker (macOS)
 
-Scripts to run the full GraphVisAgent stack directly on macOS, without Docker.
+Scripts to run the full CoVAGraph stack directly on macOS, without Docker.
 
 ## Prerequisites
 

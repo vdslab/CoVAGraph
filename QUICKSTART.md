@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-For the production server, see [Cova deployment](DEPLOYMENT.md).
+For the production server, see [CoVAGraph deployment](DEPLOYMENT.md).
 
 ## Prerequisites
 

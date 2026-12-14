@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from app.services.llm import trace
-from app.services.llm.engine import GraphVisAgent
+from app.services.llm.engine import CoVAGraphAgent
 from app.services.llm.hooks import (
     HookEvent,
     ToolCallDecision,
@@ -70,7 +70,7 @@ def test_large_values_are_clipped():
 async def test_a_denied_call_is_traced_with_the_deciding_hook(trace_dir):
     with patch("app.services.llm.providers.factory.build") as factory:
         factory.return_value = MagicMock(model_name="test-model")
-        agent = GraphVisAgent(db=None)
+        agent = CoVAGraphAgent(db=None)
     agent.trace = trace.TurnTrace(chat_id=1, network_id=1)
     agent.tools.run = AsyncMock()
 

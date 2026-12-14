@@ -66,7 +66,7 @@ def _is_preparation_step(step_log: Dict[str, Any]) -> bool:
 hooks.load_builtin_hooks()
 
 
-class GraphVisAgent:
+class CoVAGraphAgent:
     """Agent service for Graph Visualization (Single Agent Mode).
 
     Encapsulates the LLM interaction loop, tool execution, and state management.
