@@ -142,6 +142,8 @@ class GraphVisAgent:
         user_text: str = "",
         resumed_from_input: bool = False,
         network_large: bool = False,
+        presentation_mode: str = "ui",
+        answer_channel: Optional[str] = None,
     ) -> Tuple[str, List[Dict[str, Any]], UsageData]:
         """Run one agent turn: user input -> [thoughts/actions] -> final response.
 
@@ -164,6 +166,11 @@ class GraphVisAgent:
         turn_state["user_text"] = user_text
         # From the context fetch; read by inject_skill_suggestions (ADR 0034).
         turn_state["network_large"] = network_large
+        # How the chat panel shows questions and tuning panels (ADR 0069). For
+        # the trace and the audit log only: nothing the model receives may
+        # depend on it, so the study conditions differ only in presentation.
+        turn_state["presentation_mode"] = presentation_mode
+        turn_state["answer_channel"] = answer_channel
 
         # Fix the system prompt for this turn: the network context summary and
         # any hook-contributed blocks are appended once here so every generate()
@@ -197,6 +204,8 @@ class GraphVisAgent:
             model=self.provider.model_name,
             user_text=clip(user_text),
             resumed_from_input=resumed_from_input,
+            presentation_mode=presentation_mode,
+            answer_channel=answer_channel,
             skills_suggested=list(turn_state.get("skills_suggested") or []),
             system_prompt_chars=len(self.system_instruction),
             hook_blocks=len(hook_blocks),
@@ -764,6 +773,9 @@ class GraphVisAgent:
             skills_suggested=list(turn_state.get("skills_suggested") or []),
             skills_loaded=list(turn_state.get("skills_loaded") or []),
             asked_user=bool(turn_state.get("input_request")),
+            presentation_mode=turn_state.get("presentation_mode"),
+            tuning_offered=turn_state.get("tuning_offered", 0),
+            tuning_applied=turn_state.get("tuning_applied", 0),
             final_network_id=turn_state.get("network_id"),
             final_text=clip(markup.visible_text(final_text) if final_text else None),
             error=clip(error),

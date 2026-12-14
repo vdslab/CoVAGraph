@@ -3,7 +3,10 @@ import { Check, X, Loader2, Brain, SkipForward, ChevronDown } from 'lucide-react
 import { parseMessageContent } from '../../utils/parseMessageContent';
 import Disclosure from './Disclosure';
 import InputRequest from './InputRequest';
+import InputRequestText from './InputRequestText';
 import ParameterTuning from './ParameterTuning';
+import TuningText from './TuningText';
+import { useChatStore } from '../../stores/chatStore';
 import useToolDescriptions from '../../hooks/useToolDescriptions';
 
 const formatDuration = (startedAt, completedAt) => {
@@ -61,6 +64,8 @@ const ToolCall = ({ execution }) => {
   const [showSummary, setShowSummary] = useState(false);
   const summaryId = useId();
   const summary = useToolDescriptions()[execution.tool_name];
+  // ADR 0069: the same question or panel, written out as text instead of controls.
+  const asText = useChatStore((state) => state.chatPresentation) === 'text';
 
   const status = execution.status || 'completed';
   const duration = formatDuration(execution.started_at, execution.completed_at);
@@ -68,10 +73,14 @@ const ToolCall = ({ execution }) => {
   const thought = thoughtBody(execution.thought);
 
   if (execution.tool_name === 'ask_user' && execution.result?.input_request) {
-    return <InputRequest request={execution.result.input_request} />;
+    return asText
+      ? <InputRequestText request={execution.result.input_request} />
+      : <InputRequest request={execution.result.input_request} />;
   }
   if (execution.tool_name === 'offer_parameter_tuning' && execution.result?.parameter_tuning) {
-    return <ParameterTuning tuning={execution.result.parameter_tuning} />;
+    return asText
+      ? <TuningText tuning={execution.result.parameter_tuning} />
+      : <ParameterTuning tuning={execution.result.parameter_tuning} />;
   }
   const changes = execution.tool_name === 'apply_parameter_tuning' ? execution.result?.changes : null;
 

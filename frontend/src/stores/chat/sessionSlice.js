@@ -41,6 +41,8 @@ export const createSessionSlice = (set, get) => {
     chatName: null,
     // Per-chat LLM provider/model pin (null means "use the default").
     chatProvider: null,
+    // 'ui' or 'text': how questions and tuning panels are shown (ADR 0069).
+    chatPresentation: 'ui',
     chatModel: null,
 
     /**
@@ -52,7 +54,10 @@ export const createSessionSlice = (set, get) => {
     setChatId: (id) => {
       if (get().chatId === id) return;
       get().abandonTurn();
-      set({ chatId: id, chatName: null, chatProvider: null, chatModel: null, messages: [] });
+      set({
+        chatId: id, chatName: null, chatProvider: null, chatModel: null,
+        chatPresentation: 'ui', messages: [],
+      });
     },
     // Name assigned by the backend (chat_renamed SSE event).
     setChatName: (name) => set({ chatName: name }),
@@ -76,14 +81,19 @@ export const createSessionSlice = (set, get) => {
         chatName: res.data.name ?? null,
         chatProvider: res.data.provider ?? null,
         chatModel: res.data.model ?? null,
+        chatPresentation: res.data.presentation_mode ?? 'ui',
       });
       return res.data;
     },
 
-    createChat: async (name) => {
-      const res = await createChat(name);
+    // `presentationMode` is set only by the experimenter's URL (ADR 0069).
+    createChat: async (name, { presentationMode } = {}) => {
+      const res = await createChat(name, undefined, undefined, presentationMode);
       get().setChatId(res.data.id);
-      set({ chatName: res.data.name ?? null });
+      set({
+        chatName: res.data.name ?? null,
+        chatPresentation: res.data.presentation_mode ?? 'ui',
+      });
       useNetworkStore.getState().setNetworkId(res.data.network_id);
       return res.data;
     },

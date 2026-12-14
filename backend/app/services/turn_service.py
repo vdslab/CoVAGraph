@@ -192,7 +192,10 @@ def _store_reply(
 
 
 async def handle_process_background(
-    chat_id: int, user_message: str, resumed_from_input: bool = False
+    chat_id: int,
+    user_message: str,
+    resumed_from_input: bool = False,
+    answer_channel: Optional[str] = None,
 ) -> None:
     """Run the agent on `user_message` and store and announce its reply."""
     logger.info(
@@ -213,6 +216,7 @@ async def handle_process_background(
                 user_message,
                 db,
                 resumed_from_input=resumed_from_input,
+                answer_channel=answer_channel,
             )
             queue = await llm_service.get_event_queue(chat_id)
 

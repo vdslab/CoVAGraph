@@ -167,7 +167,12 @@ def create_chat(
 ):
     logger.info(f"Creating new chat: {chat.name} for user {current_user.id}")
     return chat_service.create_chat(
-        db, current_user.id, chat.name, provider=chat.provider, model=chat.model
+        db,
+        current_user.id,
+        chat.name,
+        provider=chat.provider,
+        model=chat.model,
+        presentation_mode=chat.presentation_mode,
     )
 
 
@@ -282,6 +287,7 @@ def process_message(
         chat_id,
         accepted.content,
         accepted.resumed_from_input,
+        accepted.answer_channel,
     )
     return {"status": "accepted"}
 
