@@ -9,8 +9,10 @@ layout (`calculate_initial_layout`), and prints two things as one JSON object:
   range, sizes, colours), from which the Gephi file of the same view is made.
 
 Both come from the one layout run: the layout is not guaranteed to come out the
-same twice. Everything happens in one transaction that is rolled back, so the
-database is left as it was.
+same twice. Given the path of a saved snapshot instead, the layout is not run:
+the snapshot is put back and drawn, so the Gephi file can be remade for the
+layout the app already ships. Everything happens in one transaction that is
+rolled back, so the database is left as it was.
 
 Run through `scripts/precompute_sample_layouts.sh`, which feeds every sample
 that ships a layout and writes the result next to it.
@@ -40,7 +42,13 @@ def main() -> None:
         db.add(network)
         db.flush()
         network_id = importer.parse_and_save_graphml(network.id, graphml, db)
-        layout.calculate_initial_layout(network_id, db, commit=False)
+        if len(sys.argv) > 1:
+            saved = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+            # `restore` commits its writes; here they must stay rollback-able.
+            db.commit = db.flush
+            view_snapshot.restore(network_id, saved, db)
+        else:
+            layout.calculate_initial_layout(network_id, db, commit=False)
         snapshot = view_snapshot.capture(network_id, db)
         drawn = build_visualization(db, network_id, layout_name=snapshot["layout_name"])
     finally:

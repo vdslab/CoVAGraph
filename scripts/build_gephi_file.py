@@ -15,8 +15,9 @@ How the app's drawing maps onto GEXF `viz` elements:
 - position: the renderer's coordinates, with y negated (SVG grows downwards,
   Gephi upwards);
 - size: the radius the canvas draws, `sqrt(size * 10 / pi)` (NetworkGraph.jsx);
-- edge colour: its colour at the canvas's edge opacity (0.3, NetworkGraph.jsx),
-  and its drawn width as the thickness.
+- edge colour: its colour at the canvas's edge opacity (0.3, NetworkGraph.jsx)
+  blended onto the canvas background, as Gephi draws edge colours opaque; its
+  drawn width as the thickness.
 
 The node label is the course name, as Gephi shows it in its labels and tables;
 the app shows no labels in its first view either way.
@@ -34,6 +35,9 @@ GRAPHML = "{http://graphml.graphdrawing.org/xmlns}"
 GEXF_NS = "http://www.gexf.net/1.2draft"
 VIZ_NS = "http://www.gexf.net/1.2draft/viz"
 EDGE_OPACITY = 0.3  # NetworkGraph.jsx EDGE_OPACITY
+# The canvas background (body, rgb(247, 247, 248)). Gephi's overview draws edge
+# colours opaque, so the edge colour is blended onto this in advance.
+BACKGROUND = (247, 247, 248)
 LABEL_ATTRIBUTE = "科目名"
 GEXF_TYPES = {
     "string": "string",
@@ -61,6 +65,15 @@ def _rgb(color: str) -> dict:
     if len(value) == 3:
         value = "".join(c * 2 for c in value)
     return {k: str(int(value[i : i + 2], 16)) for k, i in zip("rgb", (0, 2, 4))}
+
+
+def _blend(color: str, alpha: float) -> dict:
+    """The colour as drawn at `alpha` over the canvas background, opaque."""
+    rgb = _rgb(color)
+    return {
+        k: str(round(alpha * int(rgb[k]) + (1 - alpha) * bg))
+        for k, bg in zip("rgb", BACKGROUND)
+    }
 
 
 def _attributes(root: ET.Element, scope: str, graph: ET.Element) -> dict:
@@ -167,7 +180,7 @@ def main(graphml_path: Path, drawing_path: Path, out_path: Path) -> None:
         ET.SubElement(
             edge,
             _viz("color"),
-            {**_rgb(drawn["color"]), "a": str(EDGE_OPACITY * drawn["opacity"])},
+            _blend(drawn["color"], EDGE_OPACITY * drawn["opacity"]),
         )
         ET.SubElement(edge, _viz("thickness"), {"value": str(drawn["width"])})
 
