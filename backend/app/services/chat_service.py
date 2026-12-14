@@ -5,6 +5,7 @@ to responses; the agent turn and the upload pipeline that follow a request run
 in `turn_service` and `upload_service`.
 """
 
+import os
 from dataclasses import dataclass
 from typing import Any, Optional
 
@@ -50,12 +51,22 @@ def list_messages(db: Session, chat_id: int) -> list[models.ChatMessage]:
     )
 
 
+PRESENTATION_MODES = ("ui", "text")
+
+
+def default_presentation_mode() -> str:
+    """The mode of a chat created without one: `DEFAULT_PRESENTATION_MODE`, else ui."""
+    value = (os.getenv("DEFAULT_PRESENTATION_MODE") or "ui").strip().lower()
+    return value if value in PRESENTATION_MODES else "ui"
+
+
 def create_chat(
     db: Session,
     user_id: int,
     name: str,
     provider: Optional[str] = None,
     model: Optional[str] = None,
+    presentation_mode: Optional[str] = None,
 ) -> models.Chat:
     """A chat with its own, still empty, network."""
     network = models.Network(name=f"{name} Network")
@@ -69,6 +80,7 @@ def create_chat(
         network_id=network.id,
         provider=provider,
         model=model,
+        presentation_mode=presentation_mode or default_presentation_mode(),
     )
     db.add(chat)
     db.commit()
@@ -155,12 +167,16 @@ class AcceptedMessage:
     # True when it answers a question or confirms a tuning panel: the turn then
     # resumes the task that asked (ADR 0014, 0016).
     resumed_from_input: bool
+    # For a question's answer: `card`, `typed_number` or `typed_free` (ADR 0068).
+    answer_channel: Optional[str] = None
 
 
 def _resolve_message(
     db: Session, chat: models.Chat, request: schemas.ChatProcessRequest
-) -> tuple[Optional[str], bool]:
-    """The text to store and whether it resumes a task; None text = already taken.
+) -> tuple[Optional[str], bool, Optional[str]]:
+    """The text to store, whether it resumes a task, and how a question was answered.
+
+    None text = already taken.
 
     Raises LookupError for a question or panel that is not in this chat, and
     ValueError for one that is no longer active.
@@ -168,14 +184,17 @@ def _resolve_message(
     content = request.message.content
     if request.parameter_tuning_id is not None:
         # Confirming a tuning panel resumes its task like an answer does (ADR 0016).
-        return tuning.confirm(chat, db, request.parameter_tuning_id, content), True
-    if request.input_request_id is not None:
         return (
-            inputs.accept_answer(
-                chat, db, request.input_request_id, request.input_values, content
-            ),
+            tuning.confirm(chat, db, request.parameter_tuning_id, content),
             True,
+            None,
         )
+    if request.input_request_id is not None:
+        text = inputs.accept_answer(
+            chat, db, request.input_request_id, request.input_values, content
+        )
+        channel = _answer_channel(db, chat, request) if text is not None else None
+        return text, True, channel
     if request.input_values is not None:
         raise ValueError("No active question")
     # A message that does not name the question is a new request, not an
@@ -184,7 +203,17 @@ def _resolve_message(
     db.query(models.AnalysisInput).filter_by(chat_id=chat.id, status="pending").update(
         {"status": "superseded"}
     )
-    return content, False
+    return content, False, None
+
+
+def _answer_channel(
+    db: Session, chat: models.Chat, request: schemas.ChatProcessRequest
+) -> Optional[str]:
+    row = get_input_request(db, chat.id, request.input_request_id)
+    if row is None:
+        return None
+    form = inputs.InputForm.model_validate(row.specification)
+    return inputs.answer_channel(request.input_values, request.message.content, form)
 
 
 def accept_message(
@@ -196,10 +225,14 @@ def accept_message(
     `_resolve_message` for what it raises.
     """
     chat = database.for_update(db, db.query(models.Chat).filter_by(id=chat_id)).one()
-    content, resumed_from_input = _resolve_message(db, chat, request)
+    content, resumed_from_input, channel = _resolve_message(db, chat, request)
     if content is None:
         db.commit()
         return None
     db.add(models.ChatMessage(chat_id=chat_id, role="user", content=content))
     db.commit()
-    return AcceptedMessage(content=content, resumed_from_input=resumed_from_input)
+    return AcceptedMessage(
+        content=content,
+        resumed_from_input=resumed_from_input,
+        answer_channel=channel,
+    )

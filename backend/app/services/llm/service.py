@@ -1,4 +1,4 @@
-from typing import Any, List, Tuple
+from typing import Any, List, Optional, Tuple
 
 from sqlalchemy.orm import Session
 
@@ -60,6 +60,7 @@ async def process_chat(
     db: Session,
     *,
     resumed_from_input: bool = False,
+    answer_channel: Optional[str] = None,
 ) -> Tuple[str, List[Any], UsageData, str, str]:
     """Process a chat message with the configured LLM provider and its tools."""
     logger.info(f"Processing chat_id={chat_id}, message='{user_message[:50]}...'")
@@ -98,6 +99,10 @@ async def process_chat(
             network_large=network_large,
             user_text=user_message,
             resumed_from_input=resumed_from_input,
+            # Recorded in the trace and audit log only; the model never sees
+            # either (ADR 0068).
+            presentation_mode=chat.presentation_mode or "ui",
+            answer_channel=answer_channel,
         )
 
         return (

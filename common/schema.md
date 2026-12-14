@@ -168,6 +168,7 @@ erDiagram
         STRING provider "nullable"
         STRING model "nullable"
         BOOLEAN name_is_custom
+        STRING presentation_mode
     }
     chat_messages {
         INTEGER id PK

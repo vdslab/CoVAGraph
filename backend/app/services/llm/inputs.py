@@ -2,6 +2,7 @@
 
 import json
 import re
+import unicodedata
 from typing import Literal
 from uuid import uuid4
 
@@ -471,6 +472,44 @@ def restore_activation(db, chat_id, active_network_id) -> set[str]:
     return {name for name in source.activated_tools if isinstance(name, str)}
 
 
+# "2", "1,3", "1 と 3" after NFKC: numbers separated by commas, spaces or と.
+_NUMBERED_ANSWER = re.compile(r"^\d+(?:\s*(?:[,、]|と|and)?\s*\d+)*$")
+
+
+def numbered_answer(form: "InputForm", text: str) -> dict | None:
+    """The values a typed option number stands for, or None to keep it as text.
+
+    Only a question with a single select or multiselect field is answered by
+    number, in every presentation mode (ADR 0068): "2" picks the second option
+    exactly as clicking it on the card would. Anything else (several fields, a
+    number out of range, prose) stays a free-text answer.
+    """
+    if len(form.fields) != 1:
+        return None
+    field = form.fields[0]
+    if field.kind not in {"select", "multiselect"}:
+        return None
+    normalized = unicodedata.normalize("NFKC", text).strip().rstrip("。.")
+    if not _NUMBERED_ANSWER.match(normalized):
+        return None
+    numbers = [int(number) for number in re.findall(r"\d+", normalized)]
+    if any(not 1 <= number <= len(field.options) for number in numbers):
+        return None
+    if len(set(numbers)) != len(numbers):
+        return None
+    chosen = [field.options[number - 1] for number in numbers]
+    if field.kind == "select":
+        return {field.id: chosen[0]} if len(chosen) == 1 else None
+    return {field.id: chosen}
+
+
+def answer_channel(values, content, form: "InputForm") -> str:
+    """How an answer arrived: `card`, `typed_number` or `typed_free` (ADR 0068)."""
+    if values is not None:
+        return "card"
+    return "typed_number" if numbered_answer(form, content or "") else "typed_free"
+
+
 def accept_answer(chat, db, request_id, values, content):
     """Called under the chat row lock; caller commits with the user message."""
     request = for_update(
@@ -478,12 +517,15 @@ def accept_answer(chat, db, request_id, values, content):
     ).first()
     if request is None:
         raise LookupError("Question not found in this chat")
+    form = InputForm.model_validate(request.specification)
+    if values is None:
+        # A typed option number is the same answer as the click (ADR 0068).
+        values = numbered_answer(form, content or "")
     answer = values if values is not None else {"free_text": content.strip()}
     if request.status == "answered" and request.answer == answer:
         return None  # Idempotent retry: no second message or LLM execution.
     if request.status != "pending" or request.network_id != chat.network_id:
         raise ValueError("This question is no longer active")
-    form = InputForm.model_validate(request.specification)
     text = form.answer_text(values) if values is not None else content.strip()
     if not text:
         raise ValueError("An answer is required")

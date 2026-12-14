@@ -123,15 +123,15 @@ def export(db: Session, user_id: int, chat_id: Optional[int] = None) -> Dict[str
     requests = _requests(db, replies)
     tools = _tools(db, message_ids)
     chat_ids = {row.chat_id for row in rows if row.chat_id is not None}
-    chat_names = (
-        dict(
-            db.query(models.Chat.id, models.Chat.name)
-            .filter(models.Chat.id.in_(chat_ids))
-            .all()
-        )
+    chat_rows = (
+        db.query(models.Chat.id, models.Chat.name, models.Chat.presentation_mode)
+        .filter(models.Chat.id.in_(chat_ids))
+        .all()
         if chat_ids
-        else {}
+        else []
     )
+    chat_names = {row.id: row.name for row in chat_rows}
+    chat_modes = {row.id: row.presentation_mode for row in chat_rows}
 
     by_model: Dict[str, List[models.LlmUsage]] = defaultdict(list)
     entries = []
@@ -143,6 +143,7 @@ def export(db: Session, user_id: int, chat_id: Optional[int] = None) -> Dict[str
                 "created_at": _iso(row.created_at),
                 "chat_id": row.chat_id,
                 "chat_name": chat_names.get(row.chat_id),
+                "presentation_mode": chat_modes.get(row.chat_id),
                 "message_id": row.message_id,
                 "purpose": row.purpose,
                 "provider": row.provider,

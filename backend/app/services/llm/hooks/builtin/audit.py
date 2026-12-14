@@ -43,6 +43,14 @@ def audit_tool_success(ctx: HookContext) -> None:
         revisions = ctx.turn_state.setdefault("layout_revisions", {})
         revisions[network_id] = revisions.get(network_id, 0) + 1
 
+    # Study counts (ADR 0068): panels put in front of the user, and panel
+    # changes the agent carried out from the user's words.
+    result = ctx.result if isinstance(ctx.result, dict) else {}
+    if tool_name == "offer_parameter_tuning" and result.get("parameter_tuning"):
+        ctx.turn_state["tuning_offered"] = ctx.turn_state.get("tuning_offered", 0) + 1
+    if tool_name == "apply_parameter_tuning" and "error" not in result:
+        ctx.turn_state["tuning_applied"] = ctx.turn_state.get("tuning_applied", 0) + 1
+
     # A tool that succeeded clears that tool's failure streak, so three failures
     # spread across a recovered turn do not abort it.
     failures = ctx.turn_state.get("failure_counts", {})
@@ -81,7 +89,8 @@ def audit_turn_summary(ctx: HookContext) -> None:
         "Turn summary (chat=%s network=%s): iterations=%s/%s tools_run=%s "
         "preparation=%s searches=%s blocked=%s deferred=%s modified=%s failed=%s "
         "hook_errors=%s exposed_tools=%s restored_tools=%s definition_bytes=%s "
-        "aborted=%s",
+        "aborted=%s presentation=%s answer_channel=%s asked_user=%s "
+        "tuning_offered=%s tuning_applied=%s",
         ctx.chat_id,
         ts.get("network_id") or ctx.network_id,
         ts.get("iteration"),
@@ -98,6 +107,11 @@ def audit_turn_summary(ctx: HookContext) -> None:
         len(ts.get("restored_tool_names", [])),
         ts.get("last_tool_definition_bytes", 0),
         ts.get("should_abort", False),
+        ts.get("presentation_mode", "ui"),
+        ts.get("answer_channel"),
+        bool(ts.get("input_request")),
+        ts.get("tuning_offered", 0),
+        ts.get("tuning_applied", 0),
     )
     if ts.get("skills_loaded"):
         logger.info(f"Skills loaded this turn: {', '.join(ts['skills_loaded'])}")

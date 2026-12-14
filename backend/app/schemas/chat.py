@@ -1,7 +1,7 @@
 """Chats, their messages, and the requests that drive a turn."""
 
 from datetime import datetime
-from typing import Any, List, Optional
+from typing import Any, List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict
 
@@ -12,9 +12,14 @@ class ChatBase(BaseModel):
     name: str
 
 
+PresentationMode = Literal["ui", "text"]
+
+
 class ChatCreate(ChatBase):
     provider: Optional[str] = None
     model: Optional[str] = None
+    # Omitted: DEFAULT_PRESENTATION_MODE, else "ui". Fixed once created (ADR 0068).
+    presentation_mode: Optional[PresentationMode] = None
 
 
 class ChatUpdate(BaseModel):
@@ -31,6 +36,7 @@ class Chat(ChatBase):
     model: Optional[str] = None
     # Read-only: set by PATCH /chat/{id} whenever the client sends a name.
     name_is_custom: bool = False
+    presentation_mode: PresentationMode = "ui"
     created_at: datetime
     updated_at: datetime
 
