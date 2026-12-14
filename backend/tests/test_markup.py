@@ -62,3 +62,26 @@ def test_append_block_starts_a_directive_on_its_own_line():
     assert markup.append_block("Done.", block).startswith("Done.\n\n:::thought")
     assert markup.append_block("Done.\n", block).startswith("Done.\n\n:::thought")
     assert markup.append_block("Done.\n\n", block).startswith("Done.\n\n:::thought")
+
+
+def test_sanitize_model_text_drops_thought_directives_the_model_wrote():
+    text = (
+        "Applied.:::thought\n**Copied**\n\nreasoning\n:::\n\nReport.\n\n"
+        ":::thought\nAnother copy\n:::\n"
+    )
+    assert markup.sanitize_model_text(text) == "Applied.\n\nReport.\n\n"
+
+
+def test_sanitize_model_text_keeps_the_textual_thinking_protocol():
+    text = "<thought>Plan.</thought>Answer."
+    assert markup.sanitize_model_text(text) == text
+
+
+def test_history_text_drops_past_reasoning():
+    stored = (
+        ":::thought\nPlan.\n:::\n\n"
+        '::tool-execution{index="0"}\n\n'
+        "Laid out.:::thought\nGlued.\n:::\n\n"
+        "<thought>Legacy.</thought>Final."
+    )
+    assert markup.history_text(stored) == "Laid out.\n\nFinal."

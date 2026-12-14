@@ -151,9 +151,31 @@ def split_textual_tool_calls(text: str) -> tuple[str, list[str]]:
     return text, names
 
 
+# A thought directive the model wrote itself, wherever it starts: one copied
+# after a sentence on the same line is still a copy, not prose.
+_MODEL_AUTHORED_THOUGHT_DIRECTIVE = re.compile(
+    r"(?m)\s*(:{3,})thought\b[\s\S]*?(?:^\1[ \t]*(?:\n+|\Z)|\Z)"
+)
+
+
+def _drop_thought_directives(text: str) -> str:
+    """Remove thought directives, leaving a paragraph break where one stood."""
+    return _MODEL_AUTHORED_THOUGHT_DIRECTIVE.sub(
+        lambda match: "" if match.start() == 0 else "\n\n", text
+    )
+
+
 def sanitize_model_text(text: str) -> str:
-    """Remove engine-owned control markers copied into a model text part."""
+    """Remove engine-owned control markers copied into a model text part.
+
+    That includes `:::thought` directives: only the engine writes them, around
+    the reasoning the provider returned. A model that copies the persisted
+    form from history would otherwise show the same reasoning twice, with
+    nothing to keep the copy on a line of its own. The textual-thinking wire
+    protocol, `<thought>` tags, is left for `sanitize_model_output`.
+    """
     text = _UNSUPPORTED_VISUALIZATION_TAG.sub("", text)
+    text = _drop_thought_directives(text)
     text, _names = split_textual_tool_calls(text)
     return _MODEL_AUTHORED_TOOL_MARKER.sub("", text)
 
@@ -166,8 +188,13 @@ def history_text(content: str) -> str:
     nothing for the model. Left in, a reply made only of markers teaches it to
     answer with directive lines, which is how `::tool_code` text first appeared.
     A reply that leaked tool calls as text is cleaned for the same reason.
+    Past reasoning is dropped too: replayed as reply text it carries no
+    decision the reply does not, and the model copies its markup into new
+    replies (chat 311), duplicating its reasoning in the chat panel.
     """
-    text = _MODEL_AUTHORED_TOOL_MARKER.sub("", content)
+    text = _drop_thought_directives(content)
+    text = _LEGACY_THOUGHT_BLOCK.sub("", text)
+    text = _MODEL_AUTHORED_TOOL_MARKER.sub("", text)
     text, _names = split_textual_tool_calls(text)
     return re.sub(r"\n{3,}", "\n\n", text).strip()
 

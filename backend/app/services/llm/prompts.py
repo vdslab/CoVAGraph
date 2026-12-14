@@ -66,7 +66,7 @@ _TOOL_EXECUTION_RULE = """
 _NATIVE_THINKING_PROTOCOL = """
 Use your own native reasoning process to plan before acting and to interpret each tool
 result before deciding the next step — you do not need to write it out as visible text.
-Do **NOT** wrap any part of your text response in `<thought>` tags; that markup is reserved
+Do **NOT** wrap any part of your text response in `<thought>` tags or `:::thought` blocks; that markup is reserved
 for a different mechanism and writing it yourself will duplicate your reasoning in the UI.
 Just write your final, natural-language answer to the user as plain text once the task is done.
 """
