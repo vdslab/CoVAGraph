@@ -44,11 +44,11 @@ const groupedSamples = [
   },
   { ...samples[0], group: 'more' },
   {
-    id: 'syllabus-bachelor-major',
-    name: 'Syllabi: Department courses',
+    id: 'syllabus-bachelor-science',
+    name: 'Syllabi: Science courses',
     description: 'A whole network.',
-    node_count: 2124,
-    edge_count: 60953,
+    node_count: 548,
+    edge_count: 9105,
     source_url: 'https://example.com/syllabus',
     group: 'more',
   },
@@ -77,7 +77,7 @@ describe('NetworkDataChooser', () => {
     expect(details).toHaveTextContent("Zachary's Karate Club");
     expect(details).not.toHaveTextContent('セットX');
     expect(screen.getByText('セットX：情報科学科の履修科目')).toBeInTheDocument();
-    expect(screen.getByText('60,953 edges')).toBeInTheDocument();
+    expect(screen.getByText('9,105 edges')).toBeInTheDocument();
   });
 
   it('shows ungrouped samples without folding them', () => {

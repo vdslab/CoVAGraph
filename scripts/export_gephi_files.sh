@@ -8,7 +8,7 @@ GEPHI=evaluation/gephi
 mkdir -p "$GEPHI"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
-for stem in syllabus-info-sci syllabus-bachelor-major syllabus-master-division; do
+for stem in syllabus-info-sci syllabus-bachelor-science syllabus-master-division; do
   docker compose cp "$SAMPLES/$stem.layout.json" "networkx-api:/tmp/$stem.layout.json" >/dev/null
   gunzip -c "$SAMPLES/$stem.graphml.gz" \
     | docker compose exec -T networkx-api python scripts/precompute_layout.py "/tmp/$stem.layout.json" \

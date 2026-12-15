@@ -75,11 +75,11 @@ SAMPLE_NETWORKS = (
         group="experiment",
     ),
     _syllabus_network(
-        "bachelor-major",
-        "セットY：学部の学科専門科目",
-        "文理学部全18学科の学科専門科目を、シラバスの内容の類似度で結んだネットワーク。",
-        2124,
-        60953,
+        "bachelor-science",
+        "セットY：理学系6学科の専門科目",
+        "文理学部の理学系6学科の専門科目を、シラバスの内容の類似度で結んだネットワーク。",
+        548,
+        9105,
         group="experiment",
     ),
     _syllabus_network(
@@ -150,11 +150,11 @@ SAMPLE_NETWORKS += (
         6914,
     ),
     _syllabus_network(
-        "bachelor-major-full",
-        "学部の学科専門科目（詳細版）",
+        "bachelor-science-full",
+        "理学系6学科の専門科目（詳細版）",
         "セットYに、各シラバスの授業概要・到達目標・授業計画などを属性として加えたもの。",
-        2124,
-        60953,
+        548,
+        9105,
     ),
     _syllabus_network(
         "master-division-full",

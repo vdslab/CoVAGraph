@@ -4,7 +4,7 @@ Reads the GraphML files written by the syllabus network generator
 (`syllabus-network-gen`, `out/embedding/<program>/syllabus-<program>.graphml`)
 and writes each whole network, in its compact and its full (syllabus text)
 version, gzip-compressed into `backend/app/data/samples/`. The compact
-versions are the networks of the thesis evaluation (§4.3).
+versions are the networks of the thesis evaluation (§4.2).
 
 The generator's `<desc>` elements are kept, so the importer still learns what
 every attribute means. A source line naming the syllabus site is appended to
@@ -32,8 +32,8 @@ OUTPUT_DIR = (
 WHOLE_NETWORKS = (
     "info-sci",
     "info-sci-full",
-    "bachelor-major",
-    "bachelor-major-full",
+    "bachelor-science",
+    "bachelor-science-full",
     "master-division",
     "master-division-full",
 )
