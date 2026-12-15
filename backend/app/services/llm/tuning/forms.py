@@ -50,7 +50,7 @@ class TuningField(BaseModel):
         min_length=1,
         max_length=80,
         description=(
-            "Pipeline tool whose argument this row adjusts; must be listed in `tools`."
+            "Pipeline tool whose argument this field adjusts; must be listed in `tools`."
         ),
     )
     argument: str = Field(
@@ -61,8 +61,9 @@ class TuningField(BaseModel):
         description="slider for a numeric parameter with a sensible range (the usual "
         "case); number for an open-ended one; select for named choices; attribute "
         "for an argument that names a node or edge attribute (e.g. the `attribute` "
-        "of visualization_set_node_color): the panel lists the network's attributes "
-        "that fit `accepts`, so you give no options."
+        "of visualization_set_node_color): the network's attributes "
+        "that fit `accepts` are listed for you, so you give no options. A value of "
+        "this schema, not a word for your reply."
     )
     accepts: Literal["numeric", "categorical", "any"] = Field(
         default="any",
@@ -76,8 +77,8 @@ class TuningField(BaseModel):
     label: str | None = Field(
         default=None,
         max_length=40,
-        description="A short plain-language name for the row in the conversation "
-        "language (e.g. 'まとまりの細かさ' for resolution). Shown as the row title; "
+        description="A short plain-language name for the field in the conversation "
+        "language (e.g. 'まとまりの細かさ' for resolution). Shown as its title; "
         "the real argument name is shown beside it, small.",
     )
     minimum: float | None = Field(
@@ -104,7 +105,7 @@ class TuningField(BaseModel):
     )
     suggested: int | float | str | None = Field(
         default=None,
-        description="Your recommended value for this data. The panel starts here; it "
+        description="Your recommended value for this data. It "
         "is shown as a guide and NOT applied. Required when the tool ran with an "
         "automatic default (pass the reported effective value if you have no better "
         "one).",
@@ -119,7 +120,7 @@ class TuningField(BaseModel):
         default=None,
         max_length=200,
         description="One sentence, in the conversation language, on what this "
-        "parameter does to the view. Shown as the row's description in place of the "
+        "parameter does to the view. Shown as the field's description in place of the "
         "tool's English one; required unless the conversation is in English.",
     )
     low_label: str | None = Field(
@@ -195,7 +196,7 @@ class TuningForm(BaseModel):
     question: str = Field(
         min_length=1,
         max_length=300,
-        description="Short panel heading in the conversation language.",
+        description="Short heading for the adjustable fields in the conversation language.",
     )
     tools: list[str] = Field(
         min_length=1,
@@ -211,7 +212,7 @@ class TuningForm(BaseModel):
         max_length=4,
         description="1-4 parameters that most change the result, most influential "
         "first. Parameters that are meaningful to move together (e.g. ForceAtlas2 "
-        "scaling_ratio and gravity) belong in the same panel.",
+        "scaling_ratio and gravity) belong in the same call.",
     )
 
     @model_validator(mode="before")
@@ -242,8 +243,8 @@ class ParameterChange(BaseModel):
     param: str = Field(
         pattern=r"^[a-z][a-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*$",
         description="'<tool>.<argument>' of a pipeline tool, e.g. "
-        "'analysis_louvain_communities.resolution'. Arguments that are not panel "
-        "fields are accepted too.",
+        "'analysis_louvain_communities.resolution'. Arguments that are not "
+        "offered fields are accepted too.",
     )
     value: int | float | str | bool | None = Field(
         description="The new absolute value (already converted from any relative "
@@ -261,7 +262,7 @@ class ApplyRequest(BaseModel):
     )
     tuning_id: str | None = Field(
         default=None,
-        description="Panel to adjust. Omit for the active panel of the current view.",
+        description="Which adjustable fields. Omit for the active ones of the current view.",
     )
 
     @model_validator(mode="before")

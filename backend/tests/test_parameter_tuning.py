@@ -413,7 +413,7 @@ async def test_partial_change_keeps_other_values(db, chat):
     [
         ({f"{LOUVAIN}.resolution": 5.0}, "form", "outside"),
         ({f"{LOUVAIN}.resolution": 1.05}, "form", "not on the step grid"),
-        ({f"{LOUVAIN}.seed": 3}, "form", "not a field"),
+        ({f"{LOUVAIN}.seed": 3}, "form", "not one of the adjustable fields"),
         ({f"{FA2}.gravity": 3}, "agent", "not part of this pipeline"),
         ({f"{LOUVAIN}.network_id": 3}, "agent", "cannot be tuned"),
     ],
@@ -466,7 +466,7 @@ async def test_agent_without_active_panel_is_told_to_rerun_directly(db, chat):
         {"changes": [{"param": f"{LOUVAIN}.resolution", "value": 2}]},
         _louvain_turn(chat),
     )
-    assert "No active tuning panel" in result["error"]
+    assert "No active adjustable fields" in result["error"]
 
 
 # --- API ----------------------------------------------------------------------
@@ -665,9 +665,9 @@ async def test_context_block_reports_values_and_unreported_panel_changes_once(db
     first = turn_start()
     assert f"{LOUVAIN}.resolution = 2.0; suggested 1.5 (not applied)" in first
     assert "大きなまとまり → 細かく分ける" in first
-    assert "applied from the panel" in first
+    assert "the user changed these directly" in first
     assert "apply_parameter_tuning" in first
-    assert "applied from the panel" not in turn_start()
+    assert "the user changed these directly" not in turn_start()
 
 
 def test_offer_is_exposed_only_after_a_tunable_tool(db, chat):
@@ -996,7 +996,7 @@ async def test_confirmed_panel_is_reported_once_as_already_applied(db, chat):
         },
         _louvain_turn(chat),
     )
-    assert "already confirmed this panel" in result["error"]
+    assert "already confirmed these fields" in result["error"]
     assert f"{LOUVAIN}.resolution = 2.0" in result["error"]
 
 

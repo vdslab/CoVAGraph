@@ -13,7 +13,7 @@ edges per node that they cover the canvas. Similarity and co-occurrence networks
 that is somewhat alike, with near-uniform weights.
 
 Under `dense_edges` no layout parameter separates the groups: the layout sees an
-almost uniform graph. Do not offer a parameter search, a tuning panel or
+almost uniform graph. Do not offer a parameter search, adjustable fields or
 another algorithm as the fix; say plainly that the edges, not the layout, hide
 the structure.
 

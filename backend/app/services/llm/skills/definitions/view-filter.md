@@ -1,6 +1,6 @@
 ---
 name: view-filter
-description: Showing only nodes or edges whose attributes are in range (degree at least N, weight at least w, chosen categories) with visualization_set_filter, tuning the threshold on screen, then extracting the same condition as a network of its own and asking what to do with nodes left without edges.
+description: Showing only nodes or edges whose attributes are in range (degree at least N, weight at least w, chosen categories) with visualization_set_filter, adjusting the threshold, then extracting the same condition as a network of its own and asking what to do with nodes left without edges.
 triggers: [filter, フィルタ, 絞り込, 絞って, 閾値, しきい値, threshold, 以上のノード, 以下のノード, 以上のエッジ, 弱いエッジ, 弱い辺, weak edges, only nodes with, only edges with, 重みが, 重みで, by weight, 範囲で, in range, 孤立, isolated]
 related_tools: [visualization_set_filter, visualization_reset_style, network_list_node_attributes, network_list_edge_attributes, subgraph_extract_filter, subgraph_edge_backbone, visualization_switch_network, offer_parameter_tuning, ask_user]
 ---
@@ -34,7 +34,8 @@ part, then highlight a route inside it.
 
 When the right value is a judgement call (how weak is "weak"), offer
 `offer_parameter_tuning` on the `visualization_set_filter` call with the bound
-as a slider (`edge_min`, `node_min`). Describe the ends in the user's words
+as a field (`edge_min`, `node_min`). Say in your text what the bound changes and
+that the user can ask for a value in words. Describe the ends in the user's words
 ("fewer, stronger ties" / "more ties").
 
 ## Nodes left without edges

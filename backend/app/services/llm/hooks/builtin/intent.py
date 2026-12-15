@@ -222,8 +222,8 @@ def nudge_choice_ui(ctx: HookContext) -> None:
         return
     ctx.request_continuation(
         prompt=(
-            "You offered alternatives and invited the user to choose, but no UI "
-            "was created. Keep a short version of your explanation as ordinary "
+            "You offered alternatives and invited the user to choose, but no question "
+            "was recorded. Keep a short version of your explanation as ordinary "
             "text — a response containing only a form leaves the user nothing to "
             "judge the options by — and call ask_user in that same response with "
             "the concrete candidates in a select field, each described by what the "

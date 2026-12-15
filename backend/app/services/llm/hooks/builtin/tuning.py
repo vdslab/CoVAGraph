@@ -82,7 +82,7 @@ def nudge_tuning_offer(ctx: HookContext) -> None:
     ctx.request_continuation(
         prompt=(
             f"The view you just drew depends strongly on {tool}'s "
-            f"{SENSITIVE_TOOLS[tool]}. Attach a tuning panel now: call "
+            f"{SENSITIVE_TOOLS[tool]}. Make those parameters adjustable now: call "
             f"{tuning.OFFER_TOOL} with tools={pipeline}, 1-2 fields for those "
             "parameters (minimum, maximum, step, low_label/high_label in the "
             "conversation language, and a suggested value with a one-sentence "
