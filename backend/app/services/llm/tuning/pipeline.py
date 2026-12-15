@@ -247,8 +247,9 @@ async def apply_from_agent(
             }
     if row is None:
         return {
-            "error": "No active adjustable fields for this view. Re-run the tool directly "
-            f"with the new value instead (and {OFFER_TOOL} afterwards if useful)."
+            "error": "No active adjustable fields for this view. Re-run the tool "
+            "directly with the new value instead (and "
+            f"{OFFER_TOOL} afterwards if useful)."
         }
 
     catalog = turn_state.get("tool_catalog")

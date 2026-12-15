@@ -50,7 +50,8 @@ class TuningField(BaseModel):
         min_length=1,
         max_length=80,
         description=(
-            "Pipeline tool whose argument this field adjusts; must be listed in `tools`."
+            "Pipeline tool whose argument this field adjusts; must be listed in "
+            "`tools`."
         ),
     )
     argument: str = Field(
@@ -196,7 +197,8 @@ class TuningForm(BaseModel):
     question: str = Field(
         min_length=1,
         max_length=300,
-        description="Short heading for the adjustable fields in the conversation language.",
+        description="Short heading for the adjustable fields, in the conversation "
+        "language.",
     )
     tools: list[str] = Field(
         min_length=1,
@@ -262,7 +264,8 @@ class ApplyRequest(BaseModel):
     )
     tuning_id: str | None = Field(
         default=None,
-        description="Which adjustable fields. Omit for the active ones of the current view.",
+        description="Which adjustable fields. Omit for the active ones of the "
+        "current view.",
     )
 
     @model_validator(mode="before")
