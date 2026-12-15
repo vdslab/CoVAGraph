@@ -313,11 +313,14 @@ def analysis_clustering_coefficient(
         str: Status message.
     """
     with get_db_context() as db:
+        import networkx as nx
+
+        from app.core.graph_backend import backend_params
         from common import models
 
         attr_name = "clustering"
         current_hash = compute_graph_state_hash(network_id, db)
-        effective_params = {}
+        effective_params = backend_params(nx.clustering)
 
         if not force_recompute:
             cached = get_cached_attribute(
@@ -327,8 +330,6 @@ def analysis_clustering_coefficient(
                 values = load_node_attribute_values(network_id, attr_name, db)
                 avg = sum(values.values()) / len(values) if values else 0
                 return f"Clustering coefficients (cached) for 'clustering'. Average: {avg:.4f}"
-
-        import networkx as nx
 
         G = build_graph_from_db(network_id, db)
         clustering = nx.clustering(G)

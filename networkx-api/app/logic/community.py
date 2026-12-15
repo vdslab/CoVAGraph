@@ -3,6 +3,7 @@ from typing import Optional
 import networkx as nx
 from sqlalchemy.orm import Session
 
+from app.core.graph_backend import backend_params
 from app.core.logging import get_logger
 from common import models
 
@@ -71,7 +72,11 @@ def calculate_community(
     attr_name = f"{algorithm}_community"
     dependencies = (("Edge", weight),) if weight and weight != "none" else ()
     current_hash = compute_graph_state_hash(network_id, db, dependencies)
-    effective_params = {"algorithm": algorithm, **parameters}
+    effective_params = {
+        "algorithm": algorithm,
+        **parameters,
+        **backend_params(function),
+    }
 
     if not force:
         cached = get_cached_attribute(network_id, attr_name, models.NodeAttribute, db)
