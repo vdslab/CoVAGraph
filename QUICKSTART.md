@@ -41,6 +41,21 @@ docker compose up -d
 The Postgres port is **5433 on the host** by default, so it does not collide with
 a local Postgres install. Change it with `POSTGRES_PORT` in `.env`.
 
+**NVIDIA GPU (optional).** On a host with an NVIDIA driver and the
+[NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/),
+start with the script instead; it adds `docker-compose.gpu.yml` only when a GPU
+is usable, so it is safe on any machine:
+
+```bash
+scripts/compose-up
+```
+
+The networkx-api log then says `Graph backend: nx-cugraph (CUDA GPU) ...`.
+`GRAPH_BACKEND` in `.env` overrides the choice: `auto` (default), `cpu`, or
+`gpu` (stop at startup when the GPU is not usable). Centrality, community
+detection, clustering and core numbers run on the GPU; layouts and everything
+else stay on networkx (ADR 0059).
+
 3. **Wait for the services to come up** (about 30 seconds):
 
 ```bash
