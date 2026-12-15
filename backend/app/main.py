@@ -27,6 +27,7 @@ async def lifespan(_app: FastAPI):
         migrations.upgrade_to_head()
     yield
 
+
 # Create FastAPI app with Swagger UI configuration
 app = FastAPI(
     title="CoVAGraph Backend",

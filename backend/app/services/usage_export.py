@@ -116,7 +116,9 @@ def export(db: Session, user_id: int, chat_id: Optional[int] = None) -> Dict[str
 
     message_ids = [row.message_id for row in rows if row.message_id is not None]
     replies = (
-        db.query(models.ChatMessage).filter(models.ChatMessage.id.in_(message_ids)).all()
+        db.query(models.ChatMessage)
+        .filter(models.ChatMessage.id.in_(message_ids))
+        .all()
         if message_ids
         else []
     )

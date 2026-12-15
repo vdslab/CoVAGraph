@@ -22,7 +22,9 @@ def _turn(db, chat):  # noqa: F811
     db.flush()
     db.add(
         models.ToolExecution(
-            message_id=reply.id, tool_name="visualization_set_filter", status="completed"
+            message_id=reply.id,
+            tool_name="visualization_set_filter",
+            status="completed",
         )
     )
     db.add(
