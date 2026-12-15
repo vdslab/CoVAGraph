@@ -17,6 +17,8 @@ UNTUNABLE_TOOLS = frozenset(
         "layout_suggest_parameters",
     }
 )
+# Changes shown on the panel and considered for the model; all are stored, as
+# the record of a study (ADR 0072).
 MAX_HISTORY = 10
 
 
