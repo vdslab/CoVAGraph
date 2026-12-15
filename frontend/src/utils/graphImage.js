@@ -4,6 +4,8 @@
  * store and the toolbar ask for a picture through here.
  */
 
+import { prepareGraphLegend } from './drawGraphLegend';
+
 export const IMAGE_FORMATS = {
   png: { type: 'image/png', extension: 'png', label: 'PNG' },
   webp: { type: 'image/webp', extension: 'webp', label: 'WebP' },
@@ -45,7 +47,7 @@ const toBlob = (canvas, type, quality) => new Promise((resolve) => {
  * The whole drawing as an image Blob, or null when nothing is drawn.
  * A browser that cannot encode WebP returns PNG; check `blob.type`.
  */
-export async function captureGraph({ format = 'png', width = DOWNLOAD_IMAGE_WIDTH } = {}) {
+export async function captureGraph({ format = 'png', width = DOWNLOAD_IMAGE_WIDTH, legend } = {}) {
   const drawing = exporter?.(width);
   if (!drawing) return null;
   const url = URL.createObjectURL(new Blob([drawing.svg], { type: 'image/svg+xml' }));
@@ -53,11 +55,13 @@ export async function captureGraph({ format = 'png', width = DOWNLOAD_IMAGE_WIDT
     const image = await loadImage(url);
     const canvas = document.createElement('canvas');
     canvas.width = drawing.width;
-    canvas.height = drawing.height;
     const context = canvas.getContext('2d');
+    const footer = prepareGraphLegend(context, legend, drawing.width);
+    canvas.height = drawing.height + (footer?.height ?? 0);
     context.fillStyle = BACKGROUND;
     context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, drawing.width, drawing.height);
+    footer?.draw(context, drawing.height);
     const { type } = IMAGE_FORMATS[format] ?? IMAGE_FORMATS.png;
     return await toBlob(canvas, type, type === 'image/webp' ? WEBP_QUALITY : undefined);
   } finally {
