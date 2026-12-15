@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Start the stack, on the GPU when this host can give one to Docker (ADR 0059).
+#
+#   scripts/compose-up                 # docker compose up -d --build
+#   scripts/compose-up --no-build      # extra arguments go to `docker compose up`
+#   GRAPH_BACKEND=cpu scripts/compose-up   # never use the GPU
+#
+# The GPU file is added only when nvidia-smi sees a GPU and Docker has the
+# NVIDIA runtime (NVIDIA Container Toolkit). Otherwise the stack starts exactly
+# as `docker compose up` would. Inside the container, GRAPH_BACKEND=auto falls
+# back to the CPU again if CUDA still fails.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+files=(-f docker-compose.yml)
+reason=""
+if [ "${GRAPH_BACKEND:-auto}" = "cpu" ]; then
+  reason="GRAPH_BACKEND=cpu"
+elif ! command -v nvidia-smi >/dev/null 2>&1 || ! nvidia-smi -L >/dev/null 2>&1; then
+  reason="no NVIDIA GPU visible to nvidia-smi"
+elif ! docker info --format '{{json .Runtimes}}' 2>/dev/null | grep -q nvidia \
+  && ! command -v nvidia-ctk >/dev/null 2>&1; then
+  reason="Docker has no NVIDIA runtime (install the NVIDIA Container Toolkit)"
+fi
+
+if [ -z "$reason" ]; then
+  echo "compose-up: NVIDIA GPU found; networkx-api uses nx-cugraph" >&2
+  files+=(-f docker-compose.gpu.yml)
+else
+  echo "compose-up: CPU only ($reason)" >&2
+fi
+
+if [ "$#" -eq 0 ]; then
+  set -- -d --build
+fi
+exec docker compose "${files[@]}" up "$@"
