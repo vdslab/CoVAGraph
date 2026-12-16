@@ -1,0 +1,34 @@
+# Run the production networkx-api on an NVIDIA GPU (ADR 0059, DEPLOYMENT.md).
+# Use it on top of compose.production.yml; the `cova` function in DEPLOYMENT.md
+# adds it when the host has a GPU.
+#
+# The production host has the NVIDIA driver but no NVIDIA Container Toolkit, so
+# the devices and driver libraries are passed by hand. The sources are the
+# unversioned .so.N links: Docker resolves them at each start, so a driver
+# update needs no edit here. GRAPH_BACKEND=auto falls back to the CPU if CUDA
+# does not initialise, but the container cannot start if a device is missing.
+services:
+  networkx-api:
+    image: cova-networkx-api:gpu
+    build:
+      args:
+        REQUIREMENTS_LOCK: requirements-gpu.lock
+    environment:
+      GRAPH_BACKEND: ${GRAPH_BACKEND:-auto}
+    devices:
+      - /dev/nvidia0
+      - /dev/nvidiactl
+      - /dev/nvidia-uvm
+      - /dev/nvidia-uvm-tools
+    volumes:
+      - /usr/lib/x86_64-linux-gnu/libcuda.so.1:/usr/lib/x86_64-linux-gnu/libcuda.so.1:ro
+      - /usr/lib/x86_64-linux-gnu/libnvidia-ml.so.1:/usr/lib/x86_64-linux-gnu/libnvidia-ml.so.1:ro
+      - /usr/lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.1:/usr/lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.1:ro
+      - /usr/lib/x86_64-linux-gnu/libnvidia-nvvm.so.4:/usr/lib/x86_64-linux-gnu/libnvidia-nvvm.so.4:ro
+      - /usr/lib/x86_64-linux-gnu/libnvidia-nvvm70.so.4:/usr/lib/x86_64-linux-gnu/libnvidia-nvvm70.so.4:ro
+      # CUDA compiles kernels on first use (seconds per algorithm); keep the result.
+      - cuda-cache:/root/.nv
+      - cupy-cache:/root/.cupy
+volumes:
+  cuda-cache:
+  cupy-cache:

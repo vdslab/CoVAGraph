@@ -43,7 +43,12 @@ ingress:
 ```bash
 cd ~/cova/app
 cova() {
-  docker compose --env-file "$HOME/cova/.env" -f "$HOME/cova/app/compose.production.yml" "$@"
+  local app="$HOME/cova/app"
+  local files=(-f "$app/compose.production.yml")
+  if [ -e /dev/nvidia-uvm ] && [ -f "$app/compose.production.gpu.yml" ]; then
+    files+=(-f "$app/compose.production.gpu.yml")
+  fi
+  docker compose --env-file "$HOME/cova/.env" "${files[@]}" "$@"
 }
 cova build
 cova up -d --no-build --wait
@@ -60,7 +65,23 @@ docker build --network host -t cova-networkx-api -f networkx-api/Dockerfile .
 docker build --network host --target production --build-arg VITE_ALLOW_REGISTRATION=false -t cova-web frontend
 ```
 
+GPU のあるサーバーでは、2 行目を次に置き換える。
+
+```bash
+docker build --network host --build-arg REQUIREMENTS_LOCK=requirements-gpu.lock -t cova-networkx-api:gpu -f networkx-api/Dockerfile .
+```
+
 初回のみ管理端末で `cloudflared tunnel route dns cova cova.shirashoji.com` を実行する。公開 URL でログインし、GraphML のアップロード、描画、チャットの逐次応答を確認する。障害時は `cova logs --tail 100 backend web tunnel` を確認する。ログには入力内容が含まれ得る。
+
+## GPU で分析を計算する
+
+NVIDIA のドライバが入ったサーバーでは、上の `cova` 関数が `compose.production.gpu.yml` を重ね、networkx-api だけを GPU 版で動かす（ADR 0059）。NVIDIA Container Toolkit は要らない。ライブラリの場所は x86_64 の Ubuntu に合わせてある。起動後に次のログで確認する。
+
+```bash
+cova logs networkx-api | grep 'Graph backend'
+```
+
+`nx-cugraph (CUDA GPU)` と出れば GPU、`networkx (CPU)` なら CPU で計算している。CPU に固定するときは `~/cova/.env` に `GRAPH_BACKEND=cpu` を書き、`cova up -d --no-build networkx-api` を実行する。GPU のデバイスが見えないとコンテナは起動しない。そのときは `compose.production.yml` だけを指定し、CPU 版のイメージをビルドして起動する。
 
 ## 手動更新とバックアップ
 
