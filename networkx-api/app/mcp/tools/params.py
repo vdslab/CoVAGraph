@@ -5,7 +5,7 @@ recurring parameter once keeps every tool saying the same thing about it.
 Defaults stay at each use, where the signature shows them.
 """
 
-from typing import Annotated
+from typing import Annotated, Optional
 
 from pydantic import Field
 
@@ -28,5 +28,21 @@ LayoutForceRecompute = Annotated[
             "every parameter below, so changing a parameter recomputes on its own — set this only "
             "when the user explicitly wants the same computation redone."
         )
+    ),
+]
+
+# For a layout whose nodes are pushed apart after it runs (ADR 0048).
+NodeSpacing = Annotated[
+    Optional[float],
+    Field(
+        ge=1,
+        le=5,
+        description=(
+            "How far apart remove_overlap pushes nodes, as a multiple of just touching: "
+            "1.05 (default) leaves a hairline between circles, 2 a gap as wide as a "
+            "node. Raise it for more room around nodes or labels. It moves nodes only "
+            "where they are closer than this, and on a crowded drawing the space may run "
+            "out before every pair reaches it. No effect with remove_overlap=False."
+        ),
     ),
 ]

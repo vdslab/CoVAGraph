@@ -13,7 +13,10 @@ ForceAtlas2 balances repulsion between all nodes (`scaling_ratio`), attraction a
 |---|---|---|
 | `node_overlap` | `scaling_ratio` (the right direction depends on the graph; `layout_suggest_parameters` tries both) | lower `max_iter`: long runs keep contracting dense regions |
 | Large (size-encoded) nodes overlap | `size_aware=True` | raise `scaling_ratio` |
-| `outliers_compress_core`, separate parts drift off | raise `gravity` | `strong_gravity=True` |
+| More room around nodes or labels | raise `node_spacing` | `size_aware=True` |
+| `outliers_compress_core`, separate parts drift off | check that `pack_components` is on (the default for graphs in several parts) | raise `gravity`, then `strong_gravity=True` |
+| Groups look merged / too far apart | raise / lower `part_gap` | — |
+| Wants the parts mixed into one picture, not side by side | `pack_components=False` | raise `gravity` to keep the parts close |
 | `clumped`, "spread it out" | lower `gravity`, or raise `scaling_ratio` | — |
 | "pull it together" | raise `gravity` | `strong_gravity=True` |
 | "sharper communities" | `linlog=True` (tends to add overlap in dense graphs; pair with `size_aware=True`) | — |
@@ -22,6 +25,7 @@ ForceAtlas2 balances repulsion between all nodes (`scaling_ratio`), attraction a
 
 ## Notes
 
-- `gravity` is raised automatically for graphs in several parts; the reply's "Auto-tuned" note says by how much. Lowering it again brings the outliers back.
+- Graphs in several parts are packed automatically: the largest part in the middle, the others around it (see the reply's "Auto-tuned" note). `gravity` then acts within each part only. Starting positions (`init_from_layout`, `pos`) turn the packing off for that run.
+- `part_gap`, `node_spacing`, `scaling_ratio` and `gravity` are numbers the user can judge by eye, so they suit sliders in a tuning panel.
 - `max_iter` sets the runtime. On large graphs prefer the search's candidates over extra manual trials.
 - `size_aware=True` uses the node sizes as currently drawn; after changing node sizes, re-run the layout if overlap matters.

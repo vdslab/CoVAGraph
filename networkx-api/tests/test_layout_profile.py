@@ -71,12 +71,13 @@ class TestRecommendations:
 
 
 class TestTuning:
-    def test_fragmented_graph_raises_forceatlas2_gravity(self):
+    def test_fragmented_graph_packs_forceatlas2_by_part(self):
+        """ADR 0073: packing replaces raised gravity."""
         params, notes = get_spec("forceatlas2").tuned(
             _fragmented(), profile_graph(_fragmented())
         )
-        assert params["gravity"] > 1.0
-        assert any("`gravity`" in n for n in notes)
+        assert params["pack_components"] is True and params["gravity"] == 1.0
+        assert any("`pack_components`" in n for n in notes)
 
     def test_connected_graph_keeps_plain_defaults(self):
         G = nx.karate_club_graph()
@@ -172,7 +173,8 @@ class TestTuning:
 
         db.add(models.Node(network_id=1, node_id="lonely"))
         db.commit()
-        info = calculate_layout(1, "forceatlas2", db, overrides={"gravity": 2.0})
+        overrides = {"pack_components": False}
+        info = calculate_layout(1, "forceatlas2", db, overrides=overrides)
         assert info["tuning_notes"] == []
 
     def test_tree_gets_few_spring_iterations(self):

@@ -16,7 +16,7 @@ from typing import Optional
 
 import networkx as nx
 
-from .force_directed import fa2_preferred, fa2_settles
+from .force_directed import fa2_settles
 
 # Planarity and bipartiteness are linear-time, but not free; above this size
 # they are reported as unknown rather than slowing every layout run.
@@ -111,22 +111,17 @@ def recommend_layouts(profile: GraphProfile) -> list:
                 "(pass the root as `start`)",
             )
         )
-    spring_first = not fa2_preferred(profile.nodes)
-    if spring_first:
-        # At this size ForceAtlas2 on the CPU stops long before it converges and
-        # leaves an even disc; on the GPU it converges but piles nodes up more.
-        # Spring's energy method does neither, and a graph in parts is laid out
-        # part by part (ADR 0041).
-        drawback = (
-            "is fast here but tends to leave more nodes overlapping"
-            if fa2_settles(profile.nodes)
-            else "has to stop early at this size and leaves an unstructured disc"
-        )
+    fa2_cut_short = not fa2_settles(profile.nodes)
+    if fa2_cut_short:
+        # At this size ForceAtlas2 stops long before it converges and leaves an
+        # even disc; spring's energy method converges in comparable time, and
+        # a graph in parts is laid out part by part (ADR 0041).
         fits.append(
             (
                 "spring",
-                f"{profile.nodes} nodes: ForceAtlas2 {drawback}, while spring's "
-                "energy method shows the core and its branches"
+                f"{profile.nodes} nodes: ForceAtlas2 has to stop early at this "
+                "size and leaves an unstructured disc, while spring's energy "
+                "method shows the core and its branches"
                 + (
                     f", with the other {profile.components - 1} parts placed "
                     "around the largest"
@@ -139,7 +134,7 @@ def recommend_layouts(profile: GraphProfile) -> list:
         (
             "forceatlas2",
             "general-purpose; separates communities"
-            + ("" if spring_first else " and scales to large graphs"),
+            + ("" if fa2_cut_short else " and scales to large graphs"),
         )
     )
     if profile.nodes <= KAMADA_KAWAI_LIMIT and profile.components == 1:
@@ -150,7 +145,7 @@ def recommend_layouts(profile: GraphProfile) -> list:
                 "O(n^2) cost is affordable and it keeps graph distances faithfully",
             )
         )
-    if not spring_first:
+    if not fa2_cut_short:
         fits.append(("spring", "even spacing with milder clustering than ForceAtlas2"))
     if profile.is_bipartite and profile.edges > 0:
         fits.append(

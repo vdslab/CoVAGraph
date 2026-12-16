@@ -7,7 +7,7 @@ from app.core.database import get_db_context
 from app.core.decorators import handle_tool_errors
 from app.core.mcp import mcp
 from app.logic import layout
-from app.mcp.tools.params import LayoutForceRecompute, NetworkId
+from app.mcp.tools.params import LayoutForceRecompute, NetworkId, NodeSpacing
 
 logger = logging.getLogger(__name__)
 
@@ -66,6 +66,7 @@ def layout_kamada_kawai(
     remove_overlap: Annotated[
         Optional[bool], Field(description=_REMOVE_OVERLAP_DESC)
     ] = None,
+    node_spacing: NodeSpacing = None,
     force_recompute: LayoutForceRecompute = False,
 ) -> str:
     """
@@ -95,6 +96,7 @@ def layout_kamada_kawai(
             "init_from_layout": init_from_layout,
             "pos": pos,
             "remove_overlap": remove_overlap,
+            "node_spacing": node_spacing,
         }
         info = layout.calculate_layout(
             network_id, "kamada_kawai", db, overrides=overrides, force=force_recompute

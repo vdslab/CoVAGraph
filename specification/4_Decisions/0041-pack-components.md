@@ -1,6 +1,6 @@
 # 0041. 複数の連結成分からなるグラフは、成分ごとに配置して詰める
 
-- **状態**: 採用
+- **状態**: 採用（決定6は [0073](./0073-pack-forceatlas2.md) で改定）
 - **日付**: 2026-10-23
 - **関連**: [0017](./0017-layout-quality-metrics.md), [0033](./0033-forceatlas2-iteration-budget.md), [0040](./0040-edge-backbone.md)
 

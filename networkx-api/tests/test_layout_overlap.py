@@ -150,3 +150,18 @@ class TestCalculateLayout:
         assert result["parameters"][REMOVE_OVERLAP] is False
         with pytest.raises(ValueError, match="Unsupported parameters"):
             calculate_layout(1, "circular", db, overrides={REMOVE_OVERLAP: False})
+
+
+def test_node_spacing_asks_for_more_room():
+    """`node_spacing` reaches the separation, not the layout itself (ADR 0073)."""
+    graph = nx.path_graph(30)
+    spec = get_spec("forceatlas2")
+
+    def nearest(**options):
+        pos = spec.run(graph, {"max_iter": 50, "seed": 1, **options}, 400.0)
+        drawn = lq.normalize_points_like_renderer(np.array(list(pos.values())))
+        apart = np.linalg.norm(drawn[:, None] - drawn[None], axis=2)
+        return apart[~np.eye(len(drawn), dtype=bool)].min()
+
+    touching = 2 * lq.radius_from_size(400.0)
+    assert touching < nearest() < 1.9 * touching < nearest(node_spacing=2.0)

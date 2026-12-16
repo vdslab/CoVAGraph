@@ -29,10 +29,10 @@ def _search(G, name, base=None, **kwargs):
 class TestSearch:
     def test_finds_a_better_forceatlas2_for_a_fragmented_graph(self):
         G = _fragmented()
-        # Start from plain gravity, as before profile tuning.
+        # Solved as one system, as before packing: the parts drift apart.
         spec = get_spec("forceatlas2")
         tuned, _ = spec.tuned(G, profile_graph(G))
-        result = _search(G, "forceatlas2", base={**tuned, "gravity": 1.0})
+        result = _search(G, "forceatlas2", base={**tuned, "pack_components": False})
         assert result.candidates
         assert result.candidates[0].report.score <= result.baseline.report.score
 

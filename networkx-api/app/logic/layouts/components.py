@@ -66,9 +66,14 @@ def _part_graph(G, nodes):
 
 
 def layout_by_part(
-    G, lay_out: Callable[[nx.Graph], Dict[Hashable, np.ndarray]]
+    G,
+    lay_out: Callable[[nx.Graph], Dict[Hashable, np.ndarray]],
+    gap: float = PART_GAP,
 ) -> Dict[Hashable, np.ndarray]:
-    """Lay out each part of `G` with `lay_out(part graph)` and pack the results."""
+    """Lay out each part of `G` with `lay_out(part graph)` and pack the results.
+
+    `gap` is the clearance between two parts, in median edge lengths.
+    """
     placed: List[Part] = []
     for nodes in connected_parts(G):
         if len(nodes) == 1:
@@ -77,13 +82,17 @@ def layout_by_part(
             H = _part_graph(G, nodes)
             pos = lay_out(H)
             xy = np.array([pos[node] for node in nodes], dtype=float).reshape(-1, 2)
-            index = {node: i for i, node in enumerate(nodes)}
-            xy = xy / _median_edge_length(xy, H, index)
+            xy = xy / median_edge_length(xy, H)
         placed.append((nodes, xy - xy.mean(axis=0)))
-    return pack(placed)
+    return pack(placed, gap)
 
 
-def _median_edge_length(xy: np.ndarray, H, index) -> float:
+def median_edge_length(xy: np.ndarray, H) -> float:
+    """Median drawn length of `H`'s edges, or 1 if it has none of any length.
+
+    `xy` holds one row per node, in the graph's node order.
+    """
+    index = {node: i for i, node in enumerate(H)}
     edges = np.array(
         [(index[u], index[v]) for u, v in H.edges() if u != v], dtype=np.int64
     ).reshape(-1, 2)
@@ -100,21 +109,21 @@ def _disc(radius_cells: float) -> np.ndarray:
     return np.hypot(*grid) <= radius_cells
 
 
-def pack(parts: List[Part]) -> Dict[Hashable, np.ndarray]:
+def pack(parts: List[Part], gap: float = PART_GAP) -> Dict[Hashable, np.ndarray]:
     """Place parts, largest first, each at the free spot nearest the centre.
 
     `parts` are (nodes, centred coordinates in edge lengths). Occupancy is kept
     on a grid: each placed part fills its outline (see `_outline`) plus
-    `PART_GAP` around it. A large part finds every free offset at once, by
+    `gap` around it. A large part finds every free offset at once, by
     correlating its outline with the occupancy; a small one walks the offsets
     in order of distance.
     """
     radii = [float(np.hypot(*xy.T).max()) if len(xy) > 1 else 0.0 for _, xy in parts]
     # Generous bound on the packed radius: room for every part's bounding circle.
-    total = math.sqrt(sum((r + PART_GAP) ** 2 for r in radii))
-    gap_disc = _disc(PART_GAP / _CELL)
+    total = math.sqrt(sum((r + gap) ** 2 for r in radii))
+    gap_disc = _disc(gap / _CELL)
     g = gap_disc.shape[0] // 2
-    half = int(math.ceil((2.0 * total + 2.0 * PART_GAP) / _CELL)) + g + 1
+    half = int(math.ceil((2.0 * total + 2.0 * gap) / _CELL)) + g + 1
     size = 2 * half + 1
     occupied = np.zeros((size, size), dtype=bool)
 

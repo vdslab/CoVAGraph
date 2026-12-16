@@ -28,7 +28,7 @@ Position = Tuple[float, float]
 MAX_ROUNDS = 400
 # Nodes are pushed until their circles are this much further apart than
 # touching, so a pair does not re-touch after the next renormalization.
-_PADDING = 1.05
+NODE_SPACING = 1.05
 # Share of the remaining gap closed per round. Moving all the way overshoots in
 # crowded regions, where one node is pushed by many neighbours at once.
 _STEP = 0.5
@@ -38,6 +38,7 @@ def separate_overlaps(
     pos: Mapping[Hashable, Position],
     sizes: Union[float, Mapping[Hashable, float]],
     max_rounds: int = MAX_ROUNDS,
+    spacing: float = NODE_SPACING,
 ) -> Dict[Hashable, Position]:
     """Move nodes apart until their drawn circles stop touching, or rounds run out.
 
@@ -45,6 +46,7 @@ def separate_overlaps(
         pos: Layout coordinates, in the layout's own units.
         sizes: Node size (an area, as drawn) per node, or one size for all.
         max_rounds: Upper bound on push rounds.
+        spacing: Distance to push a pair to, as a multiple of touching.
 
     Returns:
         New positions in the same coordinate frame (same bounding box) as `pos`,
@@ -64,7 +66,7 @@ def separate_overlaps(
         radii = np.full(len(nodes), radius_from_size(sizes))
     if not radii.any():
         return dict(pos)
-    reach = 2.0 * radii.max() * _PADDING
+    reach = 2.0 * radii.max() * spacing
 
     drawn = normalize_points_like_renderer(points)
     for _ in range(max_rounds):
@@ -74,7 +76,7 @@ def separate_overlaps(
         a, b = pairs[:, 0], pairs[:, 1]
         delta = drawn[b] - drawn[a]
         dist = np.linalg.norm(delta, axis=1)
-        gap = (radii[a] + radii[b]) * _PADDING - dist
+        gap = (radii[a] + radii[b]) * spacing - dist
         touching = gap > 0
         if not touching.any():
             break
