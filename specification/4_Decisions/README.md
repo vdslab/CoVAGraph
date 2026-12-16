@@ -77,3 +77,4 @@
 | [0068](./0068-cova-deployment.md) | Cova の本番環境を開発用 Compose から分ける | 採用 |
 | [0069](./0069-text-presentation-mode.md) | 選択UIと調整パネルを文章で示すモードをチャットごとに選べるようにする | 採用 |
 | [0073](./0073-pack-forceatlas2.md) | ForceAtlas2 も連結成分ごとに配置して詰める | 採用 |
+| [0074](./0074-networkx-only-computation.md) | グラフの計算は NetworkX（nx-cugraph）に統一する | 採用 |

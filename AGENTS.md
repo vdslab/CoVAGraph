@@ -12,7 +12,7 @@ This is the single source of agent instructions; `CLAUDE.md` and
 | Service | Port | Role |
 |---|---|---|
 | `backend/` | 8000 | Auth, chat, **the agent loop** (LLM client + MCP client) |
-| `networkx-api/` | 8001 | All graph algorithms, exposed as an **MCP server** at `/mcp/` (Streamable HTTP) |
+| `networkx-api/` | 8001 | All graph algorithms, only via NetworkX / nx-cugraph (ADR 0074); an **MCP server** at `/mcp/` (Streamable HTTP) |
 | `frontend/` | 5173 | React + D3. Draws what the backend sends; computes nothing |
 | `db` | 5433 → 5432 | Postgres. Models are shared via `common/models.py` |
 
@@ -26,8 +26,7 @@ Setup: `QUICKSTART.md`.
 | **AGENTS.md** (this file) | How to work here: where things live, how to add, run and test, invariants |
 | **`specification/`** (Japanese) | **Why**: decisions and rationale, contracts, diagrams of intent |
 
-A fact derivable from the code belongs in the code (tables and counts here
-went stale).
+A fact derivable from the code belongs in the code.
 
 **New features are spec-driven**: a short ADR in `specification/4_Decisions/`
 (copy `0000-template.md`), then code, then the rationale folded into
