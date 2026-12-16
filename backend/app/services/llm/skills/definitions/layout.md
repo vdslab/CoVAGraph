@@ -64,4 +64,4 @@ When the answer arrives:
 ## Invariants
 
 - Coordinates are renormalized to a fixed canvas, so `scale` and `center` are visually inert. Never offer them as zoom or pan.
-- Force layouts are reproducible by default (fixed `seed`). A different `seed` gives a different arrangement of the same graph; `force_recompute=True` is only for redoing identical parameters.
+- Force layouts are reproducible by default (fixed `seed`), except that recomputing `layout_forceatlas2` can place nodes differently on a server with a GPU; the stored layout itself never changes. A different `seed` gives a different arrangement of the same graph; `force_recompute=True` is only for redoing identical parameters.

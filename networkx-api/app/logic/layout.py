@@ -31,7 +31,7 @@ from .layouts import (
     param_keys,
     resolve_weight,
 )
-from .layouts.force_directed import fa2_settles
+from .layouts.force_directed import fa2_preferred
 from .layouts.profile import profile_graph
 from .layouts.weights import normalize_strength
 from .utils.cache import compute_graph_state_hash
@@ -325,6 +325,8 @@ def calculate_layout(
         # Part of the cache key only: a layout stored before weights were
         # normalized must not be reused as if it had been.
         effective_params["weight_normalization"] = "median"
+    if spec.backend:
+        effective_params.update(spec.backend(G))
     drawn_sizes = None
     if params.get(REMOVE_OVERLAP):
         # How far nodes are pushed apart depends on how large they are drawn, so
@@ -438,10 +440,10 @@ def _record_last_layout(network_id: int, layout_name: str, db: Session) -> None:
 def initial_layout_name(node_count: int) -> str:
     """The layout the app draws a network with before anyone has chosen one.
 
-    ForceAtlas2, unless its default run is too short to settle at this size:
-    then spring, which settles in similar time (ADR 0047).
+    ForceAtlas2, unless the network is too large for it: then spring, which
+    draws it more readably (ADR 0047, 0059).
     """
-    return "forceatlas2" if fa2_settles(node_count) else "spring"
+    return "forceatlas2" if fa2_preferred(node_count) else "spring"
 
 
 def calculate_initial_layout(network_id: int, db: Session, commit: bool = True) -> dict:

@@ -8,6 +8,8 @@ import math
 
 import networkx as nx
 
+from app.core.graph_backend import gpu_call
+
 from . import derived
 from .attributes import load_node_attribute_values
 from .paths import path_graph, require_node
@@ -81,8 +83,11 @@ def edge_betweenness(
         raise ValueError("Weighted betweenness requires strictly positive distances")
     if k is not None and (not isinstance(k, int) or not 1 <= k <= len(graph)):
         raise ValueError("k must be an integer between 1 and the node count")
+    # nx-cugraph is right only for the exact, unweighted measure (ADR 0059).
+    exact = k is None and weight is None
+    backend = gpu_call(nx.edge_betweenness_centrality) if exact else {}
     values = nx.edge_betweenness_centrality(
-        graph, k=k, normalized=normalized, weight=weight, seed=seed
+        graph, k=k, normalized=normalized, weight=weight, seed=seed, **backend
     )
     # Highest traffic first, so a limited result keeps the edges that matter.
     ranked = sorted(values.items(), key=lambda kv: (-kv[1], kv[0]))
@@ -107,7 +112,7 @@ def edge_betweenness(
             db,
             directed=graph.is_directed(),
             derived_from="structure:edge_betweenness",
-            params=parameters,
+            params={**parameters, **backend},
             weight=weight,
         )
     return result

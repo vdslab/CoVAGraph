@@ -8,6 +8,7 @@ from app.core.decorators import handle_tool_errors
 from app.core.mcp import mcp
 from app.logic import layout
 from app.logic.layouts.force_directed import (
+    FA2_GPU_FROM,
     SPRING_ENERGY_FROM,
     SPRING_SHORT_ITERATIONS,
 )
@@ -23,6 +24,14 @@ _SEED_DESC = (
     "results are reproducible by default; pass a different value to get a different "
     "arrangement of the same graph. Null uses fresh randomness; a cached result "
     "is still reused unless force_recompute=True."
+)
+_FA2_SEED_DESC = (
+    "Random seed for the initial node placement. Defaults to 42. Running again with "
+    "the same seed gives the same arrangement on small graphs; from "
+    f"{FA2_GPU_FROM} nodes a server with a GPU computes this layout on it, and a "
+    "recomputation can then place nodes differently, at similar quality. An "
+    "unchanged request reuses the stored result unless force_recompute=True. Pass a "
+    "different value to get a different arrangement; null uses fresh randomness."
 )
 _WEIGHT_DESC = (
     "Edge attribute to use as connection strength (heavier = drawn closer together). "
@@ -121,7 +130,7 @@ def layout_forceatlas2(
         ),
     ] = None,
     weight: Annotated[Optional[str], Field(description=_WEIGHT_DESC)] = None,
-    seed: Annotated[Optional[int], Field(description=_SEED_DESC)] = 42,
+    seed: Annotated[Optional[int], Field(description=_FA2_SEED_DESC)] = 42,
     pos: Annotated[
         Optional[dict[str, Tuple[float, float]]],
         Field(

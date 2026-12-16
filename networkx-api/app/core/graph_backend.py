@@ -32,15 +32,13 @@ GPU_BACKEND = "cugraph"
 
 # Dispatch names (``nx.<func>.name``) sent to nx-cugraph. Only analyses that
 # are expensive on large networks: for cheap ones (degree, graph conversion)
-# the copy to the GPU costs more than it saves. Layouts are excluded on
-# purpose: their output is bound to the renderer's normalization and the
-# quality metrics (ADR 0017), and nx-cugraph's forceatlas2 differs.
+# the copy to the GPU costs more than it saves.
 #
 # Measured on a real GPU and kept on networkx (nx-cugraph 26.12, ADR 0059):
-# - edge_betweenness_centrality: with ``k`` sources its values come out
-#   multiplied by k/n, because it rescales for an older NetworkX.
 # - louvain_communities: ignores ``seed`` and can split a network into many more
 #   communities at a lower modularity.
+# - connected components, shortest paths, degree centrality: milliseconds on the
+#   CPU, so one call costs more on the GPU. ego_graph fails there.
 GPU_ALGORITHMS = frozenset(
     {
         "betweenness_centrality",
@@ -56,6 +54,14 @@ GPU_ALGORITHMS = frozenset(
         "core_number",
     }
 )
+
+# Equivalent on the GPU only for some calls, so never routed globally: the
+# caller decides and passes ``gpu_call(func)`` on.
+# - edge_betweenness_centrality: with ``k`` sources its values come out
+#   multiplied by k/n, because it rescales for an older NetworkX.
+# - forceatlas2_layout: not worth it on small graphs, where the CPU is fast and
+#   reproduces a seed; nx-cugraph does not.
+GPU_CALLS = frozenset({"edge_betweenness_centrality", "forceatlas2_layout"})
 
 _active: Optional[str] = None  # GPU_BACKEND once enabled; None means networkx
 
@@ -81,12 +87,14 @@ def _gpu_unavailable_reason() -> Optional[str]:
     return None
 
 
+def _implemented() -> set[str]:
+    """Names of the networkx functions nx-cugraph implements."""
+    return set(nx.utils.backends.backend_info.get(GPU_BACKEND, {}).get("functions", {}))
+
+
 def _enable_gpu() -> list[str]:
     """Route GPU_ALGORITHMS to nx-cugraph; return the names it implements."""
-    implemented = set(
-        nx.utils.backends.backend_info.get(GPU_BACKEND, {}).get("functions", {})
-    )
-    routed = sorted(GPU_ALGORITHMS & implemented)
+    routed = sorted(GPU_ALGORITHMS & _implemented())
     for name in routed:
         nx.config.backend_priority[name] = [GPU_BACKEND]
     return routed
@@ -113,6 +121,7 @@ def configure(mode: Optional[str] = None) -> Optional[str]:
     _active = GPU_BACKEND
     logger.info(
         f"Graph backend: nx-cugraph (CUDA GPU) for {', '.join(routed)}; "
+        f"for some calls of {', '.join(sorted(GPU_CALLS & _implemented()))}; "
         "other algorithms run on networkx"
     )
     return _active
@@ -131,6 +140,18 @@ def runs_on_gpu(func: Callable[..., Any]) -> bool:
         and name in GPU_ALGORITHMS
         and nx.config.backend_priority.get(name) == [_active]
     )
+
+
+def gpu_call(func: Callable[..., Any]) -> Dict[str, str]:
+    """Keyword arguments that run one call of a ``GPU_CALLS`` function on the GPU.
+
+    ``{"backend": ...}`` when the GPU is enabled and implements it, else ``{}``.
+    Also the cache-key entry for that call's result, as in ``backend_params``.
+    """
+    name = getattr(func, "name", None)
+    if _active is None or name not in GPU_CALLS or name not in _implemented():
+        return {}
+    return {"backend": _active}
 
 
 def backend_params(func: Callable[..., Any]) -> Dict[str, str]:

@@ -112,6 +112,9 @@ class LayoutSpec:
     # stop touching (ADR 0048). Only for layouts whose exact positions carry no
     # meaning of their own: a circle or a bipartite column must stay as placed.
     removes_overlap: bool = False
+    # (G) -> {"backend": name} when `compute` runs on the GPU for this graph,
+    # else {}. Part of the cache key, like every GPU result (ADR 0059).
+    backend: Optional[Callable] = None
 
     def run(self, G, params, sizes) -> Dict[Any, Tuple[float, float]]:
         """Compute the layout as it will be drawn: `compute`, then overlap removal.
@@ -168,6 +171,7 @@ def register(
     aliases=(),
     knobs=(),
     removes_overlap: bool = False,
+    backend: Optional[Callable] = None,
 ):
     """Declare a layout. Decorates the function that calls networkx.
 
@@ -186,6 +190,9 @@ def register(
 
     `removes_overlap` pushes nodes apart after every run (ADR 0048) and adds
     `remove_overlap` to the accepted app parameters, so a caller can opt out.
+
+    `backend` says where `compute` runs for a graph, for a layout that can use
+    the GPU; the layout itself still decides and falls back to the CPU.
     """
 
     def decorator(fn: Callable) -> Callable:
@@ -201,6 +208,7 @@ def register(
             aliases=tuple(aliases),
             knobs=tuple(knobs),
             removes_overlap=removes_overlap,
+            backend=backend,
         )
         unknown = {k.param for k in spec.knobs} - spec.accepted
         if unknown:
