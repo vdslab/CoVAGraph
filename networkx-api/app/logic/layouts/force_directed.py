@@ -9,12 +9,17 @@ import math
 import networkx as nx
 import numpy as np
 
+from app.core.graph_backend import gpu_call
+from app.core.logging import get_logger
+
 from ..common_utils import calculate_smart_node_size
 from ..layout_quality import evaluate, radius_from_size
 from ..visualization_builder import display_node_sizes
 from ._forceatlas2 import blocked_layout
 from .base import Knob, WeightRole, register
 from .components import layout_by_part
+
+logger = get_logger(__name__)
 
 # Graph attribute set by `prepare_forceatlas2`: `node_size` holds radii in drawn
 # (renderer) units rather than in the layout's own coordinate units.
@@ -29,6 +34,10 @@ _FA2_FRAGMENTED_GRAVITY = (2.0, 10.0)  # clamp for 2 * log2(components)
 # N^2 x iterations allowed by default; at the measured 50-80 ns per N^2 per
 # iteration, about half a minute. Quality gained little beyond it (ADR 0033).
 _FA2_ITERATION_BUDGET = 500_000_000
+# From this size ForceAtlas2 runs on the GPU when there is one (ADR 0059). Below
+# it the CPU needs under half a second, and reproduces a seed, which the GPU does
+# not; on a 77-node graph it also left fewer nodes overlapping (5% against 16%).
+FA2_GPU_FROM = 200
 # Floor, so a very large graph still settles instead of staying near its
 # random start; past the size where it binds the budget no longer holds.
 _FA2_MIN_ITER = 50
@@ -123,27 +132,49 @@ def fa2_iterations(n):
     approximation), so the total cost is about N^2 x iterations. Below the size
     where `_FA2_ITERATION_BUDGET` binds, the size rule stands; above it the
     count shrinks so the first layout of a large upload takes tens of seconds,
-    not tens of minutes (ADR 0033).
+    not tens of minutes (ADR 0033). On the GPU an iteration costs so little
+    that the count never drops below what settles the graph; more than that only
+    contracted dense regions on graphs of 2,400-8,000 nodes (ADR 0059).
     """
+    return _iterations_from(n, _FA2_SETTLED_ITER if _fa2_backend(n) else _FA2_MIN_ITER)
+
+
+def _iterations_from(n, floor):
     by_size = max(200, min(2000, n))
-    by_budget = max(_FA2_MIN_ITER, _FA2_ITERATION_BUDGET // max(n * n, 1))
+    by_budget = max(floor, _FA2_ITERATION_BUDGET // max(n * n, 1))
     return min(by_size, by_budget), by_budget < by_size
+
+
+def _fa2_backend(n):
+    """`{"backend": ...}` when ForceAtlas2 on `n` nodes runs on the GPU, else `{}`."""
+    return gpu_call(nx.forceatlas2_layout) if n >= FA2_GPU_FROM else {}
 
 
 def fa2_settles(n):
     """Whether the default ForceAtlas2 run on `n` nodes is long enough to settle.
 
-    When it is not, the drawing stays close to its random start and spring
-    draws the graph instead where the app chooses the layout (ADR 0047).
+    When it is not, the drawing stays close to its random start.
     """
     return fa2_iterations(n)[0] >= _FA2_SETTLED_ITER
+
+
+def fa2_preferred(n):
+    """Whether the app draws `n` nodes with ForceAtlas2 when it chooses the layout.
+
+    Above the size where the CPU run settles, spring draws the graph instead
+    (ADR 0047). A GPU does not change that: there ForceAtlas2 settles, but it
+    left 94% of nodes overlapping on a 3,000-node graph with two isolates and 31%
+    on a 5,000-node kNN graph, where spring left 0% and 1% (ADR 0059).
+    """
+    return _iterations_from(n, _FA2_MIN_ITER)[0] >= _FA2_SETTLED_ITER
 
 
 def fa2_budget_floor_nodes():
     """Smallest node count at which even `_FA2_MIN_ITER` iterations exceed the budget.
 
     From here on a default ForceAtlas2 run costs more than the budget allows,
-    which is what makes a network "large" (ADR 0034).
+    which is what makes a network "large" (ADR 0034). Always the CPU budget: a
+    GPU makes a large network faster to lay out, not easier to read.
     """
     return math.isqrt(_FA2_ITERATION_BUDGET // _FA2_MIN_ITER) + 1
 
@@ -306,21 +337,29 @@ def prepare_forceatlas2(G, network_id, overrides, db):
     G.graph[RENDERED_RADII] = True
 
 
-def _size_aware_forceatlas2(G, params):
+def _size_aware_forceatlas2(G, params, run):
     """ForceAtlas2 with radii given in drawn units.
 
     The radii have to be in the layout's own units, which are unknown until it
     has run (the renderer rescales to a 2000-unit square afterwards). So run
     once without sizes, convert the radii by that layout's extent, and continue
-    from it with size-aware repulsion.
+    from it with size-aware repulsion. `run` is the layout function to use.
     """
     radii = params["node_size"]
-    first = nx.forceatlas2_layout(G, **{**params, "node_size": None})
+    first = run(G, **{**params, "node_size": None})
     coords = np.array(list(first.values()), dtype=float).reshape(-1, 2)
     extent = float(np.ptp(coords, axis=0).max()) if len(coords) > 1 else 0.0
     factor = (extent or 1.0) / 2000.0
     scaled = {node: radius * factor for node, radius in radii.items()}
-    return nx.forceatlas2_layout(G, **{**params, "pos": first, "node_size": scaled})
+    return run(G, **{**params, "pos": first, "node_size": scaled})
+
+
+def _gpu_forceatlas2(G, **params):
+    """nx-cugraph's ForceAtlas2, as float64 coordinates in the graph's node order."""
+    pos = nx.forceatlas2_layout(G, **params, **gpu_call(nx.forceatlas2_layout))
+    if not np.isfinite(np.array(list(pos.values()), dtype=float)).all():
+        raise ValueError("non-finite coordinates")
+    return {node: np.asarray(pos[node], dtype=float) for node in G}
 
 
 @register(
@@ -343,6 +382,7 @@ def _size_aware_forceatlas2(G, params):
     tune=tune_forceatlas2,
     prepare=prepare_forceatlas2,
     removes_overlap=True,
+    backend=lambda G: _fa2_backend(len(G)),
     aliases=("forceatlas2_layout", "force-directed", "force_directed"),
     knobs=(
         Knob(
@@ -368,9 +408,24 @@ def _size_aware_forceatlas2(G, params):
     ),
 )
 def forceatlas2(G, params):
-    """ForceAtlas2 with exact repulsion. Weights are attraction strength."""
-    if G.graph.get(RENDERED_RADII) and params.get("node_size"):
-        return _size_aware_forceatlas2(G, params)
+    """ForceAtlas2 with exact repulsion. Weights are attraction strength.
+
+    Runs on the GPU from `FA2_GPU_FROM` nodes when there is one. If that fails
+    (out of memory, a lost device), the CPU does it within its own budget.
+    """
+    size_aware = G.graph.get(RENDERED_RADII) and params.get("node_size")
+    if _fa2_backend(len(G)):
+        try:
+            if size_aware:
+                return _size_aware_forceatlas2(G, params, _gpu_forceatlas2)
+            return _gpu_forceatlas2(G, **params)
+        except Exception as exc:
+            logger.warning(f"ForceAtlas2 failed on the GPU; using the CPU: {exc!r}")
+            affordable, _ = _iterations_from(len(G), _FA2_MIN_ITER)
+            if params.get("max_iter", 0) > affordable:
+                params = {**params, "max_iter": affordable}
+    if size_aware:
+        return _size_aware_forceatlas2(G, params, nx.forceatlas2_layout)
     # At 512 nodes the pair matrix spans at least two full strips.
     # NetworkX initializes partial seeds and handles radius-adjusted distances.
     pos = params.get("pos")
