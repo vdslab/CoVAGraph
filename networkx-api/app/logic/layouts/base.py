@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Callable, Dict, FrozenSet, List, Mapping, Optional, Tuple
 
-from .overlap import separate_overlaps
+from .overlap import NODE_SPACING, separate_overlaps
 
 
 class WeightRole(Enum):
@@ -91,6 +91,9 @@ Tuning = Tuple[Dict[str, Any], List[str]]
 
 # The app parameter that turns overlap removal off for one call (ADR 0048).
 REMOVE_OVERLAP = "remove_overlap"
+# How far apart it pushes them, as a multiple of touching.
+SPACING = "node_spacing"
+_OVERLAP_PARAMS = frozenset({REMOVE_OVERLAP, SPACING})
 
 
 @dataclass(frozen=True)
@@ -120,14 +123,15 @@ class LayoutSpec:
         """Compute the layout as it will be drawn: `compute`, then overlap removal.
 
         `sizes` are the drawn node sizes (areas), a mapping or one value for
-        all. `params` may carry the app-level `remove_overlap`; it is consumed
-        here and never reaches `compute`.
+        all. `params` may carry the app-level `remove_overlap` and `node_spacing`;
+        they are consumed here and never reach `compute`.
         """
         params = dict(params)
         remove = params.pop(REMOVE_OVERLAP, self.removes_overlap)
+        spacing = params.pop(SPACING, NODE_SPACING)
         pos = self.compute(G, params)
         if remove and self.removes_overlap:
-            pos = separate_overlaps(pos, sizes)
+            pos = separate_overlaps(pos, sizes, spacing=spacing)
         return pos
 
     def tuned(self, G, profile) -> Tuning:
@@ -189,7 +193,8 @@ def register(
     the networkx signature.
 
     `removes_overlap` pushes nodes apart after every run (ADR 0048) and adds
-    `remove_overlap` to the accepted app parameters, so a caller can opt out.
+    `remove_overlap` and `node_spacing` to the accepted app parameters, so a
+    caller can opt out or ask for more room.
 
     `backend` says where `compute` runs for a graph, for a layout that can use
     the GPU; the layout itself still decides and falls back to the CPU.
@@ -198,10 +203,10 @@ def register(
     def decorator(fn: Callable) -> Callable:
         spec = LayoutSpec(
             name=name,
-            compute=_ignoring_overlap_flag(fn) if removes_overlap else fn,
+            compute=_ignoring_overlap_params(fn) if removes_overlap else fn,
             params=frozenset(params),
             app_params=frozenset(app_params)
-            | ({REMOVE_OVERLAP} if removes_overlap else frozenset()),
+            | (_OVERLAP_PARAMS if removes_overlap else frozenset()),
             weight_role=weight_role,
             tune=tune,
             prepare=prepare,
@@ -223,11 +228,11 @@ def register(
     return decorator
 
 
-def _ignoring_overlap_flag(fn: Callable) -> Callable:
+def _ignoring_overlap_params(fn: Callable) -> Callable:
     """`compute` is the bare layout: overlap removal belongs to `run`."""
 
     def compute(G, params):
-        return fn(G, {k: v for k, v in params.items() if k != REMOVE_OVERLAP})
+        return fn(G, {k: v for k, v in params.items() if k not in _OVERLAP_PARAMS})
 
     compute.__doc__ = fn.__doc__
     return compute

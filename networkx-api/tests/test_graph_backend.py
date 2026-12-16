@@ -6,7 +6,6 @@ which checks the dispatch configuration, not nx-cugraph itself.
 
 import sys
 import types
-from dataclasses import replace
 
 import networkx as nx
 import numpy as np
@@ -25,7 +24,6 @@ from app.logic.layouts.force_directed import (
     fa2_iterations,
     fa2_settles,
 )
-from app.logic.layouts.profile import profile_graph, recommend_layouts
 from common import models
 
 
@@ -202,12 +200,7 @@ class TestForceAtlas2:
 
     def test_the_gpu_runs_large_graphs_until_they_settle(self, gpu):
         assert fa2_settles(10_000)
-        # Settled, but spring still reads better, so the app's own choice stays.
-        assert initial_layout_name(10_000) == "spring"
-        graph = nx.path_graph(2378)
-        profile = replace(profile_graph(graph), is_forest=False)
-        first = recommend_layouts(profile)[0]
-        assert first["layout"] == "spring" and "overlapping" in first["reason"]
+        assert initial_layout_name(10_000) == "forceatlas2"
         assert fa2_iterations(10_000) == (200, True)
         # Where the CPU settles too, both run the same number of iterations.
         assert fa2_iterations(1000) == (500, True)

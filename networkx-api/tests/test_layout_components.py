@@ -164,6 +164,89 @@ class TestSpring:
         assert len(calls) == 1 and calls[0]["iterations"] == 500
 
 
+class TestForceAtlas2:
+    """ADR 0073."""
+
+    @pytest.fixture
+    def solved(self, monkeypatch):
+        """Record (size, params) of every part handed to the solver."""
+        calls = []
+        real = force_directed._solve_forceatlas2
+
+        def spy(part, params):
+            calls.append((len(part), params))
+            return real(part, params)
+
+        monkeypatch.setattr(force_directed, "_solve_forceatlas2", spy)
+        return calls
+
+    def test_outliers_no_longer_shrink_the_largest_part(self):
+        G = nx.disjoint_union(
+            nx.barabasi_albert_graph(100, 2, seed=1), nx.path_graph(2)
+        )
+        G.add_nodes_from(["iso1", "iso2"])
+        spec = get_spec("forceatlas2")
+
+        def share(**options):
+            pos = spec.compute(G, {"max_iter": 200, "seed": 1, **options})
+            assert set(pos) == set(G)
+            part = np.ptp([pos[n] for n in range(100)], axis=0).max()
+            return part / np.ptp(list(pos.values()), axis=0).max()
+
+        assert share(pack_components=True) > 1.5 * share()
+
+    def test_smaller_parts_stop_at_their_own_default(self, solved):
+        G = nx.disjoint_union(nx.cycle_graph(40), nx.cycle_graph(10))
+        force_directed.forceatlas2(G, {"pack_components": True, "max_iter": 900})
+        assert [(n, p["max_iter"]) for n, p in solved] == [(40, 900), (10, 200)]
+
+    def test_per_node_parameters_are_split_by_part(self, solved):
+        G = nx.disjoint_union(nx.cycle_graph(6), nx.cycle_graph(4))
+        mass = {n: float(n + 1) for n in G}
+        params = {"pack_components": True, "max_iter": 5, "node_mass": mass}
+        force_directed.forceatlas2(G, params)
+        assert [set(p["node_mass"]) for _, p in solved] == [
+            set(range(6)),
+            set(range(6, 10)),
+        ]
+
+    def test_drawn_radii_are_converted_by_the_packed_extent(self, solved):
+        G = nx.disjoint_union(nx.cycle_graph(12), nx.cycle_graph(6))
+        G.graph[force_directed.RENDERED_RADII] = True
+        params = {"pack_components": True, "max_iter": 50, "seed": 1}
+        pos = force_directed.forceatlas2(
+            G, {**params, "node_size": dict.fromkeys(G, 20.0)}
+        )
+        assert set(pos) == set(G)
+        assert [p["node_size"] is None for _, p in solved] == [True, True, False, False]
+        assert all(r > 0 for r in solved[2][1]["node_size"].values())
+        # A part is not drawn across the whole canvas, so its radii are larger
+        # in its own units than its own extent alone would say.
+        first = np.array(list(solved[3][1]["pos"].values()))
+        radius = next(iter(solved[3][1]["node_size"].values()))
+        assert radius > 20.0 * np.ptp(first, axis=0).max() / 2000.0
+
+    def test_starting_positions_turn_packing_off(self, solved):
+        G = _split_graph()
+        start = {n: np.array(p) for n, p in nx.circular_layout(G).items()}
+        params = {"pack_components": True, "pos": start, "max_iter": 5}
+        force_directed.forceatlas2(G, params)
+        assert [n for n, _ in solved] == [len(G)]
+
+
+@pytest.mark.parametrize("name", ["forceatlas2", "spring"])
+def test_part_gap_moves_parts_apart(name):
+    G = nx.disjoint_union(nx.cycle_graph(8), nx.cycle_graph(8))
+
+    def gap(value):
+        params = {"pack_components": True, "part_gap": value, "seed": 1}
+        pos = get_spec(name).compute(G, params)
+        a, b = (np.array([pos[n] for n in r]) for r in (range(8), range(8, 16)))
+        return np.linalg.norm(a[:, None] - b[None], axis=2).min()
+
+    assert gap(0.0) < gap(2.0) < gap(8.0)
+
+
 class TestThroughCalculateLayout:
     def _split_network(self, db):
         setup_graph(db, n=6)

@@ -12,7 +12,7 @@ from app.logic.layouts.force_directed import (
     SPRING_ENERGY_FROM,
     SPRING_SHORT_ITERATIONS,
 )
-from app.mcp.tools.params import LayoutForceRecompute, NetworkId
+from app.mcp.tools.params import LayoutForceRecompute, NetworkId, NodeSpacing
 
 logger = logging.getLogger(__name__)
 
@@ -60,6 +60,12 @@ _REMOVE_OVERLAP_DESC = (
     "sizes."
 )
 
+_PART_GAP_DESC = (
+    "Clear space kept between two parts when pack_components places them, in median "
+    "edge lengths. Defaults to 2. Raise it when separate groups look merged; lower it "
+    "to give the groups themselves more of the canvas. No effect on a connected graph."
+)
+
 
 @mcp.tool()
 @handle_tool_errors
@@ -76,7 +82,7 @@ def layout_forceatlas2(
         Optional[float],
         Field(
             ge=0,
-            description="Pull toward the center. Higher keeps disconnected parts and isolated nodes near the rest, so outliers stop squeezing the drawing into a corner; lower lets the graph spread out. Defaults to 1, raised automatically for graphs in several parts (the reply says so).",
+            description="Pull toward the center. Higher keeps far-flung nodes near the rest, so outliers stop squeezing the drawing into a corner; lower lets the graph spread out. Defaults to 1. With pack_components it acts within each part; it keeps separate parts together only with pack_components=False.",
         ),
     ] = None,
     scaling_ratio: Annotated[
@@ -129,6 +135,15 @@ def layout_forceatlas2(
             description="Explicit node id -> radius in the layout's own coordinate units (not drawn units). Rarely needed; prefer size_aware=True, which derives radii from the drawn sizes. Cannot be combined with size_aware."
         ),
     ] = None,
+    pack_components: Annotated[
+        Optional[bool],
+        Field(
+            description="If True, each connected part is laid out on its own and the parts are packed around the largest one, so far-flung parts no longer shrink the rest into an overlapping clump. On by default when the graph has several parts (the reply says so). Set False to solve the whole graph as one system; then raise gravity to keep the parts close. Not used when pos or init_from_layout is given: the starting positions decide where everything goes."
+        ),
+    ] = None,
+    part_gap: Annotated[
+        Optional[float], Field(ge=0, le=10, description=_PART_GAP_DESC)
+    ] = None,
     weight: Annotated[Optional[str], Field(description=_WEIGHT_DESC)] = None,
     seed: Annotated[Optional[int], Field(description=_FA2_SEED_DESC)] = 42,
     pos: Annotated[
@@ -143,6 +158,7 @@ def layout_forceatlas2(
     remove_overlap: Annotated[
         Optional[bool], Field(description=_REMOVE_OVERLAP_DESC)
     ] = None,
+    node_spacing: NodeSpacing = None,
     force_recompute: LayoutForceRecompute = False,
 ) -> str:
     """
@@ -151,6 +167,9 @@ def layout_forceatlas2(
     ForceAtlas2 is the **recommended default** for most networks. It produces organic,
     readable layouts by simulating repulsion between nodes and attraction along edges.
     Best for: general-purpose graphs, social networks, medium-to-large networks.
+
+    A graph in several connected parts is laid out part by part by default and the
+    parts are packed around the largest (see `pack_components`).
 
     Note that each iteration computes dense pairwise repulsion (O(N^2), no Barnes-Hut
     approximation), so `max_iter` dominates runtime on large graphs.
@@ -179,11 +198,14 @@ def layout_forceatlas2(
             "node_mass": node_mass,
             "node_size": node_size,
             "size_aware": size_aware,
+            "pack_components": pack_components,
+            "part_gap": part_gap,
             "weight": weight,
             "seed": seed,
             "init_from_layout": init_from_layout,
             "pos": pos,
             "remove_overlap": remove_overlap,
+            "node_spacing": node_spacing,
         }
         info = layout.calculate_layout(
             network_id, "forceatlas2", db, overrides=overrides, force=force_recompute
@@ -256,6 +278,9 @@ def layout_spring(
             description="If True, each connected part is laid out on its own and the parts are packed around the largest one, so they stay apart and each reads as a group. On by default when the graph has several parts (the reply says so). Set False to solve the whole graph as one system, where the parts settle wherever gravity and repulsion leave them; then method='energy' with a higher gravity keeps them close. Not used when pos or init_from_layout is given: the starting positions decide where everything goes."
         ),
     ] = None,
+    part_gap: Annotated[
+        Optional[float], Field(ge=0, le=10, description=_PART_GAP_DESC)
+    ] = None,
     fixed: Annotated[
         Optional[list[str]],
         Field(
@@ -280,6 +305,7 @@ def layout_spring(
     remove_overlap: Annotated[
         Optional[bool], Field(description=_REMOVE_OVERLAP_DESC)
     ] = None,
+    node_spacing: NodeSpacing = None,
     force_recompute: LayoutForceRecompute = False,
 ) -> str:
     """
@@ -315,6 +341,7 @@ def layout_spring(
             "method": method,
             "gravity": gravity,
             "pack_components": pack_components,
+            "part_gap": part_gap,
             "fixed": fixed,
             "weight": weight,
             "scale": scale,
@@ -323,6 +350,7 @@ def layout_spring(
             "init_from_layout": init_from_layout,
             "pos": pos,
             "remove_overlap": remove_overlap,
+            "node_spacing": node_spacing,
         }
         info = layout.calculate_layout(
             network_id, "spring", db, overrides=overrides, force=force_recompute
@@ -383,6 +411,7 @@ def layout_arf(
     remove_overlap: Annotated[
         Optional[bool], Field(description=_REMOVE_OVERLAP_DESC)
     ] = None,
+    node_spacing: NodeSpacing = None,
     force_recompute: LayoutForceRecompute = False,
 ) -> str:
     """
@@ -413,6 +442,7 @@ def layout_arf(
             "init_from_layout": init_from_layout,
             "pos": pos,
             "remove_overlap": remove_overlap,
+            "node_spacing": node_spacing,
         }
         info = layout.calculate_layout(
             network_id, "arf", db, overrides=overrides, force=force_recompute

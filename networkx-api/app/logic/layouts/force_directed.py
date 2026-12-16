@@ -17,7 +17,12 @@ from ..layout_quality import evaluate, radius_from_size
 from ..visualization_builder import display_node_sizes
 from ._forceatlas2 import blocked_layout
 from .base import Knob, WeightRole, register
-from .components import layout_by_part
+from .components import (
+    PART_GAP,
+    connected_parts,
+    layout_by_part,
+    median_edge_length,
+)
 
 logger = get_logger(__name__)
 
@@ -26,11 +31,6 @@ logger = get_logger(__name__)
 RENDERED_RADII = "node_size_in_rendered_units"
 
 
-# How far gravity is raised for a graph in several parts. Calibrated with
-# layout_quality on sample graphs (ADR 0017): on 25 components plus isolates,
-# ForceAtlas2 at gravity 1 left 92% of nodes overlapping in a clump while
-# repulsion flung the small parts outwards; gravity 10 brought it to 16%.
-_FA2_FRAGMENTED_GRAVITY = (2.0, 10.0)  # clamp for 2 * log2(components)
 # N^2 x iterations allowed by default; at the measured 50-80 ns per N^2 per
 # iteration, about half a minute. Quality gained little beyond it (ADR 0033).
 _FA2_ITERATION_BUDGET = 500_000_000
@@ -73,6 +73,14 @@ def _iterations_by_size(n):
     return 200, 1e-4
 
 
+def _packed_note(profile):
+    return (
+        f"`pack_components` on, because the graph has {profile.components} "
+        "separate parts: each is laid out on its own and placed around the "
+        "largest, so the parts stay apart and each reads as a group."
+    )
+
+
 def tune_spring(G, profile):
     """Iterations by size, node spacing, and part-by-part packing for split graphs.
 
@@ -99,11 +107,7 @@ def tune_spring(G, profile):
         )
     if packed:
         params["pack_components"] = True
-        notes.append(
-            f"`pack_components` on, because the graph has {profile.components} "
-            "separate parts: each is laid out on its own and placed around the "
-            "largest, so the parts stay apart and each reads as a group."
-        )
+        notes.append(_packed_note(profile))
         cap = max(
             SPRING_SHORT_ITERATIONS,
             _SPRING_PART_ITERATION_BUDGET // max(sized_by * sized_by, 1),
@@ -153,20 +157,10 @@ def _fa2_backend(n):
 def fa2_settles(n):
     """Whether the default ForceAtlas2 run on `n` nodes is long enough to settle.
 
-    When it is not, the drawing stays close to its random start.
+    When it is not, the drawing stays close to its random start and spring
+    draws the graph instead where the app chooses the layout (ADR 0047).
     """
     return fa2_iterations(n)[0] >= _FA2_SETTLED_ITER
-
-
-def fa2_preferred(n):
-    """Whether the app draws `n` nodes with ForceAtlas2 when it chooses the layout.
-
-    Above the size where the CPU run settles, spring draws the graph instead
-    (ADR 0047). A GPU does not change that: there ForceAtlas2 settles, but it
-    left 94% of nodes overlapping on a 3,000-node graph with two isolates and 31%
-    on a 5,000-node kNN graph, where spring left 0% and 1% (ADR 0059).
-    """
-    return _iterations_from(n, _FA2_MIN_ITER)[0] >= _FA2_SETTLED_ITER
 
 
 def fa2_budget_floor_nodes():
@@ -180,8 +174,11 @@ def fa2_budget_floor_nodes():
 
 
 def tune_forceatlas2(G, profile):
-    """Iteration count, repulsion and gravity from the graph's profile."""
+    """Iterations, repulsion, and part-by-part packing from the graph's profile."""
+    # Packed, every part is solved alone and the largest one is the work.
     n = profile.nodes
+    if profile.fragmented:
+        n = round(profile.largest_component_share * n)
     # Average degree stands in for local clumping: the tighter the graph pulls
     # itself, the more repulsion it needs to stay readable. With weights the
     # pull is the weighted degree (weights arrive median-normalized).
@@ -214,13 +211,8 @@ def tune_forceatlas2(G, profile):
             f"({profile.avg_strength:.3g}) rather than the plain degree."
         )
     if profile.fragmented:
-        low, high = _FA2_FRAGMENTED_GRAVITY
-        params["gravity"] = max(low, min(high, 2.0 * math.log2(profile.components)))
-        notes.append(
-            f"`gravity` 1 -> {params['gravity']:.3g}, because the graph has "
-            f"{profile.components} separate parts ({profile.isolates} isolated "
-            "nodes) that repulsion would push to the edges."
-        )
+        params["pack_components"] = True
+        notes.append(_packed_note(profile))
     return params, notes
 
 
@@ -245,7 +237,7 @@ def tune_arf(G, profile):
         "method",
         "gravity",
     },
-    app_params={"pack_components"},
+    app_params={"pack_components", "part_gap"},
     weight_role=WeightRole.STRENGTH,
     tune=tune_spring,
     aliases=("fruchterman_reingold",),
@@ -285,9 +277,10 @@ def spring(G, params):
     were given: then they decide where everything goes.
     """
     params = dict(params)
+    gap = params.pop("part_gap", PART_GAP)
     if params.pop("pack_components", False) and params.get("pos") is None:
         total = G.number_of_nodes()
-        return layout_by_part(G, lambda part: _spring_part(part, params, total))
+        return layout_by_part(G, lambda part: _spring_part(part, params, total), gap)
     return nx.spring_layout(G, **params)
 
 
@@ -337,6 +330,52 @@ def prepare_forceatlas2(G, network_id, overrides, db):
     G.graph[RENDERED_RADII] = True
 
 
+def _packed_forceatlas2(G, params, gap):
+    """ForceAtlas2 on each part of `G`, packed around the largest (ADR 0073).
+
+    Repulsion flings separate parts outwards, and the renderer then shrinks
+    everything to fit: the largest part ends up a small, overlapping clump.
+
+    Radii in drawn units (`size_aware`) need the extent of the whole drawing,
+    so the parts are packed once without sizes, then solved again from there.
+    """
+    per_node = {k: v for k, v in params.items() if isinstance(v, dict)}
+    largest = len(connected_parts(G)[0])
+
+    def solve(part, **changes):
+        # `max_iter` is meant for the largest part; a smaller one settles sooner.
+        if len(part) < largest and params.get("max_iter"):
+            changes["max_iter"] = min(params["max_iter"], fa2_iterations(len(part))[0])
+        own = {
+            k: {node: v[node] for node in part if node in v}
+            for k, v in per_node.items()
+        }
+        return _solve_forceatlas2(part, {**params, **own, **changes})
+
+    if not (G.graph.get(RENDERED_RADII) and params.get("node_size")):
+        return layout_by_part(G, solve, gap)
+
+    first = {}
+
+    def without_sizes(part):
+        pos = solve(part, node_size=None)
+        first.update(pos)
+        return pos
+
+    packed = np.array(list(layout_by_part(G, without_sizes, gap).values()))
+    extent = float(np.ptp(packed, axis=0).max()) / 2000.0  # edge lengths per unit
+
+    def with_sizes(part):
+        pos = {node: first[node] for node in part}
+        edge = median_edge_length(np.array(list(pos.values())), part)
+        radii = {
+            node: per_node["node_size"].get(node, 0.0) * extent * edge for node in part
+        }
+        return solve(part, pos=pos, node_size=radii)
+
+    return layout_by_part(G, with_sizes, gap)
+
+
 def _size_aware_forceatlas2(G, params, run):
     """ForceAtlas2 with radii given in drawn units.
 
@@ -378,6 +417,7 @@ def _gpu_forceatlas2(G, **params):
         "linlog",
         "seed",
     },
+    app_params={"pack_components", "part_gap"},
     weight_role=WeightRole.STRENGTH,
     tune=tune_forceatlas2,
     prepare=prepare_forceatlas2,
@@ -409,6 +449,19 @@ def _gpu_forceatlas2(G, **params):
 )
 def forceatlas2(G, params):
     """ForceAtlas2 with exact repulsion. Weights are attraction strength.
+
+    With `pack_components`, each connected part is laid out on its own and the
+    parts are packed around the largest, unless starting positions were given.
+    """
+    params = dict(params)
+    gap = params.pop("part_gap", PART_GAP)
+    if params.pop("pack_components", False) and params.get("pos") is None:
+        return _packed_forceatlas2(G, params, gap)
+    return _solve_forceatlas2(G, params)
+
+
+def _solve_forceatlas2(G, params):
+    """ForceAtlas2 on the whole of `G` as one system.
 
     Runs on the GPU from `FA2_GPU_FROM` nodes when there is one. If that fails
     (out of memory, a lost device), the CPU does it within its own budget.

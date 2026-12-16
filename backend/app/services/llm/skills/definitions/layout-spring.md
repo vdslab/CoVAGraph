@@ -12,6 +12,8 @@ related_tools: [layout_spring, layout_suggest_parameters, visualization_generate
 | `node_overlap` | `iterations` (fewer often helps on trees and sparse graphs, where long runs pile leaves together) | `k` in either direction; let `layout_suggest_parameters` compare |
 | `outliers_compress_core`, separate parts drift off | check that `pack_components` is on (the default for graphs in several parts) | with it off: `method='energy'` with a higher `gravity` |
 | Wants the parts mixed into one picture, not side by side | `pack_components=False` | add `method='energy'` with `gravity` to keep the parts close |
+| Groups look merged / too far apart | raise / lower `part_gap` | — |
+| More room around nodes or labels | raise `node_spacing` | — |
 | `uneven_edge_lengths` | more `iterations` | lower `threshold` |
 | "spread it out" / "tighter" | raise / lower `k` | — |
 | Keep some nodes where they are | `fixed=[...]` with `init_from_layout` | — |
