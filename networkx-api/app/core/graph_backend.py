@@ -35,15 +35,19 @@ GPU_BACKEND = "cugraph"
 # the copy to the GPU costs more than it saves. Layouts are excluded on
 # purpose: their output is bound to the renderer's normalization and the
 # quality metrics (ADR 0017), and nx-cugraph's forceatlas2 differs.
+#
+# Measured on a real GPU and kept on networkx (nx-cugraph 26.12, ADR 0059):
+# - edge_betweenness_centrality: with ``k`` sources its values come out
+#   multiplied by k/n, because it rescales for an older NetworkX.
+# - louvain_communities: ignores ``seed`` and can split a network into many more
+#   communities at a lower modularity.
 GPU_ALGORITHMS = frozenset(
     {
         "betweenness_centrality",
-        "edge_betweenness_centrality",
         "eigenvector_centrality",
         "pagerank",
         "katz_centrality",
         "hits",
-        "louvain_communities",
         "leiden_communities",
         "clustering",
         "average_clustering",
