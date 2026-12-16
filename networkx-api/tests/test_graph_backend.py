@@ -39,7 +39,13 @@ def _fake_gpu(monkeypatch, devices=1):
     )
     monkeypatch.setitem(sys.modules, "cupy", cupy)
     monkeypatch.setitem(sys.modules, "nx_cugraph", types.ModuleType("nx_cugraph"))
-    functions = {"pagerank": {}, "louvain_communities": {}, "forceatlas2_layout": {}}
+    functions = {
+        "pagerank": {},
+        "clustering": {},
+        "louvain_communities": {},
+        "edge_betweenness_centrality": {},
+        "forceatlas2_layout": {},
+    }
     monkeypatch.setitem(
         nx.utils.backends.backend_info, "cugraph", {"functions": functions}
     )
@@ -85,19 +91,28 @@ def test_auto_with_a_gpu_routes_only_allowlisted_algorithms(monkeypatch):
     _fake_gpu(monkeypatch)
     assert graph_backend.configure("auto") == "cugraph"
     assert nx.config.backend_priority["pagerank"] == ["cugraph"]
-    assert nx.config.backend_priority["louvain_communities"] == ["cugraph"]
+    assert nx.config.backend_priority["clustering"] == ["cugraph"]
     # Implemented by nx-cugraph, but layouts stay on networkx.
     assert "forceatlas2_layout" not in nx.config.backend_priority
     # Graph construction and other algorithms are untouched.
     assert nx.config.backend_priority.algos == []
     assert nx.config.backend_priority.classes == []
     assert graph_backend.backend_params(nx.pagerank) == {"backend": "cugraph"}
-    assert graph_backend.backend_params(nx.community.louvain_communities) == {
-        "backend": "cugraph"
-    }
+    assert graph_backend.backend_params(nx.clustering) == {"backend": "cugraph"}
     # Allowlisted but not implemented by this nx-cugraph: runs on networkx.
     assert graph_backend.backend_params(nx.betweenness_centrality) == {}
     assert graph_backend.backend_params(nx.closeness_centrality) == {}
+
+
+@pytest.mark.parametrize(
+    "func", [nx.edge_betweenness_centrality, nx.community.louvain_communities]
+)
+def test_algorithms_that_differ_on_the_gpu_stay_on_cpu(monkeypatch, func):
+    # nx-cugraph implements both, but its results are not equivalent (ADR 0059).
+    _fake_gpu(monkeypatch)
+    graph_backend.configure("auto")
+    assert func.name not in nx.config.backend_priority
+    assert graph_backend.backend_params(func) == {}
 
 
 def test_backend_is_not_shown_as_a_parameter():

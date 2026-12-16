@@ -52,8 +52,8 @@ scripts/compose-up
 
 The networkx-api log then says `Graph backend: nx-cugraph (CUDA GPU) ...`.
 `GRAPH_BACKEND` in `.env` overrides the choice: `auto` (default), `cpu`, or
-`gpu` (stop at startup when the GPU is not usable). Centrality, community
-detection, clustering and core numbers run on the GPU; layouts and everything
+`gpu` (stop at startup when the GPU is not usable). Node
+centrality, clustering and core numbers run on the GPU; layouts and everything
 else stay on networkx (ADR 0059).
 
 3. **Wait for the services to come up** (about 30 seconds):
