@@ -387,6 +387,7 @@ def encoding_note(
 # itself rather than the computation.
 _BOOKKEEPING_PARAMS = {
     "algorithm",
+    "backend",  # CPU or GPU (ADR 0059): a cache key, not a reading of the values
     "centrality_type",
     "layout_name",
     "weight_normalization",

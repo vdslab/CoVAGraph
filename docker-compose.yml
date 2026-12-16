@@ -121,6 +121,9 @@ services:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
       - POSTGRES_DB=${POSTGRES_DB:-graphvis}
       - LOG_LEVEL=${LOG_LEVEL:-}
+      # auto|cpu|gpu. This CPU image has no nx-cugraph, so auto means CPU;
+      # docker-compose.gpu.yml builds the GPU image (ADR 0059).
+      - GRAPH_BACKEND=${GRAPH_BACKEND:-auto}
     depends_on:
       db:
         condition: service_healthy

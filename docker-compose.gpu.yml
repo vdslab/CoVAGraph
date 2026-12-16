@@ -1,0 +1,22 @@
+# Run graph analyses on an NVIDIA GPU through nx-cugraph (ADR 0059).
+#
+#   scripts/compose-up            # adds this file when the host has a usable GPU
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+#
+# Needs the NVIDIA driver and the NVIDIA Container Toolkit on the host. Inside
+# the container GRAPH_BACKEND=auto still falls back to the CPU if CUDA fails.
+services:
+  networkx-api:
+    build:
+      args:
+        REQUIREMENTS_LOCK: requirements-gpu.lock
+    image: graphvis-networkx-api:gpu
+    environment:
+      - GRAPH_BACKEND=${GRAPH_BACKEND:-auto}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

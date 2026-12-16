@@ -1,0 +1,5 @@
+# GPU image only (docker-compose.gpu.yml, ADR 0059): the CPU requirements plus
+# nx-cugraph for CUDA 12. 26.12 is nx-cugraph's last release (RAPIDS deprecated
+# it in favour of cuGraph), so this pin is final; it needs networkx>=3.2.
+-r requirements.txt
+nx-cugraph-cu12==26.12.*

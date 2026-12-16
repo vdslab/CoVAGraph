@@ -6,3 +6,7 @@ for service in backend networkx-api evaluation; do
   uv pip compile --quiet --upgrade --python-version 3.12 --universal --generate-hashes \
     "$service/requirements.txt" -o "$service/requirements.lock"
 done
+# The GPU image's lock keeps every CPU pin and adds nx-cugraph (ADR 0059).
+uv pip compile --quiet --python-version 3.12 --python-platform x86_64-manylinux_2_28 \
+  --generate-hashes -c networkx-api/requirements.lock \
+  networkx-api/requirements-gpu.txt -o networkx-api/requirements-gpu.lock

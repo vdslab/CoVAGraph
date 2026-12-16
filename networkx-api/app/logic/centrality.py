@@ -4,6 +4,7 @@ from typing import Any, Dict, List, Optional
 import networkx as nx
 from sqlalchemy.orm import Session
 
+from app.core.graph_backend import backend_params
 from app.core.logging import get_logger
 from common import models
 
@@ -19,6 +20,13 @@ from .utils.graph_builder import build_graph_from_db
 from .utils.node_ids import db_ids_by_node_id
 
 logger = get_logger(__name__)
+
+# The networkx function behind each centrality_type that may run on the GPU.
+_GPU_ROUTABLE = {
+    "betweenness": nx.betweenness_centrality,
+    "eigenvector": nx.eigenvector_centrality,
+    "pagerank": nx.pagerank,
+}
 
 
 def calculate_centrality(
@@ -85,6 +93,8 @@ def calculate_centrality(
         effective_params.update({"k": k, "seed": seed, "endpoints": endpoints})
     if centrality_type == "closeness":
         effective_params["wf_improved"] = wf_improved
+    # Results computed on the GPU are cached apart from CPU ones (ADR 0059).
+    effective_params.update(backend_params(_GPU_ROUTABLE.get(centrality_type)))
 
     if not force:
         cached = get_cached_attribute(network_id, attr_name, models.NodeAttribute, db)

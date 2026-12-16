@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from mcp.server.transport_security import TransportSecuritySettings
 
 from app.api.v1.endpoints import layout, networks, visualization
+from app.core import graph_backend
 from app.core.logging import get_logger
 from app.mcp_server import mcp
 from app.middleware.logging import LoggingMiddleware
@@ -16,6 +17,8 @@ logger = get_logger(__name__)
 
 def create_app():
     """Build a host with its own MCP session-manager lifecycle."""
+    # CPU or CUDA GPU for graph algorithms, decided once (ADR 0059).
+    graph_backend.configure()
     transport = mcp.streamable_http_app(
         streamable_http_path="/",
         transport_security=TransportSecuritySettings(
