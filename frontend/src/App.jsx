@@ -9,6 +9,10 @@ const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
 const AdminChatPage = lazy(() => import('./pages/AdminChatPage'));
 import Layout from './components/Layout';
+import { webMcpRequested } from './webmcp/modelContext';
+
+// Development only (ADR 0076): the tools load only when VITE_WEBMCP=true.
+const WebMcpTools = webMcpRequested() ? lazy(() => import('./webmcp/WebMcpTools')) : null;
 
 // `adminOnly`: the backend refuses others anyway (ADR 0075); this only spares
 // them an empty page.
@@ -93,6 +97,7 @@ function App() {
   return (
     <Router>
       <ErrorBanner />
+      {WebMcpTools && <Suspense fallback={null}><WebMcpTools /></Suspense>}
       <Suspense fallback={<div role="status" className="page-loading">Loading…</div>}>
       <Routes>
         <Route path="/" element={<Layout><HomePage /></Layout>} />

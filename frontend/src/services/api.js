@@ -169,8 +169,12 @@ export const restoreViewVersion = (chatId, number) =>
 export const getParameterTuning = (chatId, tuningId) =>
   api.get(`/chat/${chatId}/tunings/${tuningId}`);
 
-export const applyParameterTuning = (chatId, tuningId, values) =>
-  api.post(`/chat/${chatId}/tunings/${tuningId}/apply`, { values });
+// `sentVia` labels an apply made through WebMCP (ADR 0076).
+export const applyParameterTuning = (chatId, tuningId, values, sentVia = null) =>
+  api.post(`/chat/${chatId}/tunings/${tuningId}/apply`, {
+    values,
+    ...(sentVia ? { sent_via: sentVia } : {}),
+  });
 
 // Token usage and estimated cost of every LLM task in a chat
 export const getChatUsage = (chatId) => api.get(`/chat/${chatId}/usage`);

@@ -234,8 +234,11 @@ def accept_message(
     meta_data = (
         {"answer_channel": channel, "input_request_id": request.input_request_id}
         if channel is not None
-        else None
+        else {}
     )
+    if request.sent_via is not None:
+        meta_data["sent_via"] = request.sent_via  # ADR 0076
+    meta_data = meta_data or None
     db.add(
         models.ChatMessage(
             chat_id=chat_id, role="user", content=content, meta_data=meta_data

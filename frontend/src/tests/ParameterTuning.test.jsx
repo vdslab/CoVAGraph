@@ -54,6 +54,8 @@ beforeEach(() => {
   chatState = { chatId: 1, isLoading: false, messages: [], sendMessage };
   useChatStore.mockImplementation((selector) => selector(chatState));
   useNetworkStore.mockImplementation((selector) => selector({ networkId: 1, setNetworkData }));
+  // `applyTuning`, shared with the WebMCP tools, draws through getState (ADR 0076).
+  useNetworkStore.getState = () => ({ networkId: 1, setNetworkData });
   api.get.mockResolvedValue({ data: tuning });
 });
 

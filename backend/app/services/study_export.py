@@ -18,8 +18,8 @@ from app.core.timeutil import as_utc
 from app.services.llm.usage import PURPOSE_TITLE
 from common import models
 
-# 2: turns carry `trace` (ADR 0075); tools carry `result` and `thought`; usage
-# carries `calls`.
+# 2: turns carry `trace` (ADR 0075) and `sent_via` (ADR 0076); tools carry
+# `result` and `thought`; usage carries `calls`.
 FORMAT_VERSION = 2
 
 TOKENS = (
@@ -255,6 +255,8 @@ def _turns(
                 "message_id": message.id,
                 "reply_message_id": reply.id if reply else None,
                 "user_message": message.content,
+                # "webmcp" for a message a development agent sent (ADR 0076).
+                "sent_via": _meta(message).get("sent_via"),
                 "reply": reply.content if reply else None,
                 "sent_at": _iso(message.created_at),
                 "reply_time": _iso(replied_at),
@@ -290,6 +292,7 @@ def _tuning_changes(tunings, turns) -> List[Dict[str, Any]]:
             # Stored as "form" when the user applied it on the panel (ADR 0016).
             "source": "panel" if entry["source"] == "form" else "agent",
             "turn_index": _turn_at(turns, as_utc(entry["at"])),
+            "sent_via": entry.get("via"),
             "changes": entry["changes"],
         }
         for row in tunings
@@ -387,6 +390,13 @@ def summarize(records: List[Dict[str, Any]]) -> Dict[str, Any]:
     ]
     return {
         "user_turns": len(turns),
+        # Sent or applied by a development agent; nonzero means a test (ADR 0076).
+        "webmcp_turns": sum(turn["sent_via"] == "webmcp" for turn in turns),
+        "webmcp_tuning_changes": sum(
+            change["sent_via"] == "webmcp"
+            for record in records
+            for change in record["tuning_changes"]
+        ),
         "tool_calls": len(tools),
         "tools_failed": sum(tool["status"] == "failed" for tool in tools),
         # Refused once so the model could load the tool first; not an error.

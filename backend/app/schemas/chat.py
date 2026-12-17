@@ -125,8 +125,13 @@ class ChatProcessRequest(BaseModel):
     input_values: Optional[dict] = None
     # "Use these values" on a tuning panel: confirms it and resumes its task.
     parameter_tuning_id: Optional[str] = None
+    # "webmcp" when a development agent sent it through the page (ADR 0076).
+    # A label kept with the message; it changes nothing the server does.
+    sent_via: Optional[Literal["webmcp"]] = None
 
 
 class TuningApplyRequest(BaseModel):
     # field id ("tool.argument") -> value. Only panel fields are accepted here.
     values: dict
+    # "webmcp" when a development agent applied it through the page (ADR 0076).
+    sent_via: Optional[Literal["webmcp"]] = None
