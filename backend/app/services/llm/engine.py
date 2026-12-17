@@ -26,7 +26,7 @@ from .providers.types import (
 )
 from .tool_catalog import ToolCatalog, exposure_mode, tool_definition_bytes
 from .tool_executor import ToolExecutor, order_tool_calls
-from .trace import NULL_TRACE, TurnTrace, clip, clip_value
+from .trace import NULL_TRACE, TurnTrace
 
 logger = get_logger(__name__)
 load_dotenv()
@@ -85,6 +85,7 @@ class CoVAGraphAgent:
         self.provider = provider_factory.build(self.provider_name, model_name)
         self.tools = ToolExecutor(db)
         self.turn_usage = TurnUsage()
+        self.execution_log: List[Dict[str, Any]] = []
         # Replaced per turn by process_turn(); a no-op when the loop is driven
         # directly (tests).
         self.trace: TurnTrace = NULL_TRACE
@@ -144,8 +145,12 @@ class CoVAGraphAgent:
         network_large: bool = False,
         presentation_mode: str = "ui",
         answer_channel: Optional[str] = None,
+        trace: Optional[TurnTrace] = None,
     ) -> Tuple[str, List[Dict[str, Any]], UsageData]:
         """Run one agent turn: user input -> [thoughts/actions] -> final response.
+
+        `trace` is the caller's, which stores it with the reply (ADR 0075); a
+        trace of its own is made when none is given.
 
         Returns:
             final_text: The string response to the user.
@@ -197,12 +202,19 @@ class CoVAGraphAgent:
         sections.extend(hook_blocks)
         self.system_instruction = "\n\n---\n\n".join(sections)
 
-        self.trace = TurnTrace(chat_id=chat_id, network_id=network_id)
+        if trace is None:
+            trace = TurnTrace(chat_id=chat_id, network_id=network_id)
+        else:
+            trace.bind(chat_id, network_id)
+        trace.system_prompt = self.system_instruction
+        trace.provider = self.provider_name
+        trace.model = self.provider.model_name
+        self.trace = trace
         self.trace.emit(
             "turn_start",
             provider=self.provider_name,
             model=self.provider.model_name,
-            user_text=clip(user_text),
+            user_text=user_text,
             resumed_from_input=resumed_from_input,
             presentation_mode=presentation_mode,
             answer_channel=answer_channel,
@@ -314,7 +326,9 @@ class CoVAGraphAgent:
             tool_catalog.initialize_turn(turn_state)
 
         full_transcript = ""
-        execution_log = []
+        # Kept on the agent too, so a turn that raises still stores the tools
+        # that ran (ADR 0075).
+        execution_log = self.execution_log = []
         tool_call_counter = 0
         # Kept on the agent too, so a turn that raises still reports what it
         # spent (see service.process_chat).
@@ -342,12 +356,16 @@ class CoVAGraphAgent:
             self.trace.emit(
                 "model_response",
                 iteration=iteration,
-                text=clip(markup.visible_text(chunk_text) if chunk_text else ""),
+                text=markup.visible_text(chunk_text) if chunk_text else "",
                 thought_chars=len(chunk_thought or ""),
+                thought=chunk_thought or None,
                 tool_calls=[call.name for call in function_calls],
                 textual_tool_calls=textual_calls,
                 input_tokens=iter_usage.input_tokens,
                 output_tokens=iter_usage.output_tokens,
+                cached_input_tokens=iter_usage.cached_input_tokens,
+                cache_write_tokens=iter_usage.cache_write_tokens,
+                reasoning_tokens=iter_usage.reasoning_tokens,
             )
 
             # Iterations are separate generate() calls, each billed for its own full
@@ -399,7 +417,7 @@ class CoVAGraphAgent:
                         "continuation",
                         iteration=iteration,
                         requested_by=continuation.get("requested_by"),
-                        prompt=clip(continuation.get("prompt")),
+                        prompt=continuation.get("prompt"),
                     )
                     history.append(
                         LLMMessage(
@@ -692,17 +710,21 @@ class CoVAGraphAgent:
                 "tool",
                 iteration=turn_state.get("iteration"),
                 name=outcome.name,
-                args=clip_value(call.args),
-                effective_args=clip_value(decision.get("effective_args")),
+                args=call.args,
+                effective_args=decision.get("effective_args"),
                 status=outcome.status,
                 decision=decision.get("action", "allow"),
                 decided_by=decision.get("hook_name"),
-                reason=clip(decision.get("reason")),
-                error=clip(outcome.error),
+                reason=decision.get("reason"),
+                error=outcome.error,
                 duration_ms=int(
                     (outcome.completed_at - outcome.started_at).total_seconds() * 1000
                 ),
-                result=clip_value(truncated_result),
+                # What the model saw; the whole result too when it was cut.
+                result=truncated_result,
+                raw_result=(
+                    outcome.result if outcome.result != truncated_result else None
+                ),
             )
 
         tool_parts = [tool_parts_by_call[id(call)] for call in model_function_calls]
@@ -777,12 +799,13 @@ class CoVAGraphAgent:
             tuning_offered=turn_state.get("tuning_offered", 0),
             tuning_applied=turn_state.get("tuning_applied", 0),
             final_network_id=turn_state.get("network_id"),
-            final_text=clip(markup.visible_text(final_text) if final_text else None),
-            error=clip(error),
+            final_text=markup.visible_text(final_text) if final_text else None,
+            error=error,
             usage={
                 "input_tokens": usage.input_tokens,
                 "output_tokens": usage.output_tokens,
                 "cached_input_tokens": usage.cached_input_tokens,
+                "cache_write_tokens": usage.cache_write_tokens,
                 "reasoning_tokens": usage.reasoning_tokens,
             },
         )

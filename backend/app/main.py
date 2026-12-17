@@ -7,7 +7,7 @@ from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
 
-from app.api.v1.endpoints import auth, chat, networks, users
+from app.api.v1.endpoints import admin, auth, chat, networks, users
 from app.core import migrations
 from app.core.database import is_lock_timeout
 from app.core.logging import get_logger
@@ -26,6 +26,7 @@ async def lifespan(_app: FastAPI):
     if migrations.enabled():
         migrations.upgrade_to_head()
     yield
+
 
 # Create FastAPI app with Swagger UI configuration
 app = FastAPI(
@@ -143,6 +144,7 @@ app.include_router(auth.router)
 app.include_router(chat.router)
 app.include_router(networks.router)
 app.include_router(users.router)
+app.include_router(admin.router)
 
 
 @app.get("/")

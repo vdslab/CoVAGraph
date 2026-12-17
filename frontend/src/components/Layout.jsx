@@ -85,6 +85,27 @@ const Layout = ({ children, fullScreen = false }) => {
               >
                 Home
               </Link>
+              {user?.is_admin && (
+                <Link
+                  to="/admin"
+                  aria-current={location.pathname.startsWith('/admin') ? 'page' : undefined}
+                  style={{
+                    padding: '0.375rem 1rem',
+                    borderRadius: 'var(--md-sys-shape-full)',
+                    backgroundColor: location.pathname.startsWith('/admin')
+                      ? 'var(--md-sys-color-secondary-container)'
+                      : 'transparent',
+                    color: location.pathname.startsWith('/admin')
+                      ? 'var(--md-sys-color-on-secondary-container)'
+                      : 'var(--md-sys-color-on-surface-variant)',
+                    fontWeight: 600,
+                    fontSize: '0.875rem',
+                    textDecoration: 'none',
+                  }}
+                >
+                  Admin
+                </Link>
+              )}
             </nav>
           )}
         </div>

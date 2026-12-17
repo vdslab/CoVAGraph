@@ -1,0 +1,221 @@
+/* ==========================================================================
+   Admin view: every chat, and one chat's record (ADR 0075)
+   ========================================================================== */
+
+.admin-page {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 16px 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.admin-page__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.admin-page__head h2 {
+  margin: 0;
+}
+
+.admin-page__head .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.4375rem 1rem;
+  font-size: 0.875rem;
+}
+
+.admin-search {
+  min-width: 18rem;
+  padding: 0.5rem 0.875rem;
+  font: inherit;
+  font-size: 0.875rem;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-full);
+  background: var(--md-sys-color-surface-container-lowest);
+}
+
+.admin-card {
+  padding: 1rem 1.25rem;
+  background: var(--md-sys-color-surface-container-lowest);
+  border: 1px solid var(--md-sys-color-outline-subtle);
+  border-radius: var(--md-sys-shape-xl);
+  box-shadow: var(--md-sys-elevation-1);
+}
+
+.admin-card h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.admin-table-wrap {
+  padding: 0;
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--md-sys-color-outline-subtle);
+}
+
+.admin-table th {
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface-variant);
+  white-space: nowrap;
+}
+
+.admin-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.admin-table tbody tr:hover {
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.admin-table__name {
+  min-width: 16rem;
+}
+
+.admin-table--compact {
+  margin: 0.75rem 0;
+}
+
+.admin-table tr[data-status='failed'] td:nth-child(2) {
+  color: var(--md-sys-color-error);
+}
+
+.admin-empty,
+.admin-muted {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.admin-empty {
+  padding: 1rem;
+}
+
+.admin-back {
+  font-size: 0.875rem;
+  color: var(--md-sys-color-primary);
+  text-decoration: none;
+}
+
+.admin-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.admin-facts dt {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.admin-facts dd {
+  margin: 0;
+}
+
+.admin-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.admin-turn__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.8125rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.admin-turn__head strong {
+  color: var(--md-sys-color-on-surface);
+}
+
+.admin-message {
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--md-sys-shape-lg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.admin-message--user {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.admin-message--reply {
+  background: var(--md-sys-color-surface-container);
+}
+
+.admin-json summary,
+.admin-trace > summary {
+  cursor: pointer;
+  font-size: 0.8125rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.admin-json pre,
+.admin-events pre {
+  max-height: 24rem;
+  overflow: auto;
+  margin: 0.25rem 0 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.75rem;
+  background: var(--md-sys-color-surface-container-low);
+  border-radius: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.admin-events {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+}
+
+.admin-events li > details > summary {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.25rem 0;
+  cursor: pointer;
+  border-bottom: 1px solid var(--md-sys-color-outline-subtle);
+}
+
+.admin-events__time {
+  min-width: 4rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.admin-events__kind {
+  min-width: 8rem;
+  font-family: var(--font-family-mono, monospace);
+}
+
+.admin-events li[data-event='tool'] .admin-events__kind {
+  color: var(--md-sys-color-primary);
+}

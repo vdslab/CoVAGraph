@@ -8,6 +8,7 @@ from common import models
 from . import context, emitters, engine, events, history, markup
 from .providers import factory as provider_factory
 from .providers.types import UsageData
+from .trace import TurnTrace
 
 logger = get_logger(__name__)
 
@@ -61,8 +62,12 @@ async def process_chat(
     *,
     resumed_from_input: bool = False,
     answer_channel: Optional[str] = None,
+    trace: Optional[TurnTrace] = None,
 ) -> Tuple[str, List[Any], UsageData, str, str]:
-    """Process a chat message with the configured LLM provider and its tools."""
+    """Process a chat message with the configured LLM provider and its tools.
+
+    `trace` receives the turn's events; the caller stores it (ADR 0075).
+    """
     logger.info(f"Processing chat_id={chat_id}, message='{user_message[:50]}...'")
     queue = await events.get_event_queue(chat_id)
     agent = None
@@ -103,6 +108,7 @@ async def process_chat(
             # either (ADR 0069).
             presentation_mode=chat.presentation_mode or "ui",
             answer_channel=answer_channel,
+            trace=trace,
         )
 
         return (
@@ -118,11 +124,11 @@ async def process_chat(
         await emitters.emit_agent_error(queue, e)
 
         error_reply = _error_reply(e)
-        # Tokens spent before the failure were still billed.
+        # Tokens spent and tools run before the failure are still recorded.
         if agent is not None:
             return (
                 error_reply,
-                [],
+                agent.execution_log,
                 agent.turn_usage,
                 agent.provider_name,
                 agent.provider.model_name,

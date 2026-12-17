@@ -67,6 +67,8 @@ services:
       # is resolved in the provider code; no default here so .env stays authoritative.
       - ANTHROPIC_VERTEX_REGION=${ANTHROPIC_VERTEX_REGION:-}
       - SECRET_KEY=${SECRET_KEY}
+      # Comma-separated usernames who may read every chat at /admin (ADR 0075).
+      - ADMIN_USERNAMES=${ADMIN_USERNAMES:-}
       - ALGORITHM=${ALGORITHM:-HS256}
       - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES:-}
       - KEEP_ALIVE_TIMEOUT=${KEEP_ALIVE_TIMEOUT:-86400}

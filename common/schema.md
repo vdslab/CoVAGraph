@@ -136,7 +136,7 @@ erDiagram
 
 ## 利用者と会話
 
-利用者・チャット・メッセージと、エージェントの実行記録・トークン使用量。
+利用者・チャット・メッセージと、エージェントの実行記録・ターンのトレース・トークン使用量。
 
 ```mermaid
 erDiagram
@@ -144,6 +144,8 @@ erDiagram
     networks ||--o| chats : "network_id"
     chats ||--o{ chat_messages : "chat_id"
     chat_messages ||--o{ tool_executions : "message_id"
+    chats ||--o{ agent_turns : "chat_id"
+    chat_messages |o--o| agent_turns : "message_id"
     chat_messages |o--o| llm_usages : "message_id"
     chats |o--o{ llm_usages : "chat_id"
     users |o--o{ llm_usages : "user_id"
@@ -193,6 +195,18 @@ erDiagram
         DATETIME created_at "nullable"
         DATETIME started_at "nullable"
         DATETIME completed_at "nullable"
+    }
+    agent_turns {
+        STRING id PK
+        INTEGER chat_id FK
+        INTEGER message_id FK, UK "nullable"
+        STRING status
+        STRING provider "nullable"
+        STRING model "nullable"
+        TEXT system_prompt "nullable"
+        JSON events
+        DATETIME started_at
+        DATETIME ended_at
     }
     llm_usages {
         INTEGER id PK

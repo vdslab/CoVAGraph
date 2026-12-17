@@ -180,6 +180,12 @@ export const exportChatUsage = (chatId) =>
   api.get(`/chat/${chatId}/usage/export`, { responseType: 'blob' });
 export const exportUserUsage = () => api.get('/users/me/usage/export', { responseType: 'blob' });
 
+// Every chat, read only, for the users ADMIN_USERNAMES names (ADR 0075).
+export const getAdminChats = () => api.get('/admin/chats');
+export const getAdminChat = (chatId) => api.get(`/admin/chats/${chatId}`);
+export const exportAdminChat = (chatId) =>
+  api.get(`/admin/chats/${chatId}/export`, { responseType: 'blob' });
+
 // Current user's settings, usage report and password
 export const getUserSettings = () => api.get('/users/me/settings');
 

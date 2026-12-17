@@ -6,10 +6,15 @@ const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const NetworkChatPage = lazy(() => import('./pages/NetworkChatPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
+const AdminChatPage = lazy(() => import('./pages/AdminChatPage'));
 import Layout from './components/Layout';
 
-const ProtectedRoute = ({ children }) => {
+// `adminOnly`: the backend refuses others anyway (ADR 0075); this only spares
+// them an empty page.
+const ProtectedRoute = ({ children, adminOnly = false }) => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const isAdmin = useAuthStore((state) => Boolean(state.user?.is_admin));
   const isLoading = useAuthStore((state) => state.isLoading);
   const { pathname, search, hash } = useLocation();
 
@@ -17,6 +22,7 @@ const ProtectedRoute = ({ children }) => {
   if (!isAuthenticated) {
     return <Navigate to="/login" replace state={{ from: { pathname, search, hash } }} />;
   }
+  if (adminOnly && !isAdmin) return <Navigate to="/" replace />;
   
   return children;
 };
@@ -113,6 +119,14 @@ function App() {
               </Layout>
             </ProtectedRoute>
           }
+        />
+        <Route
+          path="/admin"
+          element={<ProtectedRoute adminOnly><Layout><AdminPage /></Layout></ProtectedRoute>}
+        />
+        <Route
+          path="/admin/chats/:id"
+          element={<ProtectedRoute adminOnly><Layout><AdminChatPage /></Layout></ProtectedRoute>}
         />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
