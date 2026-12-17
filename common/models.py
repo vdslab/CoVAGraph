@@ -553,3 +553,32 @@ class ViewVersion(Base):
     image_type = Column(String(32), nullable=True)  # image/webp | image/png
     content_hash = Column(String(64), nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class AgentTurn(Base):
+    """One agent turn as its trace saw it, kept whole (ADR 0075).
+
+    `events` has the kinds and order of the JSONL trace (ADR 0032), unclipped.
+    `message_id` is the stored reply; null when the turn stored none.
+    """
+
+    __tablename__ = "agent_turns"
+
+    # The trace's turn_id.
+    id = Column(String(32), primary_key=True)
+    chat_id = Column(
+        Integer, ForeignKey("chats.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    message_id = Column(
+        Integer,
+        ForeignKey("chat_messages.id", ondelete="SET NULL"),
+        nullable=True,
+        unique=True,
+    )
+    status = Column(String, nullable=False)  # completed | failed | empty
+    provider = Column(String, nullable=True)
+    model = Column(String, nullable=True)
+    system_prompt = deferred(Column(Text, nullable=True))
+    events = Column(JSON, nullable=False, default=list)
+    started_at = Column(DateTime(timezone=True), nullable=False)
+    ended_at = Column(DateTime(timezone=True), nullable=False)

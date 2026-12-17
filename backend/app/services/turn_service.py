@@ -13,11 +13,12 @@ from sqlalchemy.orm import Session
 
 from app.core import database
 from app.core.logging import get_logger
+from app.services import agent_turns, view_versions
 from app.services import llm as llm_service
-from app.services import view_versions
 from app.services.llm import emitters, service, titles
 from app.services.llm import usage as llm_usage
 from app.services.llm.providers.types import UsageData
+from app.services.llm.trace import TurnTrace
 from common import models
 
 logger = get_logger(__name__)
@@ -211,6 +212,8 @@ async def handle_process_background(
         f"message='{user_message[:50]}...'"
     )
     db = database.SessionLocal()
+    # Stored with the reply, once it is (ADR 0075).
+    trace = TurnTrace(chat_id=chat_id)
     try:
         try:
             (
@@ -225,6 +228,7 @@ async def handle_process_background(
                 db,
                 resumed_from_input=resumed_from_input,
                 answer_channel=answer_channel,
+                trace=trace,
             )
             queue = await llm_service.get_event_queue(chat_id)
 
@@ -234,6 +238,7 @@ async def handle_process_background(
                 logger.warning(f"Empty LLM response for chat_id={chat_id}")
                 # The tokens were still spent; keep them attributed to the chat.
                 _record_usage(db, total_usage, provider_name, model_name, chat_id)
+                agent_turns.store(db, trace, None)
                 await emitters.emit_message_complete(
                     queue, {"id": None, "content": None, "tool_executions": []}
                 )
@@ -249,6 +254,7 @@ async def handle_process_background(
                 model_name,
             )
             logger.info(f"Saved assistant message for chat_id={chat_id}")
+            agent_turns.store(db, trace, message_id)
             if view_versions.drew_something(
                 call for _, call in _tool_calls(execution_log)
             ):
@@ -257,7 +263,7 @@ async def handle_process_background(
         except Exception as e:
             # A background task has no caller to raise to: the user is told,
             # and the failure is kept in the chat.
-            await _report_turn_failure(chat_id, e)
+            await _report_turn_failure(chat_id, e, trace)
             return
 
         # The reply is stored: nothing from here on may report the turn as
@@ -283,7 +289,9 @@ async def handle_process_background(
         db.close()
 
 
-async def _report_turn_failure(chat_id: int, error: Exception) -> None:
+async def _report_turn_failure(
+    chat_id: int, error: Exception, trace: Optional[TurnTrace] = None
+) -> None:
     """Report a failed turn and store it as the reply, then end the turn.
 
     `process_chat` already turns an agent failure into an error reply; this is
@@ -302,6 +310,8 @@ async def _report_turn_failure(chat_id: int, error: Exception) -> None:
         )
         db.add(message)
         db.commit()
+        if trace is not None:
+            agent_turns.store(db, trace, message.id)
         await emitters.emit_message_complete(queue, {"id": message.id})
     except SQLAlchemyError as e:
         logger.error(f"Failed to save error message to DB: {e}")

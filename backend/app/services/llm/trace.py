@@ -1,8 +1,10 @@
-"""Structured trace of one agent turn, appended as JSONL (ADR 0032).
+"""Structured trace of one agent turn (ADR 0032, 0075).
 
-Each line is one event; `turn_id` groups the events of a turn and `seq` orders
-them. The trace only observes: a write that fails is logged and dropped, never
-raised into the turn. `scripts/analyze_turns.py` reads these files.
+Each event is kept whole in `events`, which `turn_service` stores as the turn's
+`agent_turns` row, and appended clipped to a JSONL file, one line per event;
+`turn_id` groups the events of a turn and `seq` orders them. The trace only
+observes: a write that fails is logged and dropped, never raised into the turn.
+`scripts/analyze_turns.py` reads the files.
 
 Environment:
     AGENT_TRACE=0      disable tracing
@@ -16,7 +18,7 @@ import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from app.core.logging import get_logger
 
@@ -29,6 +31,21 @@ TEXT_LIMIT = 600
 VALUE_LIMIT = 1200
 
 _write_lock = threading.Lock()
+
+# How each long field is shortened in the file. Fields named in _ROW_ONLY are
+# left out of it: the database row keeps them whole.
+_FILE_CLIP = {
+    "user_text": "text",
+    "text": "text",
+    "prompt": "text",
+    "reason": "text",
+    "error": "text",
+    "final_text": "text",
+    "args": "value",
+    "effective_args": "value",
+    "result": "value",
+}
+_ROW_ONLY = frozenset({"thought", "raw_result"})
 
 
 def enabled() -> bool:
@@ -60,22 +77,52 @@ def clip_value(value: Any, limit: int = VALUE_LIMIT) -> Any:
     return clip(encoded, limit)
 
 
+def _for_file(record: Dict[str, Any]) -> Dict[str, Any]:
+    out = {}
+    for key, value in record.items():
+        if key in _ROW_ONLY:
+            continue
+        kind = _FILE_CLIP.get(key)
+        if kind == "text" and isinstance(value, str):
+            value = clip(value)
+        elif kind == "value":
+            value = clip_value(value)
+        out[key] = value
+    return out
+
+
 class TurnTrace:
-    """Appends the events of one turn to the day's trace file."""
+    """The events of one turn: kept whole in `events`, clipped in the day's file.
+
+    `active` is whether the file is written; `events` is kept regardless, so
+    the database row exists with `AGENT_TRACE=0` too.
+    """
 
     def __init__(self, chat_id: Any = None, network_id: Any = None) -> None:
-        self.turn_id = uuid.uuid4().hex[:12]
+        self.turn_id = uuid.uuid4().hex
         self.chat_id = chat_id
         self.network_id = network_id
         self._seq = 0
         self._started = time.monotonic()
+        self.started_at = datetime.now(timezone.utc)
         self.active = enabled()
+        self.recording = True
+        self.events: List[Dict[str, Any]] = []
+        # Set by the engine once the turn's system prompt is fixed.
+        self.system_prompt: Optional[str] = None
+        self.provider: Optional[str] = None
+        self.model: Optional[str] = None
 
     def elapsed_ms(self) -> int:
         return int((time.monotonic() - self._started) * 1000)
 
+    def bind(self, chat_id: Any, network_id: Any) -> None:
+        """Name the chat and network of a trace made before the turn knew them."""
+        self.chat_id = chat_id
+        self.network_id = network_id
+
     def emit(self, event: str, **fields: Any) -> None:
-        if not self.active:
+        if not (self.active or self.recording):
             return
         self._seq += 1
         record: Dict[str, Any] = {
@@ -88,8 +135,12 @@ class TurnTrace:
             "elapsed_ms": self.elapsed_ms(),
             **fields,
         }
+        if self.recording:
+            self.events.append(_json_safe(record))
+        if not self.active:
+            return
         try:
-            line = json.dumps(record, ensure_ascii=False, default=str)
+            line = json.dumps(_for_file(record), ensure_ascii=False, default=str)
             directory = trace_dir()
             directory.mkdir(parents=True, exist_ok=True)
             path = directory / f"{datetime.now().strftime('%Y-%m-%d')}.jsonl"
@@ -100,10 +151,19 @@ class TurnTrace:
             self.active = False
 
 
+def _json_safe(record: Dict[str, Any]) -> Dict[str, Any]:
+    """A copy the JSON column accepts: datetimes and other objects as strings."""
+    try:
+        return json.loads(json.dumps(record, ensure_ascii=False, default=str))
+    except (TypeError, ValueError):  # Mixed-type keys, or a circular value.
+        return {key: clip_value(value, 10**9) for key, value in record.items()}
+
+
 class _NullTrace(TurnTrace):
     def __init__(self) -> None:
         super().__init__()
         self.active = False
+        self.recording = False
 
 
 NULL_TRACE = _NullTrace()
