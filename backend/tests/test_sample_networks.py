@@ -72,11 +72,18 @@ def test_science_samples_have_same_courses_in_six_departments():
         sample = next(s for s in sample_networks.SAMPLE_NETWORKS if s.id == key)
         root = ET.fromstring(sample_networks.load_graphml(sample))
         groups = {
-            node.get("id"): node.findtext("g:data[@key='開講学科']", namespaces=GRAPHML_NS)
+            node.get("id"): node.findtext(
+                "g:data[@key='開講学科']", namespaces=GRAPHML_NS
+            )
             for node in root.findall(".//g:node", GRAPHML_NS)
         }
         assert set(groups.values()) == {
-            "地球科学科", "数学科", "情報科学科", "物理学科", "生命科学科", "化学科"
+            "地球科学科",
+            "数学科",
+            "情報科学科",
+            "物理学科",
+            "生命科学科",
+            "化学科",
         }
         assert groups["98265"] == "生命科学科"
         courses.append(groups)
