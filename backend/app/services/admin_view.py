@@ -50,9 +50,16 @@ def list_chats(db: Session, limit: int = CHAT_LIMIT) -> List[Dict[str, Any]]:
         .subquery()
     )
     last = func.coalesce(turns.c.last_message_at, models.Chat.created_at)
+    chat = models.Chat
+    # Columns, not the entity: a chat's visualization_state is large.
     rows = (
         db.query(
-            models.Chat,
+            chat.id,
+            chat.name,
+            chat.presentation_mode,
+            chat.provider,
+            chat.model,
+            chat.created_at,
             models.User.username,
             models.Network.name.label("network_name"),
             turns.c.turns,
@@ -73,14 +80,14 @@ def list_chats(db: Session, limit: int = CHAT_LIMIT) -> List[Dict[str, Any]]:
     )
     return [
         {
-            "id": chat.id,
-            "name": chat.name,
+            "id": chat_id,
+            "name": name,
             "username": username,
-            "presentation_mode": chat.presentation_mode,
+            "presentation_mode": mode,
             "network": network_name,
-            "provider": chat.provider,
-            "model": chat.model,
-            "created_at": study_export._iso(chat.created_at),
+            "provider": provider,
+            "model": model,
+            "created_at": study_export._iso(created_at),
             "last_active_at": study_export._iso(last_active_at),
             "turns": turn_count or 0,
             "tool_calls": tool_calls or 0,
@@ -89,7 +96,12 @@ def list_chats(db: Session, limit: int = CHAT_LIMIT) -> List[Dict[str, Any]]:
             "estimated_cost_usd": cost,
         }
         for (
-            chat,
+            chat_id,
+            name,
+            mode,
+            provider,
+            model,
+            created_at,
             username,
             network_name,
             turn_count,
