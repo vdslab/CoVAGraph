@@ -3,51 +3,8 @@ import clsx from 'clsx';
 import { getInputRequest } from '../../services/api';
 import { useChatStore } from '../../stores/chatStore';
 import { useLiveInteraction } from '../../hooks/useLiveInteraction';
-import { looksJapanese } from '../../utils/chatInteraction';
+import { answerContent, formatAnswer, stringsFor } from './inputRequestStrings';
 import LayoutPreview from './LayoutPreview';
-
-/** Chrome the model does not write, in the two languages it writes questions in.
- *  The backend sends question, labels and options in the conversation language
- *  (see prompts.py, Language), so an English "Other (free text)" card next to
- *  Japanese options reads as a different, untranslated control. */
-const STRINGS = {
-  en: {
-    other: 'Other (free text)',
-    otherDetails: (label) => `${label}: Other details`,
-    otherPlaceholder: 'Enter what you would like to do',
-    otherPrefix: 'Other: ',
-    sending: 'Sending…',
-    submit: 'Continue',
-    hint: 'You can also reply in the chat.',
-    answered: 'Answered',
-    expired: 'This question is no longer available for the current analysis.',
-    submitFailed: 'Could not submit. Check your input and try again.',
-  },
-  ja: {
-    other: 'その他（自由記述）',
-    otherDetails: (label) => `${label}: その他の内容`,
-    otherPlaceholder: 'ご希望の内容を入力してください',
-    otherPrefix: 'その他: ',
-    sending: '送信中…',
-    submit: '決定',
-    hint: 'チャットで直接返信することもできます。',
-    answered: '回答済み',
-    expired: 'この質問は現在の分析では利用できません。',
-    submitFailed: '送信できませんでした。入力内容を確認してもう一度お試しください。',
-  },
-};
-
-/** Match the chrome to the language the question itself is written in. */
-const stringsFor = (request) => (
-  looksJapanese([
-    request.question,
-    ...(request.fields ?? []).flatMap((field) => [field.label, ...(field.options ?? [])]),
-  ].join(' ')) ? STRINGS.ja : STRINGS.en
-);
-
-const formatAnswer = (value, text = STRINGS.en) => Array.isArray(value)
-  ? value.map((item) => formatAnswer(item, text)).join(', ')
-  : value && typeof value === 'object' ? `${text.otherPrefix}${value.other}` : String(value ?? '');
 
 /** A persisted question. Server state, never initial UI values, proves submission. */
 export default function InputRequest({ request }) {
@@ -74,9 +31,7 @@ export default function InputRequest({ request }) {
     if (disabled) return;
     setSending(true);
     setError('');
-    const content = [current.question, ...current.fields.map((field) =>
-      `${field.label}: ${formatAnswer(values[field.id])}`,
-    )].join('\n');
+    const content = answerContent(current, values);
     const accepted = await sendMessage(content, {
       input_request_id: current.id, input_values: values,
     });

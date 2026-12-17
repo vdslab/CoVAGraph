@@ -1,9 +1,8 @@
 import { useRef, useState } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
-import { applyParameterTuning, getApiErrorMessage, getParameterTuning } from '../../services/api';
+import { getApiErrorMessage, getParameterTuning } from '../../services/api';
 import { useChatStore } from '../../stores/chatStore';
-import { useNetworkStore } from '../../stores/networkStore';
-import { useViewVersionStore } from '../../stores/viewVersionStore';
+import { applyTuning } from '../../stores/tuningActions';
 import { useLiveInteraction } from '../../hooks/useLiveInteraction';
 import { formatValue, sameValues, snap } from '../../utils/parameterTuning';
 import { tuningStringsFor } from './tuningStrings';
@@ -50,7 +49,6 @@ export default function ParameterTuning({ tuning }) {
   const chatId = useChatStore((state) => state.chatId);
   const isLoading = useChatStore((state) => state.isLoading);
   const sendMessage = useChatStore((state) => state.sendMessage);
-  const setNetworkData = useNetworkStore((state) => state.setNetworkData);
   const [current, setCurrent] = useState(tuning);
   // The values being edited; they start at the suggestion, never applied.
   const [draft, setDraft] = useState(() => ({ ...tuning.values, ...tuning.suggested_values }));
@@ -84,14 +82,10 @@ export default function ParameterTuning({ tuning }) {
     setBusy('apply');
     setError('');
     try {
-      const { data } = await applyParameterTuning(tuning.chat_id, tuning.id, changed);
+      const data = await applyTuning(tuning, changed);
       knownValues.current = data.tuning.values;
       setCurrent(data.tuning);
       setDraft({ ...data.tuning.values });
-      if (data.visualization) setNetworkData(data.visualization);
-      // An apply records a version (ADR 0028); it gets its picture now.
-      const versionStore = useViewVersionStore.getState();
-      versionStore.load(versionStore.chatId);
     } catch (failure) {
       setError(getApiErrorMessage(failure));
     } finally {
