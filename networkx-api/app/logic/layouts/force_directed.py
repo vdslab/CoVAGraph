@@ -15,7 +15,6 @@ from app.core.logging import get_logger
 from ..common_utils import calculate_smart_node_size
 from ..layout_quality import evaluate, radius_from_size
 from ..visualization_builder import display_node_sizes
-from ._forceatlas2 import blocked_layout
 from .base import Knob, WeightRole, register
 from .components import (
     PART_GAP,
@@ -479,15 +478,6 @@ def _solve_forceatlas2(G, params):
                 params = {**params, "max_iter": affordable}
     if size_aware:
         return _size_aware_forceatlas2(G, params, nx.forceatlas2_layout)
-    # At 512 nodes the pair matrix spans at least two full strips.
-    # NetworkX initializes partial seeds and handles radius-adjusted distances.
-    pos = params.get("pos")
-    if (
-        len(G) >= 512
-        and "node_size" not in params
-        and (pos is None or len(pos) == len(G))
-    ):
-        return blocked_layout(G, **params)
     return nx.forceatlas2_layout(G, **params)
 
 

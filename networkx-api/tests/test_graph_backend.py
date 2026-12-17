@@ -209,15 +209,19 @@ class TestForceAtlas2:
 
     def test_a_gpu_failure_falls_back_within_the_cpu_budget(self, gpu, monkeypatch):
         self.error = MemoryError("out of device memory")
-        seen = {}
+        routed, on_cpu = nx.forceatlas2_layout, []
 
-        def cpu(graph, **params):
-            seen.update(params)
+        def layout(graph, **params):
+            if "backend" in params:
+                return routed(graph, **params)
+            on_cpu.append(params)
             return {}
 
-        monkeypatch.setattr(force_directed, "blocked_layout", cpu)
+        layout.name = routed.name
+        monkeypatch.setattr(nx, "forceatlas2_layout", layout)
         force_directed.forceatlas2(nx.path_graph(2378), {"max_iter": 2000, "seed": 1})
-        assert len(gpu) == 1 and seen["max_iter"] == 88
+        assert len(gpu) == 1
+        assert [params["max_iter"] for params in on_cpu] == [88]
 
     def test_size_aware_runs_both_passes_on_the_gpu(self, gpu):
         graph = nx.path_graph(300)

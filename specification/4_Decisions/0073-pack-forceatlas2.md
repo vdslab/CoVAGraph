@@ -2,7 +2,7 @@
 
 - **状態**: 採用
 - **日付**: 2026-12-16
-- **関連**: [0041](./0041-pack-components.md)（決定6を改定）、[0047](./0047-initial-layout-where-forceatlas2-does-not-settle.md)、[0048](./0048-remove-node-overlap.md)、[0059](./0059-optional-gpu-backend.md)
+- **関連**: [0041](./0041-pack-components.md)（決定6を改定）、[0047](./0047-initial-layout-where-forceatlas2-does-not-settle.md)、[0048](./0048-remove-overlap-after-force-layouts.md)、[0059](./0059-optional-gpu-backend.md)
 
 ## 背景
 
