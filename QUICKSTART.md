@@ -175,6 +175,24 @@ the container egress issue described in `.env.sample` (`PREFER_IPV6_GAI_CONF` /
 
 **SSE connection issues** — confirm you are logged in, then reload the page.
 
+## Driving the app through WebMCP (development, optional)
+
+A coding agent can operate the page through tools the page registers
+(ADR 0076): open or create a chat, load a sample, send a message and wait for
+the reply, answer a question, change adjustable fields, restore a view.
+Everything it sends is stored with `sent_via: "webmcp"`.
+
+1. Set `VITE_WEBMCP=true` in `.env` and recreate the frontend:
+   `docker compose up -d frontend`.
+2. Use Chrome 150 or later, started with `--enable-features=WebMCP`.
+3. For Claude Code, add chrome-devtools-mcp with
+   `--categoryExperimentalWebmcp --chromeArg=--enable-features=WebMCP`; its
+   `list_webmcp_tools` and `execute_webmcp_tool` reach the page's tools.
+   Sign in on the page first. Call `get_app_state` before anything else.
+
+Leave `VITE_WEBMCP` unset for studies and production. Layout and drawing bugs
+still need a screenshot: the tools report state, not pixels.
+
 ## Gemini CLI (optional)
 
 `.gemini/settings.json` holds the MCP server config. It refers to the GitHub
