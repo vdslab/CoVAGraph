@@ -141,30 +141,6 @@ SAMPLE_NETWORKS = (
     ),
 )
 
-SAMPLE_NETWORKS += (
-    _syllabus_network(
-        "info-sci-full",
-        "情報科学科の履修科目（詳細版）",
-        "セットXに、各シラバスの授業概要・到達目標・授業計画などを属性として加えたもの。",
-        457,
-        6914,
-    ),
-    _syllabus_network(
-        "bachelor-science-full",
-        "理学系6学科の専門科目（詳細版）",
-        "セットYに、各シラバスの授業概要・到達目標・授業計画などを属性として加えたもの。",
-        548,
-        9105,
-    ),
-    _syllabus_network(
-        "master-division-full",
-        "大学院博士前期課程の科目（詳細版）",
-        "セットZに、各シラバスの授業概要・到達目標・授業計画などを属性として加えたもの。",
-        690,
-        10208,
-    ),
-)
-
 _SAMPLES_BY_ID = {sample.id: sample for sample in SAMPLE_NETWORKS}
 
 

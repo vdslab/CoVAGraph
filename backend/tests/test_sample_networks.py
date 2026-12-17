@@ -55,9 +55,6 @@ async def test_list_samples_returns_public_catalog(async_client, db):
         "les-miserables",
         "florentine-families",
         "davis-southern-women",
-        "syllabus-info-sci-full",
-        "syllabus-bachelor-science-full",
-        "syllabus-master-division-full",
     ]
     assert [s["group"] for s in samples[:3]] == ["experiment"] * 3
     assert {s["group"] for s in samples[3:]} == {"more"}
@@ -66,28 +63,22 @@ async def test_list_samples_returns_public_catalog(async_client, db):
     )
 
 
-def test_science_samples_have_same_courses_in_six_departments():
-    courses = []
-    for key in ("syllabus-bachelor-science", "syllabus-bachelor-science-full"):
-        sample = next(s for s in sample_networks.SAMPLE_NETWORKS if s.id == key)
-        root = ET.fromstring(sample_networks.load_graphml(sample))
-        groups = {
-            node.get("id"): node.findtext(
-                "g:data[@key='開講学科']", namespaces=GRAPHML_NS
-            )
-            for node in root.findall(".//g:node", GRAPHML_NS)
-        }
-        assert set(groups.values()) == {
-            "地球科学科",
-            "数学科",
-            "情報科学科",
-            "物理学科",
-            "生命科学科",
-            "化学科",
-        }
-        assert groups["98265"] == "生命科学科"
-        courses.append(groups)
-    assert courses[0] == courses[1]
+def test_science_sample_has_courses_in_six_departments():
+    sample = sample_networks.get_sample("syllabus-bachelor-science")
+    root = ET.fromstring(sample_networks.load_graphml(sample))
+    groups = {
+        node.get("id"): node.findtext("g:data[@key='開講学科']", namespaces=GRAPHML_NS)
+        for node in root.findall(".//g:node", GRAPHML_NS)
+    }
+    assert set(groups.values()) == {
+        "地球科学科",
+        "数学科",
+        "情報科学科",
+        "物理学科",
+        "生命科学科",
+        "化学科",
+    }
+    assert groups["98265"] == "生命科学科"
 
 
 def test_saved_layouts_cover_every_node_of_their_sample():
