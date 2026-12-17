@@ -96,7 +96,7 @@ def resolve_attribute(
 def normalize_network_id(ctx: HookContext) -> Optional[ToolCallDecision]:
     """Default `network_id` to the chat's active network.
 
-    Previously hardcoded in `GraphVisAgent._run_tool()`. Nearly every
+    Previously hardcoded in `CoVAGraphAgent._run_tool()`. Nearly every
     networkx-api tool requires it and the model has no reason to track it, so
     filling it in is the single most-used normalization in the system.
     """

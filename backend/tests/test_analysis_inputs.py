@@ -6,7 +6,7 @@ from fastapi import BackgroundTasks, HTTPException
 from app import schemas
 from app.api.v1.endpoints.chat import get_analysis_input, process_message
 from app.services.llm import local_tools
-from app.services.llm.engine import GraphVisAgent
+from app.services.llm.engine import CoVAGraphAgent
 from app.services.llm.inputs import InputForm, accept_answer, present_question
 from app.services.llm.providers.types import (
     FunctionCallData,
@@ -319,7 +319,7 @@ async def test_plain_message_is_a_new_request_and_retires_the_question(db, chat)
 @pytest.mark.asyncio
 async def test_question_blocks_entire_tool_batch_and_ends_generation(db, chat):
     with patch("app.services.llm.providers.factory.build", return_value=MagicMock()):
-        agent = GraphVisAgent(db=db)
+        agent = CoVAGraphAgent(db=db)
     state = {"network_id": chat.network_id}
     queue = AsyncMock()
     calls = [
@@ -485,7 +485,7 @@ async def test_answering_turn_reopens_with_the_tools_the_question_had(db, chat):
     ]
 
     with patch("app.services.llm.providers.factory.build", return_value=MagicMock()):
-        agent = GraphVisAgent(db=db)
+        agent = CoVAGraphAgent(db=db)
 
     exposed_per_turn = []
 
@@ -564,7 +564,7 @@ async def test_consecutive_question_allowed_after_tool_execution_in_resumed_turn
     ]
 
     with patch("app.services.llm.providers.factory.build", return_value=MagicMock()):
-        agent = GraphVisAgent(db=db)
+        agent = CoVAGraphAgent(db=db)
 
     @asynccontextmanager
     async def no_session():

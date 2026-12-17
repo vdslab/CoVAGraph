@@ -1,5 +1,5 @@
 /**
- * The GraphVisAgent mark: a hub drawn large among its neighbours, the way a
+ * The CoVAGraph mark: a hub drawn large among its neighbours, the way a
  * centrality-sized node looks on the canvas. `public/logo.svg` is the favicon
  * cut of the same drawing, with heavier strokes for 16px.
  */

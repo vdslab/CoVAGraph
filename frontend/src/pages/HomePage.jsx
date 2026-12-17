@@ -86,7 +86,7 @@ const HomePage = () => {
       </div>
 
       <footer style={{ padding: '1.5rem 0', color: 'var(--md-sys-color-outline)', fontSize: '0.8125rem' }}>
-        GraphVisAgent — Master&apos;s Thesis Network Analytics
+        CoVAGraph — Master&apos;s Thesis Network Analytics
       </footer>
     </div>
   );

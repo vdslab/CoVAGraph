@@ -7,7 +7,7 @@ import pytest
 
 from app import schemas
 from app.services import chat_service, usage_export
-from app.services.llm.engine import GraphVisAgent
+from app.services.llm.engine import CoVAGraphAgent
 from app.services.llm.inputs import (
     InputForm,
     accept_answer,
@@ -189,7 +189,7 @@ def test_accepted_message_carries_the_answer_channel(db):
 async def _run_asking_turn(db, chat):
     """One turn that asks a question; returns what the provider was given."""
     with patch("app.services.llm.providers.factory.build", return_value=MagicMock()):
-        agent = GraphVisAgent(db=db)
+        agent = CoVAGraphAgent(db=db)
     agent.provider.supports_native_thinking = False
     agent.provider.model_name = "fake"
     sent = []

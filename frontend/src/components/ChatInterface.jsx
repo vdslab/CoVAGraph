@@ -5,6 +5,8 @@ import { useChatStore } from '../stores/chatStore';
 import { useNetworkStore } from '../stores/networkStore';
 import { useNetworkImport } from '../hooks/useNetworkImport';
 import UsageBadge from './UsageBadge';
+import StudyRecord from './StudyRecord';
+import { isStudy } from '../utils/studyForm';
 import ModelSelector from './ModelSelector';
 import ChatMessage from './chat/ChatMessage';
 import TurnStatus from './chat/TurnStatus';
@@ -262,7 +264,10 @@ const ChatInterface = ({ contextNode, onMessageSent, onCancelContext }) => {
   };
 
   const queuedCount = messages.filter((m) => m.status === 'queued').length;
-  const quickActions = isLoading ? [] : quickActionsFor(messages);
+  // A study compares the choice card and the tuning panel with words alone, so
+  // no other button may adjust or restore the view (ADR 0072).
+  const study = isStudy();
+  const quickActions = isLoading || study ? [] : quickActionsFor(messages);
   const pickQuickAction = (action) => {
     onMessageSent?.();
     sendMessage(action.message);
@@ -276,6 +281,7 @@ const ChatInterface = ({ contextNode, onMessageSent, onCancelContext }) => {
           <span className="chat__presentation-mark" title="Text presentation (ADR 0069)"
             aria-hidden="true">T</span>
         )}
+        <StudyRecord key={chatId} chatId={chatId} />
         <div className="chat__header-actions">
           <ModelSelector />
           <UsageBadge />
@@ -311,7 +317,7 @@ const ChatInterface = ({ contextNode, onMessageSent, onCancelContext }) => {
               activeInteractionKey={currentInteractionKey}
               viewVersion={(() => {
                 const version = versionOf.get(message.id);
-                return version && version.number !== currentVersion ? version : null;
+                return !study && version && version.number !== currentVersion ? version : null;
               })()} />
           ))}
 

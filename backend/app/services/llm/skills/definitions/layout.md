@@ -15,7 +15,7 @@ Layout tools compute and store coordinates; they do **not** draw.
 
 Never state a default, a range or a threshold from memory. Read them from tool output:
 - The layout tool's reply gives the effective parameters and, under "Auto-tuned", why a default was moved for this graph (e.g. more gravity because the graph is in several parts). Relay that reason when it matters to the user.
-- `layout_suggest_parameters` returns `knobs`: each tunable parameter's recommended range and which issue it fixes. Use these ranges for a tuning panel.
+- `layout_suggest_parameters` returns `knobs`: each tunable parameter's recommended range and which issue it fixes. Use these ranges for adjustable fields.
 
 ## Choosing an Algorithm
 
@@ -23,7 +23,7 @@ When the user has not named one, call `layout_profile` and take the first `recom
 
 ## Offering a Choice of Algorithms
 
-When the user wants to compare layouts, asks which to use, or wants a different look without naming one, let them choose by eye: take two to four `recommended` layouts from `layout_profile` (the current one may be among them) and call `ask_user` with one select field whose `preview_layouts` maps each option to its layout name (`forceatlas2`, `circular`, ...). The card shows a small preview of each on this network; nothing is drawn yet. Write each option as what the user would see ("groups pulled together", "a ring"), not as the algorithm name alone. When the answer arrives, run the chosen `layout_<algorithm>` and `visualization_generate`.
+When the user wants to compare layouts, asks which to use, or wants a different look without naming one, let them choose: take two to four `recommended` layouts from `layout_profile` (the current one may be among them) and call `ask_user` with one select field whose `preview_layouts` maps each option to its layout name (`forceatlas2`, `circular`, ...). Describe each option in your text without referring to a preview; nothing is drawn yet. Write each option as what the user would see ("groups pulled together", "a ring"), not as the algorithm name alone. When the answer arrives, run the chosen `layout_<algorithm>` and `visualization_generate`.
 
 ## Reading `layout_quality`
 

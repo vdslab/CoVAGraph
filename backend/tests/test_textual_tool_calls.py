@@ -12,7 +12,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from app.services.llm import markup
-from app.services.llm.engine import GraphVisAgent
+from app.services.llm.engine import CoVAGraphAgent
 from app.services.llm.history import build_history
 from app.services.llm.hooks.builtin import intent
 from app.services.llm.hooks.types import HookContext, HookEvent, new_turn_state
@@ -156,7 +156,7 @@ async def _async_iter(items):
 async def test_loop_strips_the_leak_and_asks_for_a_real_reply():
     with patch("app.services.llm.providers.factory.build") as factory:
         factory.return_value = MagicMock(model_name="gemini-2.5-flash")
-        agent = GraphVisAgent(db=None)
+        agent = CoVAGraphAgent(db=None)
     reply = [StreamChunk(text="全体を表示しました。")]
     agent.provider.generate = MagicMock(side_effect=lambda *a, **k: _async_iter(reply))
     history = []

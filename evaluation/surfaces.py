@@ -28,7 +28,7 @@ def _backend_surfaces(
     system_text = prompts.build_system_instruction(supports_native_thinking=False)
     system = {
         "kind": "system_prompt",
-        "name": "graphvis-agent",
+        "name": "covagraph",
         "description": "Active LM Studio/textual-thinking system instruction.",
         "path": str(config.repo_root / "backend/app/services/llm/prompts.py"),
         "characters": len(system_text),

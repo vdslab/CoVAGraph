@@ -1,7 +1,7 @@
 """POST_TOOL side effects: rendering and active-network switching.
 
 This replaces the hardcoded if/elif chain that used to live in
-`GraphVisAgent._handle_side_effects()`. The behaviour is the same; the
+`CoVAGraphAgent._handle_side_effects()`. The behaviour is the same; the
 difference is that handlers are now registered against tool-name patterns, so
 changing which tools return a visualization payload no longer requires editing
 the engine.

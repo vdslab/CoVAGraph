@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start the whole GraphVisAgent stack WITHOUT Docker (macOS).
+# Start the whole CoVAGraph stack WITHOUT Docker (macOS).
 #
 #   PostgreSQL  -> .local/pgdata, port $POSTGRES_PORT (default 5433)
 #   networkx-api-> uvicorn, port 8001

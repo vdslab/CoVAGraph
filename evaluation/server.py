@@ -14,7 +14,7 @@ from .surfaces import compact_inventory, find_surface, load_prompt_surfaces
 
 config = EvaluationConfig.from_env()
 bridge = EvaluationBridge(config)
-mcp = MCPServer("GraphVisAgent Prompt Evaluator")
+mcp = MCPServer("CoVAGraph Prompt Evaluator")
 
 
 def _json(value: Any) -> str:
@@ -30,7 +30,7 @@ def _with_image(payload: dict[str, Any], image_path: Any | None) -> list[Any]:
 
 @mcp.tool()
 async def list_prompt_surfaces() -> str:
-    """List the current GraphVisAgent system prompt, Skills, and live MCP tools.
+    """List the current CoVAGraph system prompt, Skills, and live MCP tools.
 
     Use this to decide which prompt surfaces are relevant to the evaluation target.
     It intentionally returns a compact inventory; call read_prompt_surface only for
@@ -64,7 +64,7 @@ async def read_prompt_surface(kind: str, name: str) -> str:
 async def start_test(dataset: str) -> str:
     """Create an isolated evaluation user, chat, and uploaded GraphML network.
 
-    dataset must be a GraphML/XML file inside the GraphVisAgent repository. The chat
+    dataset must be a GraphML/XML file inside the CoVAGraph repository. The chat
     is pinned to LM Studio and google/gemma-4-e4b. This does not define a scenario;
     the evaluator must invent its own user prompts after inspecting prompt surfaces.
     """
@@ -77,7 +77,7 @@ async def send_message(
     message: str,
     capture: bool = True,
 ) -> list[Any]:
-    """Send one freely chosen user message to GraphVisAgent and observe the result.
+    """Send one freely chosen user message to CoVAGraph and observe the result.
 
     Returns the assistant response, loaded Skills, MCP tool calls and arguments,
     visualization state changes, model identity, and optionally a real frontend PNG.
@@ -120,7 +120,7 @@ def record_analysis_friction(
     Name where it occurred, explain exactly what was unclear, and cite concrete
     response, tool, or visualization evidence. A suspected prompt surface and a
     possible change are optional hypotheses, not verified causes. This saves an
-    evaluation artifact; it does not show anything to GraphVisAgent users.
+    evaluation artifact; it does not show anything to CoVAGraph users.
     """
     return _json(
         bridge.record_analysis_friction(
@@ -138,7 +138,7 @@ def record_analysis_friction(
 
 @mcp.tool()
 async def ask_target_feedback(session_id: str, probe_number: int) -> str:
-    """Ask GraphVisAgent itself about tool usability after its latest probe.
+    """Ask CoVAGraph itself about tool usability after its latest probe.
 
     Returns the target assistant's unverified feedback, not the evaluator's opinion
     or a correctness verdict. This adds a separate turn to the evaluation chat;
@@ -157,9 +157,9 @@ async def finish_evaluation(
     """Validate and save the final prompt-evaluation report.
 
     Findings must separate prompt-surface recommendations from implementation defects.
-    This tool writes only evaluation artifacts and never edits GraphVisAgent sources.
+    This tool writes only evaluation artifacts and never edits CoVAGraph sources.
     """
-    target = os.getenv("GRAPHVIS_EVAL_TARGET", "GraphVisAgent prompt surfaces")
+    target = os.getenv("GRAPHVIS_EVAL_TARGET", "CoVAGraph prompt surfaces")
     graphvis_model = config.model_id
     trials = []
     for session in bridge.sessions.values():

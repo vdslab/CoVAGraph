@@ -86,7 +86,7 @@ async def process_chat(
 
         # The chat's pinned model, else the user's default.
         provider_name, model_name = provider_factory.resolve_chat_model(chat)
-        agent = engine.GraphVisAgent(
+        agent = engine.CoVAGraphAgent(
             db, provider_name=provider_name, model_name=model_name
         )
 

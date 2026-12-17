@@ -35,7 +35,7 @@ const LoginPage = () => {
         <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.5rem', fontWeight: 650, fontSize: '1.0625rem', letterSpacing: '-0.015em' }}>
             <Logo size={28} />
-            GraphVisAgent
+            CoVAGraph
           </div>
           <h2
             className="auth-title"

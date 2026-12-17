@@ -229,7 +229,18 @@ def accept_message(
     if content is None:
         db.commit()
         return None
-    db.add(models.ChatMessage(chat_id=chat_id, role="user", content=content))
+    # The typed number and the click store the same answer, so how it arrived is
+    # kept with the message; the model's history never reads this (ADR 0072).
+    meta_data = (
+        {"answer_channel": channel, "input_request_id": request.input_request_id}
+        if channel is not None
+        else None
+    )
+    db.add(
+        models.ChatMessage(
+            chat_id=chat_id, role="user", content=content, meta_data=meta_data
+        )
+    )
     db.commit()
     return AcceptedMessage(
         content=content,

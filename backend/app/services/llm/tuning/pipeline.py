@@ -26,7 +26,7 @@ from .forms import (
     readable_error,
 )
 from .panel import active_tuning
-from .scope import MAX_HISTORY, OFFER_TOOL
+from .scope import OFFER_TOOL
 
 # One pipeline run per panel at a time. An asyncio lock, not a row lock: a row
 # lock cannot be held across the tool awaits (ADR 0038). One worker process.
@@ -122,7 +122,7 @@ def _lock_active(db, tuning_id, active_network_id):
         .one()
     )
     if row.status != "active" or row.network_id != active_network_id:
-        raise TuningInactive("This tuning panel is no longer active")
+        raise TuningInactive("These adjustable fields are no longer active")
     return row
 
 
@@ -144,7 +144,7 @@ def _plan(row, changes, *, source, schemas) -> dict:
             values[param] = value
         else:
             if source != "agent":
-                raise TuningError(f"'{param}' is not a field of this panel")
+                raise TuningError(f"'{param}' is not one of the adjustable fields")
             if tool not in by_tool:
                 raise TuningError(
                     f"'{tool}' is not part of this pipeline ({', '.join(by_tool)})"
@@ -205,7 +205,7 @@ def _record(db, row, plan, results, visualization, source) -> None:
             "at": now.isoformat(),
         }
     )
-    row.history = history[-MAX_HISTORY:]
+    row.history = history
     row.steps = plan["steps"]
     row.values = plan["values"]
     row.last_result = results
@@ -241,14 +241,15 @@ async def apply_from_agent(
                 for param, value in closed.values.items()
             )
             return {
-                "error": f"The user already confirmed this panel with {values}; "
+                "error": f"The user already confirmed these fields with {values}; "
                 "the canvas shows these values. Nothing to apply: do not re-run "
                 "the tools for the same values."
             }
     if row is None:
         return {
-            "error": "No active tuning panel for this view. Re-run the tool directly "
-            f"with the new value instead (and {OFFER_TOOL} afterwards if useful)."
+            "error": "No active adjustable fields for this view. Re-run the tool "
+            "directly with the new value instead (and "
+            f"{OFFER_TOOL} afterwards if useful)."
         }
 
     catalog = turn_state.get("tool_catalog")

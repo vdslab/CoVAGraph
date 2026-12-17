@@ -48,18 +48,18 @@ probe. Evaluation notes by the evaluator remain in `record_analysis_friction`.
 
 ## Cline exploratory prompt evaluation
 
-The exploratory workflow bridges Cline and a real GraphVisAgent session. It is
+The exploratory workflow bridges Cline and a real CoVAGraph session. It is
 for evaluating the current system prompt, Skills, and MCP descriptions—not for
 reviewing a Git diff. No scenario files or fixed expected-tool lists are used.
 
 ## What runs
 
-`scripts/evaluate` starts an isolated GraphVisAgent stack with an ephemeral
+`scripts/evaluate` starts an isolated CoVAGraph stack with an ephemeral
 PostgreSQL database. It temporarily selects Cline's LM Studio provider and installs
 one stdio MCP server containing only these evaluation operations:
 
 - discover/read the current prompt surfaces;
-- start, message, observe, or reset a GraphVisAgent test conversation;
+- start, message, observe, or reset a CoVAGraph test conversation;
 - record what confused the evaluator AI during an observed analysis probe;
 - save the final structured evaluation report.
 
@@ -70,7 +70,7 @@ workspace and is instructed to make recommendations only.
 The isolated application source mounts are read-only, and the evaluation MCP
 disables Python bytecode writes; its only write operation targets run artifacts.
 
-GraphVisAgent itself calls the existing NetworkX MCP. The evaluation bridge records
+CoVAGraph itself calls the existing NetworkX MCP. The evaluation bridge records
 the response, Skills, tool executions and arguments, visualization state/diff, model
 identity, browser consistency checks, JavaScript errors, and a frontend PNG. Its
 internal Playwright browser is not exposed to Cline.
@@ -79,7 +79,7 @@ The evaluator calls `record_analysis_friction` when an analysis step or result i
 hard to understand. The tool requires an observed session and probe, the exact
 point of confusion, and evidence. It saves a note immediately under
 `.evaluation/runs/<run-id>/friction.json` and includes it in the final report.
-It does not display anything to GraphVisAgent users or alter their conversation.
+It does not display anything to CoVAGraph users or alter their conversation.
 
 ## Setup
 
@@ -105,7 +105,7 @@ For a repository-wide evaluation, the dataset can be omitted:
 
 ```bash
 scripts/evaluate \
-  --target "GraphVisAgentのシステムプロンプトとSkillsの有効性を評価する"
+  --target "CoVAGraphのシステムプロンプトとSkillsの有効性を評価する"
 ```
 
 The default probe ceiling is 10. `--max-probes` changes only the ceiling; it does

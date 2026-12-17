@@ -87,7 +87,7 @@ class GraphVisApiClient:
             candidate.relative_to(self.config.repo_root)
         except ValueError as exc:
             raise GraphVisApiError(
-                "Dataset must be inside the GraphVisAgent repository."
+                "Dataset must be inside the CoVAGraph repository."
             ) from exc
         if not candidate.is_file():
             raise GraphVisApiError(f"Dataset does not exist: {candidate}")

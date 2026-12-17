@@ -1,8 +1,15 @@
-"""Catalog and file access for the bundled sample networks."""
+"""Catalog and file access for the bundled sample networks.
 
+Samples come in two groups (ADR 0070): the networks of the thesis evaluation,
+listed first, and the rest. A sample may ship its initial layout as a display
+snapshot (ADR 0028), which loading restores instead of computing a layout.
+"""
+
+import gzip
+import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 SAMPLE_DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "samples"
 
@@ -16,6 +23,9 @@ class SampleNetwork:
     node_count: int
     edge_count: int
     source_url: str
+    group: Literal["experiment", "more"] = "more"
+    # A `view-snapshot` JSON written by scripts/precompute_sample_layouts.sh.
+    layout_filename: str | None = None
 
     @property
     def upload_filename(self) -> str:
@@ -24,10 +34,63 @@ class SampleNetwork:
     def public_data(self) -> dict[str, Any]:
         data = asdict(self)
         data.pop("asset_filename")
+        data.pop("layout_filename")
         return data
 
 
+SYLLABUS_SOURCE_URL = "https://syllabus.chs.nihon-u.ac.jp/op/bunri.html"
+
+
+def _syllabus_network(
+    program: str,
+    name: str,
+    description: str,
+    nodes: int,
+    edges: int,
+    group: Literal["experiment", "more"] = "more",
+):
+    return SampleNetwork(
+        id=f"syllabus-{program}",
+        name=name,
+        description=description,
+        asset_filename=f"syllabus-{program}.graphml.gz",
+        node_count=nodes,
+        edge_count=edges,
+        source_url=SYLLABUS_SOURCE_URL,
+        group=group,
+        # The evaluation's networks ship their initial layout (ADR 0070).
+        layout_filename=(
+            f"syllabus-{program}.layout.json" if group == "experiment" else None
+        ),
+    )
+
+
 SAMPLE_NETWORKS = (
+    _syllabus_network(
+        "info-sci",
+        "セットX：情報科学科の履修科目",
+        "情報科学科の学生が履修できる科目を、シラバスの内容の類似度で結んだネットワーク。",
+        457,
+        6914,
+        group="experiment",
+    ),
+    _syllabus_network(
+        "bachelor-science",
+        "セットY：理学系6学科の専門科目",
+        "文理学部の理学系6学科の専門科目を、シラバスの内容の類似度で結んだネットワーク。",
+        548,
+        9105,
+        group="experiment",
+    ),
+    _syllabus_network(
+        "master-division",
+        "セットZ：大学院博士前期課程の科目",
+        "博士前期課程の全専攻の科目を、シラバスの内容の類似度で結んだネットワーク。"
+        "総合基礎科学研究科の科目は部門で分ける。",
+        690,
+        10208,
+        group="experiment",
+    ),
     SampleNetwork(
         id="karate-club",
         name="Zachary's Karate Club",
@@ -78,6 +141,30 @@ SAMPLE_NETWORKS = (
     ),
 )
 
+SAMPLE_NETWORKS += (
+    _syllabus_network(
+        "info-sci-full",
+        "情報科学科の履修科目（詳細版）",
+        "セットXに、各シラバスの授業概要・到達目標・授業計画などを属性として加えたもの。",
+        457,
+        6914,
+    ),
+    _syllabus_network(
+        "bachelor-science-full",
+        "理学系6学科の専門科目（詳細版）",
+        "セットYに、各シラバスの授業概要・到達目標・授業計画などを属性として加えたもの。",
+        548,
+        9105,
+    ),
+    _syllabus_network(
+        "master-division-full",
+        "大学院博士前期課程の科目（詳細版）",
+        "セットZに、各シラバスの授業概要・到達目標・授業計画などを属性として加えたもの。",
+        690,
+        10208,
+    ),
+)
+
 _SAMPLES_BY_ID = {sample.id: sample for sample in SAMPLE_NETWORKS}
 
 
@@ -92,5 +179,20 @@ def get_sample(sample_id: str) -> SampleNetwork | None:
 
 
 def load_graphml(sample: SampleNetwork) -> str:
-    """Read one allowlisted bundled GraphML asset as UTF-8 text."""
-    return (SAMPLE_DATA_DIR / sample.asset_filename).read_text(encoding="utf-8")
+    """Read one allowlisted bundled GraphML asset as UTF-8 text.
+
+    Large samples are stored gzip-compressed (`.graphml.gz`).
+    """
+    path = SAMPLE_DATA_DIR / sample.asset_filename
+    if path.suffix == ".gz":
+        return gzip.decompress(path.read_bytes()).decode("utf-8")
+    return path.read_text(encoding="utf-8")
+
+
+def load_saved_layout(sample: SampleNetwork) -> dict[str, Any] | None:
+    """The sample's bundled display snapshot, or None when it has none."""
+    if sample.layout_filename is None:
+        return None
+    return json.loads(
+        (SAMPLE_DATA_DIR / sample.layout_filename).read_text(encoding="utf-8")
+    )

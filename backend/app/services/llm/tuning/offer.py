@@ -8,7 +8,13 @@ from common import models
 
 from ..skills import registry as skill_registry
 from .forms import format_bounds, format_value
-from .scope import APPLY_TOOL, OFFER_TOOL, is_rendering_tool, is_tunable_tool
+from .scope import (
+    APPLY_TOOL,
+    MAX_HISTORY,
+    OFFER_TOOL,
+    is_rendering_tool,
+    is_tunable_tool,
+)
 
 
 def offerable_pipeline(db, chat_id, network_id, user_text: str) -> list[str] | None:
@@ -87,7 +93,7 @@ def context_block(db, row) -> str:
     steps = " → ".join(step["tool"] for step in row.steps)
     lines = [
         "# Active Parameter Tuning",
-        f"A tuning panel (id {row.id}) is attached to the current view. Pipeline, "
+        f"Adjustable fields (id {row.id}) are attached to the current view. Pipeline, "
         f"re-run on every change: {steps}.",
         "Fields (current value; suggested value; explored range; low → high meaning):",
     ]
@@ -107,7 +113,7 @@ def context_block(db, row) -> str:
             )
         lines.append(detail)
 
-    history = row.history or []
+    history = (row.history or [])[-MAX_HISTORY:]
     if history:
         lines.append("Recent changes, oldest first:")
         for entry in history[-5:]:
@@ -115,7 +121,8 @@ def context_block(db, row) -> str:
                 f"{c['param']} {format_value(c['before'])} → {format_value(c['after'])}"
                 for c in entry["changes"]
             )
-            lines.append(f"- {entry['source']}: {changed}")
+            by = "the user" if entry["source"] == "form" else "you"
+            lines.append(f"- {by}: {changed}")
 
     unreported = [
         entry
@@ -130,7 +137,7 @@ def context_block(db, row) -> str:
             for c in entry["changes"]
         )
         lines.append(
-            "Since your last reply the user applied from the panel: "
+            "Since your last reply the user changed these directly: "
             f"{changed}. The canvas already shows these values."
         )
     lines.append(
@@ -168,9 +175,9 @@ def confirmed_block(db, row) -> str:
     db.commit()
     return (
         "# Confirmed Parameter Tuning\n"
-        f"The user closed the tuning panel (id {row.id}) by confirming {values}. "
+        f"The user confirmed {values} and closed the adjustment (id {row.id}). "
         f"The canvas already shows these values: {steps} ran with them before "
-        f"the confirmation. Do not call {APPLY_TOOL} (the panel is closed) and do "
+        f"the confirmation. Do not call {APPLY_TOOL} (it is closed) and do "
         "not re-run these tools for the same values. Acknowledge the chosen values "
         "briefly and continue with anything else the user asked."
     )

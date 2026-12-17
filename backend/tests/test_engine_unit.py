@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from app.services.llm import local_tools
-from app.services.llm.engine import GraphVisAgent
+from app.services.llm.engine import CoVAGraphAgent
 from app.services.llm.hooks import new_turn_state
 from app.services.llm.observations import truncate_tool_result as _truncate_tool_result
 from app.services.llm.providers.google_genai import (
@@ -30,7 +30,7 @@ def mock_agent():
         mock_provider = MagicMock()
         mock_provider.model_name = "test-model"
         mock_factory.return_value = mock_provider
-        agent = GraphVisAgent(db=None)
+        agent = CoVAGraphAgent(db=None)
     return agent
 
 

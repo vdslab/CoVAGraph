@@ -22,7 +22,7 @@ from .forms import (
     schema_value,
     tool_properties,
 )
-from .scope import APPLY_TOOL, OFFER_TOOL, is_tunable_tool
+from .scope import APPLY_TOOL, MAX_HISTORY, OFFER_TOOL, is_tunable_tool
 
 # --- lifecycle --------------------------------------------------------------
 
@@ -63,7 +63,7 @@ def _build(form: TuningForm, turn_state: dict, network_id: int, earlier=(), db=N
     for tool in form.tools:
         if not is_tunable_tool(tool):
             raise TuningError(
-                f"'{tool}' cannot be re-run from a tuning panel: only analysis_*, "
+                f"'{tool}' cannot be re-run with adjusted values: only analysis_*, "
                 "layout_* and visualization_* tools that keep the current view can."
             )
         runs = [
@@ -159,7 +159,7 @@ def _build(form: TuningForm, turn_state: dict, network_id: int, earlier=(), db=N
         if current is None:
             if recommended is None:
                 raise TuningError(
-                    f"{field.id} ran with its automatic default, so the panel has no "
+                    f"{field.id} ran with its automatic default, so there is no "
                     "current value. Pass `suggested` with the effective value the tool "
                     "reported, or your recommendation."
                 )
@@ -241,7 +241,7 @@ def serialize_tuning(row, active_network_id) -> dict:
         "values": row.values,
         "initial_values": row.initial_values,
         "suggested_values": row.suggested_values,
-        "history": row.history or [],
+        "history": (row.history or [])[-MAX_HISTORY:],
         "last_result": row.last_result,
         "last_applied_at": row.last_applied_at.isoformat()
         if row.last_applied_at
