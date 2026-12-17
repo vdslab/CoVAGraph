@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, Image as ImageIcon, Menu, Tag } from 'lucide-react';
+import { useNetworkStore } from '../../stores/networkStore';
 import { useChatStore } from '../../stores/chatStore';
 import { IMAGE_FORMATS, captureGraph, downloadBlob, extensionOf } from '../../utils/graphImage';
 
@@ -36,7 +37,7 @@ const ImageDownload = ({ chatId }) => {
     setOpen(false);
     setBusy(true);
     try {
-      const blob = await captureGraph({ format });
+      const blob = await captureGraph({ format, legend: useNetworkStore.getState().legend });
       if (blob) downloadBlob(blob, `network-chat${chatId ?? ''}-${stamp()}.${extensionOf(blob)}`);
     } catch (error) {
       console.error('Image export failed:', error);

@@ -77,6 +77,7 @@
 | [0068](./0068-cova-deployment.md) | CoVAGraph の本番環境を開発用 Compose から分ける | 採用 |
 | [0069](./0069-text-presentation-mode.md) | 選択UIと調整パネルを文章で示すモードをチャットごとに選べるようにする | 採用 |
 | [0070](./0070-experiment-samples-with-saved-layout.md) | 評価実験のネットワークをサンプルの先頭に置き、初期レイアウトを同梱する | 採用 |
+| [0071](./0071-image-export-legend.md) | ダウンロードするグラフ画像に凡例を添える | 採用 |
 | [0072](./0072-study-record.md) | 回答フォームにチャット ID を渡し、実験の記録をあとから書き出す | 採用 |
 | [0073](./0073-pack-forceatlas2.md) | ForceAtlas2 も連結成分ごとに配置して詰める | 採用 |
 | [0074](./0074-networkx-only-computation.md) | グラフの計算は NetworkX（nx-cugraph）に統一する | 採用 |
