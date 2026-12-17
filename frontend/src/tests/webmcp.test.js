@@ -50,6 +50,23 @@ describe('the WebMCP adapter', () => {
     expect(modelContext({ modelContext: { registerTool() {} } })).not.toBeNull();
   });
 
+  it('stops quietly when unmounted while registering', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const controller = new AbortController();
+    const context = fakeContext();
+    context.registerTool.mockImplementationOnce(async () => {
+      controller.abort();
+      throw new DOMException('aborted', 'AbortError');
+    });
+    const names = await registerTools(
+      [{ name: 'a', run: () => 1 }, { name: 'b', run: () => 2 }], controller.signal, context,
+    );
+    expect(names).toEqual([]);
+    expect(context.registerTool).toHaveBeenCalledTimes(1);
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
   it('registers nothing without the API', async () => {
     expect(await registerTools([{ name: 'x', run: () => 1 }], new AbortController().signal, null))
       .toEqual([]);
@@ -103,6 +120,12 @@ describe('the WebMCP tools', () => {
 
     expect(api.processMessage).toHaveBeenCalledWith(1, '色分けして', { sent_via: SENT_VIA });
     expect(data.finished).toBe(true);
+    expect(data.reply.content).toBe('色分けしました');
+  });
+
+  it('returns what the reply says, without its reasoning or tool markers', async () => {
+    replyWith(':::thought\n考え中\n:::\n\n::tool-execution{index="0"}\n\n色分けしました');
+    const { data } = await context.call('send_message', { text: '色分けして' });
     expect(data.reply.content).toBe('色分けしました');
   });
 

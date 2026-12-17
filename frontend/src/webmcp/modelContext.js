@@ -42,10 +42,13 @@ export const registerTools = async (tools, signal, context = modelContext()) => 
   if (!context) return [];
   const registered = [];
   for (const tool of tools) {
+    // Unmounted while registering (StrictMode remounts at once): not an error.
+    if (signal.aborted) break;
     try {
       await context.registerTool(toWebMcp(tool), { signal });
       registered.push(tool.name);
     } catch (error) {
+      if (signal.aborted) break;
       console.warn(`WebMCP: could not register ${tool.name}:`, error);
     }
   }

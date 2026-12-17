@@ -13,11 +13,14 @@ import { applyTuning } from '../stores/tuningActions';
 import { useViewVersionStore } from '../stores/viewVersionStore';
 import { isUnsent, latestInteraction } from '../utils/chatInteraction';
 import { answerContent } from '../components/chat/inputRequestStrings';
+import { parseMessageContent } from '../utils/parseMessageContent';
 import { tuningStringsFor } from '../components/chat/tuningStrings';
 
 export const SENT_VIA = 'webmcp';
 export const DEFAULT_TURN_TIMEOUT_S = 300;
 const NAVIGATION_TIMEOUT_MS = 15000;
+// The drawing can arrive just after the turn that made it ends.
+const DRAWING_TIMEOUT_MS = 5000;
 const READ_ONLY = { readOnlyHint: true };
 
 const chat = () => useChatStore.getState();
@@ -41,6 +44,24 @@ export const waitForChat = (done, ms) => new Promise((resolve) => {
   });
 });
 
+/** Resolve once the canvas has nodes, or after DRAWING_TIMEOUT_MS. */
+const waitForDrawing = () => new Promise((resolve) => {
+  if (useNetworkStore.getState().nodes.length) {
+    resolve();
+    return;
+  }
+  const timer = setTimeout(() => {
+    unsubscribe();
+    resolve();
+  }, DRAWING_TIMEOUT_MS);
+  const unsubscribe = useNetworkStore.subscribe((network) => {
+    if (!network.nodes.length) return;
+    clearTimeout(timer);
+    unsubscribe();
+    resolve();
+  });
+});
+
 const seconds = (input) => 1000 * (Number(input?.timeout_seconds) || DEFAULT_TURN_TIMEOUT_S);
 const waitForTurn = (input) => waitForChat((state) => !state.isLoading, seconds(input));
 
@@ -58,10 +79,16 @@ const requireIdle = () => {
 
 const isReply = (message) => ['assistant', 'model'].includes(message?.role);
 
+/** What the reply says, without the reasoning and tool markers the panel folds away. */
+const visibleText = (content) => parseMessageContent(content)
+  .filter((block) => block.type === 'text')
+  .map((block) => block.content)
+  .join('\n\n');
+
 const describeMessage = (message) => ({
   id: message.id,
   role: isReply(message) ? 'assistant' : message.role,
-  content: message.content,
+  content: isReply(message) ? visibleText(message.content) : message.content,
   status: message.status,
   sent_at: message.created_at,
   tools: (message.tool_executions ?? []).map((execution) => ({
@@ -271,6 +298,7 @@ export const createTools = ({ navigate }) => [
       }
       await chat().loadSampleNetwork(chatId, input.sample_id);
       const finished = await waitForTurn(input);
+      await waitForDrawing();
       return { finished, ...readState() };
     },
   },
