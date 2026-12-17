@@ -32,7 +32,71 @@ const renderChooser = (overrides = {}) => {
 };
 
 
+const groupedSamples = [
+  {
+    id: 'syllabus-info-sci',
+    name: 'セットX：情報科学科の履修科目',
+    description: 'An experiment network.',
+    node_count: 23,
+    edge_count: 195,
+    source_url: 'https://example.com/syllabus',
+    group: 'experiment',
+  },
+  { ...samples[0], group: 'more' },
+  {
+    id: 'syllabus-bachelor-science',
+    name: 'Syllabi: Science courses',
+    description: 'A whole network.',
+    node_count: 548,
+    edge_count: 9105,
+    source_url: 'https://example.com/syllabus',
+    group: 'more',
+  },
+];
+
+
 describe('NetworkDataChooser', () => {
+  it('lists experiment networks first and folds the rest away', () => {
+    const { container } = render(
+      <NetworkDataChooser
+        samples={groupedSamples}
+        catalogStatus="success"
+        catalogError={null}
+        busy={false}
+        loadingSampleId={null}
+        onUpload={vi.fn()}
+        onSelectSample={vi.fn()}
+        fileInputRef={createRef()}
+      />,
+    );
+
+    const details = container.querySelector('details.network-chooser__more');
+    expect(details).not.toBeNull();
+    expect(details).not.toHaveAttribute('open');
+    expect(details.querySelector('summary')).toHaveTextContent('More samples (2)');
+    expect(details).toHaveTextContent("Zachary's Karate Club");
+    expect(details).not.toHaveTextContent('セットX');
+    expect(screen.getByText('セットX：情報科学科の履修科目')).toBeInTheDocument();
+    expect(screen.getByText('9,105 edges')).toBeInTheDocument();
+  });
+
+  it('shows ungrouped samples without folding them', () => {
+    const { container } = render(
+      <NetworkDataChooser
+        samples={samples}
+        catalogStatus="success"
+        catalogError={null}
+        busy={false}
+        loadingSampleId={null}
+        onUpload={vi.fn()}
+        onSelectSample={vi.fn()}
+        fileInputRef={createRef()}
+      />,
+    );
+
+    expect(container.querySelector('details')).toBeNull();
+  });
+
   it('shows sample metadata and selects a sample', () => {
     const props = renderChooser();
 

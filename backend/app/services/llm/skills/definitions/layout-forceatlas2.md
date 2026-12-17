@@ -26,6 +26,6 @@ ForceAtlas2 balances repulsion between all nodes (`scaling_ratio`), attraction a
 ## Notes
 
 - Graphs in several parts are packed automatically: the largest part in the middle, the others around it (see the reply's "Auto-tuned" note). `gravity` then acts within each part only. Starting positions (`init_from_layout`, `pos`) turn the packing off for that run.
-- `part_gap`, `node_spacing`, `scaling_ratio` and `gravity` are numbers the user can judge by eye, so they suit sliders in a tuning panel.
+- `part_gap`, `node_spacing`, `scaling_ratio` and `gravity` are numbers the user can judge by eye, so offer them for tuning.
 - `max_iter` sets the runtime. On large graphs prefer the search's candidates over extra manual trials.
 - `size_aware=True` uses the node sizes as currently drawn; after changing node sizes, re-run the layout if overlap matters.

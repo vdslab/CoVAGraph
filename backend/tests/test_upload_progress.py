@@ -26,6 +26,7 @@ async def _run_upload(
     name_is_custom=True,
     network_name="New Chat Network",
     exec_side_effect=None,
+    saved_layout=None,
 ):
     with (
         patch(
@@ -34,7 +35,11 @@ async def _run_upload(
         patch(
             "app.services.network_service.calculate_initial_layout",
             new_callable=AsyncMock,
-        ),
+        ) as mock_layout,
+        patch(
+            "app.services.network_service.restore_view_snapshot",
+            new_callable=AsyncMock,
+        ) as mock_restore,
         patch(
             "app.services.network_service.build_visualization", new_callable=AsyncMock
         ) as mock_vis,
@@ -47,6 +52,8 @@ async def _run_upload(
         patch("app.core.database.SessionLocal") as mock_session_cls,
     ):
         mock_import.return_value = 100
+        mock_layout.return_value = "forceatlas2"
+        mock_restore.return_value = {"layout_name": "forceatlas2", "nodes": 34}
         mock_import.side_effect = exec_side_effect
         mock_vis.return_value = {"network_id": 100, "nodes": [], "links": []}
         mock_overview.return_value = overview
@@ -73,10 +80,18 @@ async def _run_upload(
         mock_db.query.side_effect = route_query
 
         await upload_service.handle_upload_background(
-            1, 100, "<graphml></graphml>", "karate_club.graphml"
+            1,
+            100,
+            "<graphml></graphml>",
+            "karate_club.graphml",
+            saved_layout=saved_layout,
         )
 
         saved = mock_db.add.call_args[0][0]
+        _run_upload.layout_calls = (
+            mock_layout.await_args_list,
+            mock_restore.await_args_list,
+        )
         return _events(mock_queue), saved.content, mock_network
 
 
@@ -171,3 +186,19 @@ async def test_a_failed_step_is_saved_with_its_name_and_error():
     # `message` is terminal on the frontend: it ends the turn.
     assert events[-1]["event"] == "message"
     assert not [e for e in events if e["event"] == "render_update"]
+
+
+@pytest.mark.asyncio
+async def test_saved_layout_is_restored_instead_of_computed():
+    """A sample that ships its layout skips the layout step (ADR 0070)."""
+    snapshot = {"layout_name": "forceatlas2", "styles": {}, "positions": {"0": [1, 2]}}
+    events, _, _ = await _run_upload(saved_layout=snapshot)
+
+    computed, restored = _run_upload.layout_calls
+    assert not computed
+    assert [call.args for call in restored] == [(100, snapshot)]
+    labels = [
+        json.loads(e["data"])["label"] for e in events if e["event"] == "progress"
+    ]
+    assert "Loading saved layout" in labels
+    assert "Calculating initial layout" not in labels

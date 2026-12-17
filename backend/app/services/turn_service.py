@@ -5,6 +5,7 @@ answers, and its reply, tool executions and token usage are persisted before
 the terminal `message_complete` event goes out.
 """
 
+from datetime import datetime, timezone
 from typing import Any, Iterator, Optional, Tuple
 
 from sqlalchemy.exc import SQLAlchemyError
@@ -172,7 +173,14 @@ def _store_reply(
     chat's only reply to the turn. Returns the reply's id.
     """
     try:
-        message = models.ChatMessage(chat_id=chat_id, role="model", content=reply_text)
+        message = models.ChatMessage(
+            chat_id=chat_id,
+            role="model",
+            content=reply_text,
+            # `created_at` is when this transaction began, which is before the
+            # model wrote the reply (ADR 0072).
+            meta_data={"completed_at": datetime.now(timezone.utc).isoformat()},
+        )
         db.add(message)
         db.flush()
         llm_usage.record_usage(

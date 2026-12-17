@@ -39,4 +39,4 @@ stay (e.g. keep `attribute` when only changing `visibility`).
 ## Reset
 
 `visualization_reset_style(targets=['node_label'])` returns labels to the
-default, where the user's Labels button decides.
+default, where the user's own label setting decides.

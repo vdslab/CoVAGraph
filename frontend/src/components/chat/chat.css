@@ -45,6 +45,41 @@
   user-select: none;
 }
 
+.study-record {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  color: var(--md-sys-color-on-surface-variant);
+  white-space: nowrap;
+}
+
+.study-record__id {
+  color: var(--md-sys-color-on-surface);
+  user-select: all;
+}
+
+.study-record__copy {
+  display: inline-flex;
+  padding: 0.25rem;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.study-record__copy:hover {
+  background: var(--md-sys-color-surface-container-high);
+}
+
+.study-record__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--md-sys-color-primary);
+}
+
 .chat__header-actions {
   display: flex;
   align-items: center;

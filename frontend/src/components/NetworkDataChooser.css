@@ -175,6 +175,27 @@
   color: var(--md-sys-color-primary);
 }
 
+.network-chooser__more {
+  margin-top: 18px;
+}
+
+.network-chooser__more > summary {
+  width: fit-content;
+  padding: 6px 2px;
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: pointer;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.network-chooser__more > summary:hover {
+  color: var(--md-sys-color-primary);
+}
+
+.network-chooser__more[open] > summary {
+  margin-bottom: 12px;
+}
+
 .network-chooser__status {
   margin: 0;
   padding: 22px;

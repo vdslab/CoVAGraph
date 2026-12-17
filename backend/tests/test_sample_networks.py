@@ -46,13 +46,53 @@ async def test_list_samples_returns_public_catalog(async_client, db):
     response = await async_client.get("/chat/samples")
 
     assert response.status_code == 200
-    assert [sample["id"] for sample in response.json()] == [
+    samples = response.json()
+    assert [sample["id"] for sample in samples] == [
+        "syllabus-info-sci",
+        "syllabus-bachelor-science",
+        "syllabus-master-division",
         "karate-club",
         "les-miserables",
         "florentine-families",
         "davis-southern-women",
     ]
-    assert all("asset_filename" not in sample for sample in response.json())
+    assert [s["group"] for s in samples[:3]] == ["experiment"] * 3
+    assert {s["group"] for s in samples[3:]} == {"more"}
+    assert all(
+        "asset_filename" not in s and "layout_filename" not in s for s in samples
+    )
+
+
+def test_science_sample_has_courses_in_six_departments():
+    sample = sample_networks.get_sample("syllabus-bachelor-science")
+    root = ET.fromstring(sample_networks.load_graphml(sample))
+    groups = {
+        node.get("id"): node.findtext("g:data[@key='開講学科']", namespaces=GRAPHML_NS)
+        for node in root.findall(".//g:node", GRAPHML_NS)
+    }
+    assert set(groups.values()) == {
+        "地球科学科",
+        "数学科",
+        "情報科学科",
+        "物理学科",
+        "生命科学科",
+        "化学科",
+    }
+    assert groups["98265"] == "生命科学科"
+
+
+def test_saved_layouts_cover_every_node_of_their_sample():
+    """A position whose node id is not in the GraphML is skipped on restore,
+    so a regenerated sample with a stale layout would load half-drawn."""
+    with_layout = [s for s in sample_networks.SAMPLE_NETWORKS if s.layout_filename]
+    assert {s.group for s in with_layout} == {"experiment"}
+    for sample in with_layout:
+        root = ET.fromstring(sample_networks.load_graphml(sample))
+        node_ids = {n.get("id") for n in root.findall(".//g:node", GRAPHML_NS)}
+        layout = sample_networks.load_saved_layout(sample)
+        assert set(layout["positions"]) == node_ids
+        assert layout["layout_name"]
+        assert "layout_cache" not in layout
 
 
 @pytest.mark.asyncio
@@ -72,7 +112,24 @@ async def test_select_sample_uses_the_upload_pipeline(async_client, db):
         chat.network_id,
         graphml,
         "Zachary's Karate Club.graphml",
+        saved_layout=None,
     )
+
+
+@pytest.mark.asyncio
+async def test_select_experiment_sample_passes_its_saved_layout(async_client, db):
+    _, chat = _create_chat(db)
+
+    with patch(
+        "app.services.upload_service.handle_upload_background",
+        new_callable=AsyncMock,
+    ) as handle_upload:
+        response = await async_client.post(f"/chat/{chat.id}/samples/syllabus-info-sci")
+
+    assert response.status_code == 202
+    sample = sample_networks.get_sample("syllabus-info-sci")
+    saved_layout = handle_upload.await_args.kwargs["saved_layout"]
+    assert saved_layout == sample_networks.load_saved_layout(sample)
 
 
 @pytest.mark.asyncio

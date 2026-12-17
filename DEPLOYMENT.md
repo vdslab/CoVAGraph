@@ -1,6 +1,6 @@
-# Cova の配備と更新
+# CoVAGraph の配備と更新
 
-Linux 1 台で運用する。開発用の作業コピーは ~/develop/LLMGraphvis、本番は ~/cova に置く。公開先は https://cova.shirashoji.com 。Tunnel を通ると誰でもログイン画面に到達する。アカウントは運用者が作成する。
+Linux 1 台で運用する。既存のサーバーでは、[CoVAGraph](https://github.com/vdslab/CoVAGraph) の開発用の作業コピーを ~/develop/LLMGraphvis に、本番環境を ~/cova に置く。公開先は https://cova.shirashoji.com 。Tunnel を通ると誰でもログイン画面に到達する。アカウントは運用者が作成する。
 
 ## 初回の準備
 

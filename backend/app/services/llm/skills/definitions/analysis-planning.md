@@ -26,7 +26,7 @@ For open-ended analysis requests ("analyze this network", "what can you tell me?
 4. **Formulate Choice via `ask_user`**:
    - Provide explanation text and the `ask_user` call in the **same response**. Never send a bare form without explanatory text.
    - Use `fields=[{"id": "analysis_goal", "label": "Analysis goal", "kind": "select", "options": [...]}]`.
-   - Keep `allow_other=true` (free-text is auto-provided by UI). Do not add a separate text input field.
+   - Keep `allow_other=true` (free-text is added automatically). Do not add a separate text input field.
    - Match the user's conversation language.
 
 ## Plain Questions Are Specific Requests

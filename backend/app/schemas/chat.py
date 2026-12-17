@@ -67,6 +67,8 @@ class SampleNetworkOption(BaseModel):
     node_count: int
     edge_count: int
     source_url: str
+    # "experiment": the thesis evaluation's networks, listed first (ADR 0070).
+    group: Literal["experiment", "more"]
 
 
 class ChatWithNetwork(Chat):

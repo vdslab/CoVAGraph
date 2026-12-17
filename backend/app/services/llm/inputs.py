@@ -35,7 +35,7 @@ class InputField(BaseModel):
         default_factory=list,
         max_length=12,
         description="2–12 actual candidates for selection controls. Usually 3 "
-        "for analysis goals. Do not include Other: the UI adds it separately.",
+        "for analysis goals. Do not include Other: it is added separately.",
     )
     allow_other: bool = Field(
         default=True,
@@ -52,9 +52,10 @@ class InputField(BaseModel):
         description=(
             "select only, when the options are alternative layouts: maps each option "
             "to the layout it would draw (a layout_* tool name without the prefix, "
-            "e.g. 'forceatlas2', 'circular', 'kamada_kawai'), so the card shows a "
-            "small preview of each on the current network. Nothing is drawn until "
-            "the user answers; then run the chosen layout_* tool."
+            "e.g. 'forceatlas2', 'circular', 'kamada_kawai'). A hint for display "
+            "only: describe each layout in your text and never refer to a preview. "
+            "Nothing is drawn until the user answers; then run the chosen layout_* "
+            "tool."
         ),
     )
 
@@ -376,7 +377,7 @@ FIELDS_SHAPE_HINT = (
     'fields must be a JSON array of field objects, e.g. [{"id": "analysis_goal", '
     '"label": "Analysis goal", "kind": "select", "options": ["A", "B", "C"]}]. '
     "Use the keys id, label and kind; selection controls need 2-12 distinct "
-    "options and Other/free-text is added by the UI, so leave it out."
+    "options and Other/free-text is added automatically, so leave it out."
 )
 
 

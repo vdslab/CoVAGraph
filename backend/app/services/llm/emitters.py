@@ -1,6 +1,6 @@
 """SSE event emitters.
 
-Extracted from `GraphVisAgent` so that hooks — which have a queue but no agent
+Extracted from `CoVAGraphAgent` so that hooks — which have a queue but no agent
 instance — emit the exact same event shapes the engine does. The frontend
 contract lives here: see `frontend/src/hooks/useChatConnection.js` for the
 consumer side of each event name.

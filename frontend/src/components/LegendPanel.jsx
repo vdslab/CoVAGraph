@@ -1,4 +1,8 @@
 import { useNetworkStore } from '../stores/networkStore';
+import {
+  colorGradient, describeRule, filterCounts, formatValue, highEnd, isolatedNodes, lowEnd,
+  scaleNote, sizeRange,
+} from '../utils/graphLegend';
 import './LegendPanel.css';
 
 const swatchStyle = {
@@ -33,24 +37,6 @@ const sectionTitleStyle = {
   marginBottom: '6px',
 };
 
-const formatValue = (value) =>
-  typeof value === 'number'
-    ? Number(value.toPrecision(4)).toLocaleString(undefined, {
-        maximumSignificantDigits: 4,
-      })
-    : value ?? '';
-
-// ADR 0029: a numeric mapping may be log- or rank-scaled, and values beyond an
-// explicit range are drawn like its ends.
-const scaleNote = (mapping) => (
-  mapping.transform === 'log' ? ' (log scale)'
-    : mapping.transform === 'rank' ? ' (by rank)' : ''
-);
-const lowEnd = (mapping, value) =>
-  `${mapping.value_min != null ? '≤ ' : ''}${formatValue(value)}`;
-const highEnd = (mapping, value) =>
-  `${mapping.value_max != null ? '≥ ' : ''}${formatValue(value)}`;
-
 const issueLabels = {
   dense_edges: 'Too many edges to show groups',
   node_overlap: 'Some nodes overlap',
@@ -61,16 +47,6 @@ const issueLabels = {
   unstructured: 'Positions do not reflect the connections',
 };
 
-// ADR 0054: one filter rule as "degree ≥ 5", "weight 0.2 – 0.8" or "group: a, b".
-const describeRule = (rule) => {
-  if (rule.categories?.length) return `${rule.attribute}: ${rule.categories.join(', ')}`;
-  if (rule.min != null && rule.max != null) {
-    return `${rule.attribute} ${formatValue(rule.min)} – ${formatValue(rule.max)}`;
-  }
-  if (rule.min != null) return `${rule.attribute} ≥ ${formatValue(rule.min)}`;
-  return `${rule.attribute} ≤ ${formatValue(rule.max)}`;
-};
-
 const percent = (value) => typeof value === 'number'
   ? `${Math.round(value * 100)}%` : '—';
 
@@ -78,7 +54,7 @@ const LegendPanel = () => {
   const legend = useNetworkStore((state) => state.legend);
   const quality = useNetworkStore((state) => state.layoutQuality);
 
-  if (!legend || (!legend.node_color && !legend.node_size && !legend.layout)) {
+  if (!legend || (!legend.node_color && !legend.node_size && !legend.layout && !legend.filter)) {
     return null;
   }
 
@@ -135,7 +111,7 @@ const LegendPanel = () => {
             style={{
               height: '10px',
               borderRadius: 'var(--md-sys-shape-xs)',
-              background: `linear-gradient(to right, ${(nodeColor.gradient?.length ? nodeColor.gradient : ['#d3d3d3', '#333333']).join(', ')})`,
+              background: `linear-gradient(to right, ${colorGradient(nodeColor).join(', ')})`,
               border: '1px solid rgba(0,0,0,0.12)',
             }}
           />
@@ -158,12 +134,10 @@ const LegendPanel = () => {
       {nodeSize && (
         <div style={sectionStyle}>
           <div style={sectionTitleStyle}>Size: {nodeSize.attribute}{scaleNote(nodeSize)}</div>
-          {(nodeSize.data_min !== undefined || nodeSize.data_max !== undefined) && (
+          {sizeRange(nodeSize) && (
             <div style={rowStyle}>
               <span style={{ fontFamily: 'var(--font-family-code)', fontSize: '0.75rem' }}>
-                {nodeSize.data_min !== undefined ? lowEnd(nodeSize, nodeSize.data_min) : '?'}
-                {' – '}
-                {nodeSize.data_max !== undefined ? highEnd(nodeSize, nodeSize.data_max) : '?'}
+                {sizeRange(nodeSize)}
               </span>
             </div>
           )}
@@ -179,12 +153,11 @@ const LegendPanel = () => {
             </div>
           ))}
           <div style={{ ...rowStyle, marginBottom: 0 }}>
-            {filter.nodes_passing} of {filter.nodes_total} nodes · {filter.edges_passing} of {filter.edges_total} edges
+            {filterCounts(filter)}
           </div>
-          {filter.isolated_nodes > 0 && (
+          {isolatedNodes(filter) && (
             <div style={{ ...rowStyle, marginTop: '4px', marginBottom: 0 }}>
-              {filter.isolated_nodes} nodes left without edges
-              {filter.isolated === 'hide' ? ' (hidden)' : filter.isolated === 'dim' ? ' (dimmed)' : ''}
+              {isolatedNodes(filter)}
             </div>
           )}
         </div>

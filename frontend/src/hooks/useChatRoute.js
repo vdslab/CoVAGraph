@@ -22,20 +22,13 @@ export const parseChatId = (routeId) => {
  * Keep the store on the chat the route names.
  *
  * `/chat/new` creates a chat and replaces itself with its URL; `/chat/:id`
- * loads that chat's network and history and the sample catalog. Signed-out
- * visitors are sent to the login page and come back here afterwards.
+ * loads that chat's network and history and the sample catalog.
  */
 export const useChatRoute = (routeId, isAuthenticated) => {
   const navigate = useNavigate();
   const { search } = useLocation();
   const chatId = parseChatId(routeId);
   const creationAttempted = useRef(false);
-
-  useEffect(() => {
-    if (!isAuthenticated) {
-      navigate('/login', { state: { from: `/chat/${routeId}${search}` } });
-    }
-  }, [isAuthenticated, navigate, routeId, search]);
 
   useEffect(() => {
     if (routeId !== 'new' || !isAuthenticated || creationAttempted.current) return;

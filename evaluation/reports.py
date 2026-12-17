@@ -82,12 +82,12 @@ class EvaluationReport(BaseModel):
 
 def render_markdown(report: EvaluationReport, run_id: str) -> str:
     lines = [
-        "# GraphVisAgent prompt evaluation",
+        "# CoVAGraph prompt evaluation",
         "",
         f"- Run: `{run_id}`",
         f"- Target: {report.target}",
         f"- Evaluator model: `{report.evaluator_model}`",
-        f"- GraphVisAgent model: `{report.graphvis_model}`",
+        f"- CoVAGraph model: `{report.graphvis_model}`",
         f"- Completed: {report.completed_at}",
         "",
         "## Summary",

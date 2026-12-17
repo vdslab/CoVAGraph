@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import Logo from '../components/Logo';
 import { LogIn, AlertCircle } from 'lucide-react';
@@ -9,21 +9,16 @@ const LoginPage = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const login = useAuthStore((state) => state.login);
-  const navigate = useNavigate();
+  const { state } = useLocation();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      navigate('/');
-    }
-  }, [isAuthenticated, navigate]);
+  if (isAuthenticated) return <Navigate to={state?.from ?? '/'} replace />;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     try {
       await login(username, password);
-      navigate('/');
     } catch {
       setError('Login failed. Please check your credentials.');
     }
@@ -35,7 +30,7 @@ const LoginPage = () => {
         <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.5rem', fontWeight: 650, fontSize: '1.0625rem', letterSpacing: '-0.015em' }}>
             <Logo size={28} />
-            GraphVisAgent
+            CoVAGraph
           </div>
           <h2
             className="auth-title"
