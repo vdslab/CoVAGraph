@@ -186,6 +186,25 @@ def studied(db, chat):  # noqa: F811
     old_reply = _reply(db, chat)
     old_reply.meta_data = None
     old_reply.created_at = START + timedelta(seconds=24)
+    # The first turn has its trace (ADR 0075); the second predates the record.
+    for turn_id, message_id, status, seconds in [
+        ("t1", reply.id, "completed", 0),
+        ("t3", None, "empty", 30),
+    ]:
+        db.add(
+            models.AgentTurn(
+                id=turn_id,
+                chat_id=chat.id,
+                message_id=message_id,
+                status=status,
+                provider="google",
+                model="m",
+                system_prompt="You are CoVAGraph.",
+                events=[{"event": "turn_start", "seq": 1}],
+                started_at=START + timedelta(seconds=seconds),
+                ended_at=START + timedelta(seconds=seconds + 9),
+            )
+        )
     db.commit()
     return SimpleNamespace(chat=chat, first=first, second=second, question=question)
 
@@ -216,9 +235,19 @@ def test_record_has_turns_tools_answers_and_changes(db, studied):
         "started_at": None,
         "duration_ms": 2000,
         "error": None,
+        "result": {"content": "ok"},
+        "thought": None,
     }
     assert first["tools"][1]["error"] == "boom"
     assert first["usage"]["input_tokens"] == 100
+    assert first["usage"]["calls"]
+
+    prompt = first["trace"]["system_prompt"]
+    assert data["system_prompts"] == {prompt: "You are CoVAGraph."}
+    assert first["trace"]["turn_id"] == "t1"
+    assert first["trace"]["events"] == [{"event": "turn_start", "seq": 1}]
+    assert data["turns"][1]["trace"] is None
+    assert [t["turn_id"] for t in data["turns_without_reply"]] == ["t3"]
 
     assert second["answer_channel"] == "typed_number"
     assert second["answer_channel_inferred"] is False

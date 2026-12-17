@@ -4,6 +4,7 @@
 `FORMAT_VERSION` goes up when a key changes meaning or is removed.
 """
 
+import hashlib
 import re
 import unicodedata
 from collections import Counter
@@ -11,13 +12,15 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Dict, Iterable, List, Optional
 
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, undefer
 
 from app.core.timeutil import as_utc
 from app.services.llm.usage import PURPOSE_TITLE
 from common import models
 
-FORMAT_VERSION = 1
+# 2: turns carry `trace` (ADR 0075); tools carry `result` and `thought`; usage
+# carries `calls`.
+FORMAT_VERSION = 2
 
 TOKENS = (
     "input_tokens",
@@ -36,7 +39,11 @@ _MEANING = (
     "reply; when reply_time_is_lower_bound is true the reply was stored later than "
     "reply_time. answer_channel_inferred marks a channel that was not stored but "
     "follows from the answer and the presentation mode. input_tokens include cache "
-    "reads and writes; output_tokens include reasoning (ADR 0025)."
+    "reads and writes; output_tokens include reasoning (ADR 0025). A tool's result "
+    "is what the model saw; trace.events holds the whole turn as the agent ran it, "
+    "including raw_result when the model saw less (ADR 0075). trace is null for "
+    "turns from before that record existed. trace.system_prompt names an entry of "
+    "system_prompts by its SHA-256."
 )
 
 
@@ -119,6 +126,8 @@ def _usage(row: models.LlmUsage) -> Dict[str, Any]:
         **{name: getattr(row, name) or 0 for name in TOKENS},
         "request_count": row.iteration_count or 1,
         "estimated_cost_usd": row.estimated_cost_usd,
+        # Each generate() call of the task, in order.
+        "calls": row.calls,
     }
 
 
@@ -143,7 +152,39 @@ def _tool(row: models.ToolExecution) -> Dict[str, Any]:
         "started_at": _iso(row.started_at),
         "duration_ms": _ms(row.started_at, row.completed_at),
         "error": row.error,
+        "result": row.result,
+        # What the model wrote before the calls of this step.
+        "thought": row.thought,
     }
+
+
+def _prompt_key(text: Optional[str]) -> Optional[str]:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest() if text else None
+
+
+def _trace(row: Optional[models.AgentTurn]) -> Optional[Dict[str, Any]]:
+    if row is None:
+        return None
+    return {
+        "turn_id": row.id,
+        "status": row.status,
+        "provider": row.provider,
+        "model": row.model,
+        "started_at": _iso(row.started_at),
+        "ended_at": _iso(row.ended_at),
+        "system_prompt": _prompt_key(row.system_prompt),
+        "events": row.events,
+    }
+
+
+def _agent_turns(db: Session, chat_id: int) -> List[models.AgentTurn]:
+    return (
+        db.query(models.AgentTurn)
+        .options(undefer(models.AgentTurn.system_prompt))
+        .filter_by(chat_id=chat_id)
+        .order_by(models.AgentTurn.started_at)
+        .all()
+    )
 
 
 def _answer_channel(
@@ -179,7 +220,9 @@ def _reply_time(reply: Optional[models.ChatMessage], usage) -> tuple[Any, bool]:
     return reply.created_at, usage is not None
 
 
-def _turns(db: Session, chat: models.Chat) -> List[Dict[str, Any]]:
+def _turns(
+    db: Session, chat: models.Chat, traces: Dict[int, models.AgentTurn]
+) -> List[Dict[str, Any]]:
     messages = (
         db.query(models.ChatMessage)
         .filter_by(chat_id=chat.id)
@@ -225,6 +268,7 @@ def _turns(db: Session, chat: models.Chat) -> List[Dict[str, Any]]:
                 ],
                 "tools": [_tool(row) for row in executions],
                 "usage": _usage(usage) if usage else None,
+                "trace": _trace(traces.get(reply.id)) if reply else None,
             }
         )
         open_question = questions.get(asked[-1]) if asked else None
@@ -256,7 +300,9 @@ def _tuning_changes(tunings, turns) -> List[Dict[str, Any]]:
 def chat_record(db: Session, chat_id: int) -> Dict[str, Any]:
     """Everything one chat did. The username is left out on purpose."""
     chat = db.get(models.Chat, chat_id)
-    turns = _turns(db, chat)
+    agent_turns = _agent_turns(db, chat_id)
+    by_reply = {row.message_id: row for row in agent_turns if row.message_id}
+    turns = _turns(db, chat, by_reply)
     questions = (
         db.query(models.AnalysisInput)
         .filter_by(chat_id=chat_id)
@@ -310,6 +356,14 @@ def chat_record(db: Session, chat_id: int) -> Dict[str, Any]:
         "tuning_changes": _tuning_changes(tunings, turns),
         # Chat titles, and turns that spent tokens without storing a reply.
         "other_usage": [_usage(row) for row in other_usage],
+        "turns_without_reply": [
+            _trace(row) for row in agent_turns if row.message_id is None
+        ],
+        "system_prompts": {
+            _prompt_key(row.system_prompt): row.system_prompt
+            for row in agent_turns
+            if row.system_prompt
+        },
     }
 
 
