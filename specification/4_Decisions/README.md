@@ -81,3 +81,4 @@
 | [0072](./0072-study-record.md) | 回答フォームにチャット ID を渡し、実験の記録をあとから書き出す | 採用 |
 | [0073](./0073-pack-forceatlas2.md) | ForceAtlas2 も連結成分ごとに配置して詰める | 採用 |
 | [0074](./0074-networkx-only-computation.md) | グラフの計算は NetworkX（nx-cugraph）に統一する | 採用 |
+| [0075](./0075-turn-record-and-admin-view.md) | ターンの記録をデータベースに残し、管理者が閲覧できるようにする | 採用 |
