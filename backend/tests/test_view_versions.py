@@ -5,6 +5,8 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from test_parameter_tuning import chat  # noqa: F401
 
+from app.api.v1.endpoints.auth import get_current_user
+from app.main import app
 from app.services import view_versions
 from app.services.llm import local_tools
 from app.services.llm.local_tools import LocalToolContext
@@ -142,9 +144,11 @@ def _version(db, chat, number):  # noqa: F811
 def test_save_image_stores_a_picture_of_the_latest_version_once(db, chat):  # noqa: F811
     _version(db, chat, 1)
     _version(db, chat, 2)
-    with pytest.raises(view_versions.ImageError) as older:
-        view_versions.save_image(db, chat.id, 1, WEBP, "image/webp")
-    assert older.value.status == 409
+    # A newer version was recorded while the picture was on its way: dropped.
+    older = view_versions.save_image(db, chat.id, 1, WEBP, "image/webp")
+    db.refresh(older)
+    assert older.number == 1
+    assert older.image is None and older.image_type is None
 
     saved = view_versions.save_image(db, chat.id, 2, WEBP, "image/webp")
     assert saved.image == WEBP and saved.image_type == "image/webp"
@@ -170,3 +174,29 @@ def test_save_image_rejects_what_it_cannot_store(db, chat, data, content_type, s
     with pytest.raises(view_versions.ImageError) as error:
         view_versions.save_image(db, chat.id, 1, data, content_type)
     assert error.value.status == status
+
+
+@pytest.mark.asyncio
+async def test_put_image_answers_whether_the_version_has_a_picture(
+    async_client,
+    db,
+    chat,  # noqa: F811
+):
+    user = db.get(models.User, chat.user_id)
+    app.dependency_overrides[get_current_user] = lambda: user
+    _version(db, chat, 1)
+    _version(db, chat, 2)
+
+    async def put(number):
+        return await async_client.put(
+            f"/chat/{chat.id}/view-versions/{number}/image",
+            content=WEBP,
+            headers={"Content-Type": "image/webp"},
+        )
+
+    overtaken = await put(1)
+    assert (overtaken.status_code, overtaken.json()) == (200, {"has_image": False})
+    stored = await put(2)
+    assert (stored.status_code, stored.json()) == (200, {"has_image": True})
+    missing = await put(3)
+    assert missing.status_code == 404

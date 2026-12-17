@@ -51,8 +51,9 @@ export const useViewVersionStore = create((set, get) => ({
       if (get().chatId !== chatId || get().versions.at(-1)?.number !== latest.number) return;
       const blob = await captureGraph({ format: 'webp', width: VERSION_IMAGE_WIDTH });
       if (!blob) return;
-      await putViewVersionImage(chatId, latest.number, blob);
-      if (get().chatId !== chatId) return;
+      const { data } = await putViewVersionImage(chatId, latest.number, blob);
+      // The server drops a picture that a newer version overtook on the way.
+      if (!data.has_image || get().chatId !== chatId) return;
       set({
         versions: get().versions.map((v) => (
           v.number === latest.number ? { ...v, has_image: true } : v

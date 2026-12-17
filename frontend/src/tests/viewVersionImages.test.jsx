@@ -33,7 +33,7 @@ describe('version pictures (ADR 0064)', () => {
   it('sends a picture of the canvas for the latest version without one', async () => {
     const blob = new Blob(['x'], { type: 'image/webp' });
     api.listViewVersions.mockResolvedValue({ data: versions(false) });
-    api.putViewVersionImage.mockResolvedValue({});
+    api.putViewVersionImage.mockResolvedValue({ data: { has_image: true } });
     captureGraph.mockResolvedValue(blob);
 
     await useViewVersionStore.getState().load(7);
@@ -42,6 +42,18 @@ describe('version pictures (ADR 0064)', () => {
     expect(captureGraph).toHaveBeenCalledWith(expect.objectContaining({ format: 'webp' }));
     expect(api.putViewVersionImage).toHaveBeenCalledWith(7, 2, blob);
     expect(useViewVersionStore.getState().versions.at(-1).has_image).toBe(true);
+  });
+
+  it('does not claim a picture the server dropped for a newer version', async () => {
+    api.listViewVersions.mockResolvedValue({ data: versions(false) });
+    api.putViewVersionImage.mockResolvedValue({ data: { has_image: false } });
+    captureGraph.mockResolvedValue(new Blob(['x'], { type: 'image/webp' }));
+
+    await useViewVersionStore.getState().load(7);
+    await vi.runAllTimersAsync();
+
+    expect(api.putViewVersionImage).toHaveBeenCalledTimes(1);
+    expect(useViewVersionStore.getState().versions.at(-1).has_image).toBe(false);
   });
 
   it('leaves a version that already has a picture alone', async () => {
