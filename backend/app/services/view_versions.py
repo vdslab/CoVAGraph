@@ -220,9 +220,12 @@ def save_image(
     """Store the picture of version `number`, once (ADR 0064).
 
     Only the chat's latest version takes a picture: that is the display the
-    canvas shows, so the picture cannot belong to another version. The first
-    picture wins: a second one (a reloaded page capturing the same display)
-    is accepted and dropped, since both show the same thing.
+    canvas shows, so the picture cannot belong to another version. A picture of
+    an older version is dropped without an error: a newer version can be
+    recorded while the picture is on its way, which the browser cannot prevent.
+    The first picture wins: a second one (a reloaded page capturing the same
+    display) is dropped too, since both show the same thing. The returned
+    version's `image_type` tells whether it has a picture.
     """
     content_type = (content_type or "").split(";")[0].strip().lower()
     check = _IMAGE_SIGNATURES.get(content_type)
@@ -235,10 +238,7 @@ def save_image(
     version = get(db, chat_id, number)
     if version is None:
         raise ImageError(f"Version {number} does not exist in this chat.", 404)
-    newest = latest(db, chat_id)
-    if newest is None or newest.number != number:
-        raise ImageError("Only the latest version can take a picture", 409)
-    if version.image_type is not None:
+    if version.image_type is not None or latest(db, chat_id).number != number:
         return version
     version.image = data
     version.image_type = content_type

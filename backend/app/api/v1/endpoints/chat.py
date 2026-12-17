@@ -388,7 +388,7 @@ def get_view_version_thumbnail(
     return {**view_versions.describe(db, version), "thumbnail": version.thumbnail}
 
 
-@router.put("/{chat_id}/view-versions/{number}/image", status_code=204)
+@router.put("/{chat_id}/view-versions/{number}/image")
 async def put_view_version_image(
     chat_id: int,
     number: int,
@@ -398,18 +398,20 @@ async def put_view_version_image(
 ):
     """Store a picture of the canvas for the latest version, once (ADR 0064).
 
-    The body is the image itself (image/webp or image/png).
+    The body is the image itself (image/webp or image/png). A picture that came
+    too late, after a newer version, is dropped: `has_image` in the answer tells
+    whether the version has a picture.
     """
     data = await request.body()  # read before the transaction starts (ADR 0038)
     verify_chat_ownership(chat_id, current_user.id, db)
     try:
-        view_versions.save_image(
+        version = view_versions.save_image(
             db, chat_id, number, data, request.headers.get("content-type", "")
         )
     except view_versions.ImageError as exc:
         db.rollback()
         raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
-    return Response(status_code=204)
+    return {"has_image": version.image_type is not None}
 
 
 @router.get("/{chat_id}/view-versions/{number}/image")
