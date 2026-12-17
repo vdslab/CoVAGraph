@@ -2,7 +2,9 @@
 
 from typing import Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
+
+from app.core import admin
 
 
 class UserBase(BaseModel):
@@ -18,6 +20,12 @@ class User(UserBase):
     id: int
 
     model_config = ConfigDict(from_attributes=True)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def is_admin(self) -> bool:
+        """May read every chat at /admin (ADR 0075)."""
+        return admin.is_admin(self.username)
 
 
 class Token(BaseModel):

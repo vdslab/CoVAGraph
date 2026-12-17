@@ -255,6 +255,7 @@ def _turns(
                 "message_id": message.id,
                 "reply_message_id": reply.id if reply else None,
                 "user_message": message.content,
+                "reply": reply.content if reply else None,
                 "sent_at": _iso(message.created_at),
                 "reply_time": _iso(replied_at),
                 "reply_time_is_lower_bound": lower_bound,
