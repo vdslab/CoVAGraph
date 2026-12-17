@@ -68,6 +68,7 @@ async def apply(
     *,
     source: Literal["agent", "form"],
     active_network_id: int,
+    via: str | None = None,
     schemas: dict[str, dict] | None = None,
     session=None,
     queue=None,
@@ -99,7 +100,7 @@ async def apply(
 
         try:
             row = _lock_active(db, tuning_id, active_network_id)
-            _record(db, row, plan, results, visualization, source)
+            _record(db, row, plan, results, visualization, source, via)
         except Exception:
             db.rollback()
             raise
@@ -189,22 +190,23 @@ async def _run_pipeline(steps, network_id, session):
     return results, visualization if drawing.is_drawing(visualization) else None
 
 
-def _record(db, row, plan, results, visualization, source) -> None:
+def _record(db, row, plan, results, visualization, source, via=None) -> None:
     now = datetime.now(timezone.utc)
     if visualization is not None:
         chat = db.get(models.Chat, row.chat_id)
         if chat is not None:
             chat.visualization_state = visualization
 
+    entry = {
+        "changes": plan["changes"],
+        "source": source,
+        "summary": results[-1]["message"] if results else "",
+        "at": now.isoformat(),
+    }
+    if via is not None:
+        entry["via"] = via  # "webmcp": applied by a development agent (ADR 0076)
     history = list(row.history or [])
-    history.append(
-        {
-            "changes": plan["changes"],
-            "source": source,
-            "summary": results[-1]["message"] if results else "",
-            "at": now.isoformat(),
-        }
-    )
+    history.append(entry)
     row.history = history
     row.steps = plan["steps"]
     row.values = plan["values"]

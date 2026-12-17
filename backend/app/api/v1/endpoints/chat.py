@@ -493,6 +493,7 @@ async def apply_parameter_tuning(
             row,
             request.values,
             source="form",
+            via=request.sent_via,
             active_network_id=network_id,
             queue=await llm_service.get_event_queue(chat_id),
         )

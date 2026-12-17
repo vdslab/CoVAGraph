@@ -101,6 +101,29 @@ def test_a_typed_number_and_a_click_are_told_apart(db, chat):  # noqa: F811
     assert _send(db, chat, "次の依頼").meta_data is None
 
 
+def test_a_message_from_webmcp_is_marked(db, chat):  # noqa: F811
+    message = _send(db, chat, "色分けして", sent_via="webmcp")
+    assert message.meta_data == {"sent_via": "webmcp"}
+    question = present_question(chat.id, db, ONE_SELECT, {})["input_request"]
+    answer = _send(db, chat, "3", input_request_id=question["id"], sent_via="webmcp")
+    assert answer.meta_data["sent_via"] == "webmcp"
+    assert answer.meta_data["answer_channel"] == "typed_number"
+
+    _reply(db, chat)
+    record = records.chat_record(db, chat.id)
+    assert record["turns"][0]["sent_via"] == "webmcp"
+    assert records.summarize([record])["webmcp_turns"] == 2
+
+
+def test_a_webmcp_tuning_change_is_marked(db, studied):
+    row = db.query(models.ParameterTuning).filter_by(chat_id=studied.chat.id).one()
+    row.history = [{**row.history[0], "via": "webmcp"}, row.history[1]]
+    db.commit()
+    record = records.chat_record(db, studied.chat.id)
+    assert [c["sent_via"] for c in record["tuning_changes"]] == ["webmcp", None]
+    assert records.summarize([record])["webmcp_tuning_changes"] == 1
+
+
 def test_the_model_does_not_see_the_stored_record(db, chat):  # noqa: F811
     question = present_question(chat.id, db, ONE_SELECT, {})["input_request"]
     message = _send(db, chat, "3", input_request_id=question["id"])

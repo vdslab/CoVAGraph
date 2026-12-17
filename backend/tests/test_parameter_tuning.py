@@ -280,6 +280,33 @@ def _remote(*results):
 
 
 @pytest.mark.asyncio
+async def test_an_apply_from_webmcp_is_marked_in_the_history(db, chat):
+    """ADR 0076: the label is kept; a plain panel apply has none."""
+    panel = _offer(db, chat)[0]["parameter_tuning"]
+    row = db.get(models.ParameterTuning, panel["id"])
+    receipt = {"rendered": True, "network_id": chat.network_id}
+    with (
+        _remote(*[{"content": "Saved."}, receipt] * 2),
+        patch(
+            "app.services.network_service.build_visualization",
+            new_callable=AsyncMock,
+            return_value=dict(PAYLOAD),
+        ),
+    ):
+        for value, via in [(2.0, "webmcp"), (3.0, None)]:
+            await tuning.apply(
+                db,
+                row,
+                {f"{LOUVAIN}.resolution": value},
+                source="form",
+                active_network_id=chat.network_id,
+                via=via,
+            )
+    db.refresh(row)
+    assert [entry.get("via") for entry in row.history] == ["webmcp", None]
+
+
+@pytest.mark.asyncio
 async def test_form_apply_reruns_pipeline_draws_and_records_history(db, chat):
     panel = _offer(db, chat)[0]["parameter_tuning"]
     row = db.get(models.ParameterTuning, panel["id"])
