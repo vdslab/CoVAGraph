@@ -2,7 +2,7 @@
 
 - **状態**: 採用
 - **日付**: 2026-10-19
-- **関連**: [0022](./0022-evaluator-friction-journal.md)、[0025](./0025-normalized-token-usage.md)
+- **関連**: [0022](./0022-evaluator-friction-journal.md)、[0025](./0025-normalized-token-usage.md)、[0075](./0075-turn-record-and-admin-view.md)（同じイベントを切り詰めずにデータベースにも残す）
 
 ## 背景
 
