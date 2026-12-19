@@ -48,9 +48,9 @@ services:
       ALLOW_REGISTRATION: "false"
       NETWORKX_API_URL: http://networkx-api:8001
       LLM_PROVIDER: google
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-4-hydrogen}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-helium}
       CLAUDE_MODEL: claude-haiku-5-5
-      LLM_ALLOWED_MODELS: ${LLM_ALLOWED_MODELS-gemini-4-hydrogen,gemini-3.8-flash,claude-haiku-5-5,claude-sonnet-5-5}
+      LLM_ALLOWED_MODELS: ${LLM_ALLOWED_MODELS-gemini-helium,gemini-4-hydrogen,gemini-3.8-flash,claude-haiku-5-5,claude-sonnet-5-5}
       VERTEX_PROJECT_ID: ${VERTEX_PROJECT_ID:?Set VERTEX_PROJECT_ID}
       VERTEX_LOCATION: global
       GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/vertex

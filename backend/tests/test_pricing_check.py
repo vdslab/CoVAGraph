@@ -17,6 +17,13 @@ def _sku(description: str, usd_per_token: float) -> dict:
     }
 
 
+def test_helium_matches_vertex_standard_rates():
+    catalog = {"Gemini Helium": {"input": 1.5, "cached_input": 0.075, "output": 7.5}}
+    differences = compare(catalog, date(2026, 12, 19))
+    assert all(d.model != "gemini-helium" for d in differences)
+    assert any(d.model == "gemini-helium" for d in compare({}, date(2026, 12, 19)))
+
+
 def test_catalog_name_follows_the_billing_catalog():
     assert catalog_name("gemini-4-hydrogen") == "Gemini 4 Hydrogen"
     assert catalog_name("gemini-3.8-flash") == "Gemini 3.8 Flash"
