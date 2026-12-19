@@ -112,6 +112,7 @@ MODEL_PRICING: Dict[str, Tuple[Price, ...]] = {
     # applies.
     "gemini-4-argon": _GEMINI_4_PRO,
     "gemini-4-carbon": _GEMINI_4_PRO,
+    "gemini-helium": (Price(Rates(1.50, 7.50, cached_input=0.075)),),
     "gemini-4-hydrogen": (Price(Rates(1.50, 7.50, cached_input=0.075)),),
     "gemini-4-neon": (Price(Rates(3.00, 15.00, cached_input=0.15)),),
     "gemini-3.8-flash": _GEMINI_FLASH,

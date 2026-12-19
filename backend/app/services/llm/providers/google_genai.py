@@ -58,9 +58,9 @@ DEFAULT_VERTEX_LOCATION = "global"
 DEFAULT_THINKING_LEVEL = "medium"
 SUPPORTED_THINKING_LEVELS = {"minimal", "low", "medium", "high", "xhigh"}
 # Only these accept "minimal"; the others are sent "low" instead.
-MINIMAL_THINKING_MODELS = ("gemini-3.5-flash-lite",)
+MINIMAL_THINKING_MODELS = ("gemini-helium", "gemini-3.5-flash-lite")
 # Only these accept "xhigh"; the others are sent "high" instead.
-XHIGH_THINKING_MODELS = ("gemini-4-neon", "gemini-4-hydrogen")
+XHIGH_THINKING_MODELS = ("gemini-helium", "gemini-4-neon", "gemini-4-hydrogen")
 # Gemini 4 Argon can think for minutes before its first token; Google asks
 # for an HTTP timeout of at least 15 minutes (milliseconds here).
 HTTP_TIMEOUT_MS = 15 * 60 * 1000

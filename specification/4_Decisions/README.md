@@ -83,3 +83,4 @@
 | [0074](./0074-networkx-only-computation.md) | グラフの計算は NetworkX（nx-cugraph）に統一する | 採用 |
 | [0075](./0075-turn-record-and-admin-view.md) | ターンの記録をデータベースに残し、管理者が閲覧できるようにする | 採用 |
 | [0076](./0076-webmcp-debug-tools.md) | 開発用に、画面の操作を WebMCP のツールとして公開する | 採用 |
+| [0077](./0077-gemini-helium.md) | Gemini の既定モデルを Helium にする | 採用 |

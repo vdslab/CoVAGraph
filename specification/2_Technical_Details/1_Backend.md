@@ -503,6 +503,10 @@ Gemini の単価は、このアプリが実際に呼ぶ Vertex の global エン
 値上げの予告を表せないうえ、いつどの単価で記録したかを履歴に残すためである（ADR
 [0063](../4_Decisions/0063-vertex-pricing-and-hydrogen-default.md)）。
 
+Hydrogen と同じ標準単価で思考量の選択肢が広がるため、既定を Helium に移した。
+実験条件を維持できるよう、Hydrogen を指定した会話では引き続きその指定を尊重する
+（ADR [0077](../4_Decisions/0077-gemini-helium.md)）。
+
 ### 1.4.5. ネットワークの構造定義
 
 `networks` およびその属性テーブルの構造については **[4. データベーススキーマ仕様](./4_Database.md)** を参照。

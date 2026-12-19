@@ -27,8 +27,8 @@ def provider(monkeypatch):
         return GoogleGenAIProvider()
 
 
-def test_gemini_4_hydrogen_is_default_and_uses_native_thinking(provider):
-    assert provider.model_name == "gemini-4-hydrogen"
+def test_gemini_helium_is_default_and_uses_native_thinking(provider):
+    assert provider.model_name == "gemini-helium"
     assert provider.thinking_level == "medium"
     assert provider.supports_native_thinking is True
 
@@ -112,6 +112,11 @@ async def test_gemini_3_request_uses_thinking_level(provider):
 @pytest.mark.parametrize(
     "model, level, expected_level",
     [
+        ("gemini-helium", "minimal", "MINIMAL"),
+        ("gemini-helium", "low", "LOW"),
+        ("gemini-helium", "medium", "MEDIUM"),
+        ("gemini-helium", "high", "HIGH"),
+        ("gemini-helium", "xhigh", "XHIGH"),
         ("gemini-4-argon", "medium", "MEDIUM"),
         ("gemini-4-argon", "minimal", "LOW"),
         ("gemini-4-argon", "xhigh", "HIGH"),
