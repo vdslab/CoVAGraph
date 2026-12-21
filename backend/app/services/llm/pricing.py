@@ -144,6 +144,18 @@ MODEL_PRICING: Dict[str, Tuple[Price, ...]] = {
     "gpt-6-luna": (_openai(0.10, 0.50, 0.01, 0.75),),
 }
 
+# Open models on Vertex AI's managed API: standard online rates, checked on
+# 2026-12-22 (ADR 0080). gpt-oss has no cached rate.
+MODEL_PRICING.update(
+    {
+        "google/gemma-4-26b-a4b-it-maas": (
+            Price(Rates(0.15, 0.60, cached_input=0.015)),
+        ),
+        "openai/gpt-oss-120b-maas": (Price(Rates(0.09, 0.36)),),
+        "zai-org/glm-5.2-maas": (Price(Rates(1.40, 4.40, cached_input=0.14)),),
+    }
+)
+
 # LM Studio runs locally; its models cost nothing per token.
 FREE_PROVIDERS = {"lmstudio"}
 _FREE = Price(Rates(0.0, 0.0, cached_input=0.0, cache_write=0.0))

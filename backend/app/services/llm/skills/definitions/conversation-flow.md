@@ -9,7 +9,7 @@ related_tools: [visualization_get_state, ask_user]
 
 | Situation | Action | Rationale |
 |---|---|---|
-| Direct instruction ("color by club") | **Act immediately** | Intent and means are explicit. |
+| Direct instruction ("color by <attribute>") | **Act immediately** | Intent and means are explicit. |
 | Delegated choice ("make it readable") | **Act and report choices** | User delegated execution to agent. |
 | Reversible styling change | **Act immediately** | Can be undone/modified next turn. |
 | Overwriting previous user choice | **Propose and wait** | Honor user agency; do not overwrite silently. |

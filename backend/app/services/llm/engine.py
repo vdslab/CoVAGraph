@@ -2,6 +2,7 @@ import base64
 import json
 import logging
 import os
+from dataclasses import replace
 from typing import Any, AsyncIterator, Dict, List, Optional, Tuple
 
 from dotenv import load_dotenv
@@ -26,6 +27,7 @@ from .providers.types import (
 )
 from .tool_catalog import ToolCatalog, exposure_mode, tool_definition_bytes
 from .tool_executor import ToolExecutor, order_tool_calls
+from .tool_schema import compact_schema
 from .trace import NULL_TRACE, TurnTrace
 
 logger = get_logger(__name__)
@@ -742,7 +744,10 @@ class CoVAGraphAgent:
     def _tools_for_generation(
         self, catalog: ToolCatalog, turn_state: Dict[str, Any], iteration: int
     ) -> List[ToolDefinition]:
-        tools = catalog.active_tools(turn_state)
+        tools = [
+            replace(tool, parameters=compact_schema(tool.parameters))
+            for tool in catalog.active_tools(turn_state)
+        ]
         turn_state["presented_tool_names"] = {tool.name for tool in tools}
         definition_bytes = tool_definition_bytes(tools)
         turn_state["last_tool_definition_bytes"] = definition_bytes

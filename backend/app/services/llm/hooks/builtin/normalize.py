@@ -12,6 +12,7 @@ from typing import Any, Dict, Optional, Tuple
 
 from app.core.logging import get_logger
 
+from ...argument_repair import repair_arguments
 from ...local_tools import is_local_tool
 from .. import dbinfo
 from ..registry import hook
@@ -93,7 +94,7 @@ def resolve_attribute(
     return (None, known)
 
 
-@hook(HookEvent.PRE_TOOL, tools="*", priority=10, name="normalize_network_id")
+@hook(HookEvent.PRE_TOOL, tools="*", priority=12, name="normalize_network_id")
 def normalize_network_id(ctx: HookContext) -> Optional[ToolCallDecision]:
     """Default `network_id` to the chat's active network.
 
@@ -114,6 +115,25 @@ def normalize_network_id(ctx: HookContext) -> Optional[ToolCallDecision]:
     # No `reason`: this is invisible plumbing, not a correction the model needs
     # to report on. Surfacing it on every call would be pure noise.
     return ToolCallDecision.modify(args)
+
+
+@hook(HookEvent.PRE_TOOL, tools="*", priority=10, name="normalize_argument_types")
+def normalize_argument_types(ctx: HookContext) -> Optional[ToolCallDecision]:
+    """Read mistyped values (`"5"`, `"true"`, one value for a list) as declared.
+
+    Runs before the other normalizers, which expect declared types. Local tools
+    are skipped: they parse their own arguments.
+    """
+    catalog = ctx.turn_state.get("tool_catalog")
+    if catalog is None or is_local_tool(ctx.tool_name):
+        return None
+    definition = catalog.get(ctx.tool_name)
+    if definition is None:
+        return None
+    args, notes = repair_arguments(ctx.args, definition.parameters)
+    if not notes:
+        return None
+    return ToolCallDecision.modify(args, reason="; ".join(notes))
 
 
 @hook(HookEvent.PRE_TOOL, tools="*", priority=20, name="normalize_attribute_case")

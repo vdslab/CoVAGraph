@@ -86,3 +86,4 @@
 | [0077](./0077-gemini-helium.md) | Gemini の既定モデルを Helium にする | 採用 |
 | [0078](./0078-lean-sample.md) | Lean の定理参照を深さ別に比較する | 採用 |
 | [0079](./0079-dependency-analysis.md) | 依存関係を向きと到達可能性に分けて調べる | 採用 |
+| [0080](./0080-tool-calls-for-any-model.md) | どのモデルでも同じ分析ができるように、ツール呼び出しの受け方を揃える | 採用 |

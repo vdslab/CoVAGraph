@@ -75,7 +75,7 @@ def network_list_node_attributes(
     network_id: NetworkId,
 ) -> str:
     """
-    Lists all available node attributes in the network (e.g., 'degree_centrality', 'community', 'country').
+    Lists all available node attributes in the network (imported ones, and computed ones such as 'degree_centrality').
     Use this before coloring/sizing nodes to discover what attributes exist.
 
     Each entry carries `measurement`, how its values compare, which decides the

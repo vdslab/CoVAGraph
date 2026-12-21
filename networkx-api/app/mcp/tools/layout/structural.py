@@ -64,7 +64,7 @@ def layout_bipartite(
     Calculates a bipartite layout — two facing columns (or rows) of nodes.
 
     Use this when the graph divides into two kinds of node and the division is the
-    point: authors and papers, users and items, people and organizations. Edges run
+    point: users and items, people and organizations. Edges run
     between the two sides, so cross-side structure becomes easy to read.
 
     This does NOT verify that the graph is actually bipartite; it arranges the two

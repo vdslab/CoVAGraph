@@ -7,6 +7,7 @@ from typing import Dict, Optional, Tuple
 DEFAULT_GEMINI_MODEL = "gemini-helium"
 DEFAULT_CLAUDE_MODEL = "claude-opus-5-5"
 DEFAULT_OPENAI_MODEL = "gpt-5.6-sol"
+DEFAULT_VERTEX_OPEN_MODEL = "google/gemma-4-26b-a4b-it-maas"
 
 # Gemini models that are retired or retiring: model id -> (successor, first day
 # it is no longer served). Requests and prices switch to the successor from

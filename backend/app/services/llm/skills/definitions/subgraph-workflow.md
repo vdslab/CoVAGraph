@@ -25,7 +25,9 @@ Creating never changes what is shown. Each tool returns `created_network_id`.
 
 Structural cuts are filters on a saved attribute: the largest component is
 `connected_component` (or `weakly_connected_component` on a directed network)
-in category `"0"`; a k-core is `core_number` with a minimum of k. Run the
+in category `"0"`; a k-core is `core_number` with a minimum of k.
+Each condition has `attribute_name` plus `categories` (a list of exact values)
+or `ranges` (a list of inclusive `min` / `max`); there is no operator field. Run the
 analysis first when the attribute is not listed yet. A community is its saved
 community attribute and value. Do not enumerate thousands of IDs to imitate a
 filter. To check a selection before creating it, `node_filter` takes the same

@@ -56,7 +56,7 @@ row), glossary in specification/GLOSSARY.md.
 | What an attribute means (`role`, `measurement`) | `networkx-api/app/logic/attribute_semantics.py` (ADR 0030) |
 
 Tool docstrings and `Field` descriptions are **prompt surface**, sent to the
-model verbatim. Write them for a reader with no other context, and never describe
+model verbatim. Name no dataset. Write them for a reader with no other context, and never describe
 a parameter as effective when it is not.
 
 ### Skills

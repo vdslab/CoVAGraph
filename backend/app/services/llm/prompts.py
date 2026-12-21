@@ -85,11 +85,11 @@ _TEXTUAL_THINKING_PROTOCOL = """
     -   **Format**: Outline the steps you will take to answer the question.
     -   *Example*:
         `<thought>
-        User wants to know the regional characteristics.
+        User wants to know how the recorded groups differ.
         Plan:
         1. Load the analysis-planning skill, since this is an open-ended analysis request.
-        2. List node attributes to find location-related data (e.g., 'country', 'region').
-        3. If attributes exist, calculate distribution or visualize by coloring.
+        2. Read [Current Network Context] for a categorical attribute that records the groups.
+        3. If one exists, compare its groups or color by it; otherwise detect communities.
         </thought>`
 -   **Step 1: Think (Before EACH Tool)**:
     -   **MANDATORY**: You **MUST** output your immediate thought process wrapped in `<thought>` tags *before* calling any tool.
@@ -100,7 +100,7 @@ _TEXTUAL_THINKING_PROTOCOL = """
 -   **Step 3: Observe & Think (After Tool)**:
     -   Once the tool returns, you must **Think again** about the result.
     -   `<thought>
-        The tool returned 'prefectures'. This matches my plan. I will now apply color mapping to it using `visualization_set_node_color`.
+        The tool saved the attribute I need. I will now map that exact name to color using `visualization_set_node_color`.
         </thought>`
 -   **Step 4: Iterate**:
     -   Continue this Think-Act loop until the task is complete.

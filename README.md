@@ -73,7 +73,7 @@ docker compose up -d
 
 ### Backend
 - FastAPI (Python web framework)
-- Pluggable LLM providers: Google Gemini, Anthropic Claude, OpenAI, and LM Studio (local)
+- Pluggable LLM providers: Google Gemini, Anthropic Claude, OpenAI, open models on Vertex AI (Gemma, gpt-oss, GLM), and LM Studio (local)
 - SQLAlchemy (ORM)
 - PostgreSQL (Database)
 - NetworkX (Graph analysis)

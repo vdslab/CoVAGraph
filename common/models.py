@@ -447,7 +447,7 @@ class LlmUsage(Base):
     )
     provider = Column(
         String, nullable=False
-    )  # "google" | "anthropic" | "openai" | "lmstudio"
+    )  # "google" | "anthropic" | "openai" | "lmstudio" | "vertex-open"
     model = Column(String, nullable=False)  # e.g. "gemini-3.8-flash", "claude-opus-4-8"
     input_tokens = Column(Integer, nullable=False, default=0)
     output_tokens = Column(Integer, nullable=False, default=0)
