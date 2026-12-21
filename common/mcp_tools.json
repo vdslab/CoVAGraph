@@ -46,6 +46,10 @@
   "limit",
   "network_id"
  ],
+ "analysis_dag": [
+  "limit",
+  "network_id"
+ ],
  "analysis_degree_centrality": [
   "force_recompute",
   "network_id",
@@ -150,6 +154,12 @@
   "personalization",
   "tol",
   "weight"
+ ],
+ "analysis_reachability": [
+  "direction",
+  "limit",
+  "network_id",
+  "node_id"
  ],
  "analysis_shortest_path": [
   "method",
@@ -473,6 +483,9 @@
  "subgraph_suggest_reduction": [
   "network_id",
   "target_nodes"
+ ],
+ "subgraph_transitive_reduction": [
+  "network_id"
  ],
  "visualization_apply_layout": [
   "network_id"

@@ -23,6 +23,7 @@ from .suggest import (
 )
 from .backbone import (
     subgraph_edge_backbone,
+    subgraph_transitive_reduction,
 )
 
 __all__ = [
@@ -40,4 +41,5 @@ __all__ = [
     "network_select",
     "subgraph_suggest_reduction",
     "subgraph_edge_backbone",
+    "subgraph_transitive_reduction",
 ]
