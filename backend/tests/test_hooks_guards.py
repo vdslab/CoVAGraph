@@ -954,3 +954,22 @@ def test_known_arguments_and_open_schemas_pass():
     open_schema = {"type": "object", "properties": {}, "additionalProperties": True}
     assert _filter_call({"anything": 1}, schema=open_schema) is None
     assert _filter_call({"anything": 1}, schema={}) is None
+
+
+@pytest.mark.parametrize("args", [{"attribute": None}, {}, {"attribute": 7}])
+def test_presented_group_call_checked_before_mcp(args):
+    name = "analysis_group_connectivity"
+    schema = {
+        "type": "object",
+        "properties": {"attribute": {"type": "string"}},
+        "required": ["attribute"],
+    }
+    state = {}
+    ToolCatalog([ToolDefinition(name, "", schema)]).initialize_turn(state)
+    state["presented_tool_names"] = {name}
+    call = ctx(name, args, turn_state=state)
+    decision = guards.guard_tool_is_exposed(call)
+    assert decision and decision.action == "deny"
+    assert "attribute" in decision.reason
+    call.args = {"attribute": "namespace"}
+    assert guards.guard_tool_is_exposed(call) is None

@@ -95,6 +95,11 @@ async def tool_search(query: str, limit: int, offset: int, turn_state: dict) -> 
         "has_more": offset + len(page) < len(matches),
         "activation_note": ACTIVATION_NOTE,
     }
+    if page and not activated:
+        result["note"] = (
+            "All matches on this page are already active. Call the matching "
+            "tool directly in the next response instead of searching again."
+        )
     if not matches:
         result["similar_names"] = catalog.similar_names(query)
         result["note"] = NO_MATCH_NOTE

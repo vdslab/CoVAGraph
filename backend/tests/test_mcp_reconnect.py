@@ -107,3 +107,30 @@ async def test_an_oversized_result_is_not_reported_as_safe_to_retry():
                 await mcp_client.execute_tool("node_list", {}, session=session)
             assert fresh.calls == 0
             assert await mcp_client.execute_tool("layout_profile", {}, session=session)
+
+
+@pytest.mark.asyncio
+async def test_unknown_session_rejected_before_dispatch_is_retried_once():
+    from mcp.types import INVALID_REQUEST
+
+    expired = _Session(MCPError(INVALID_REQUEST, "Session not found"))
+    fresh = _Session()
+    scope, opened = _scopes(expired, fresh)
+    with patch.object(mcp_client, "session_scope", scope):
+        async with mcp_client.ResilientSession() as session:
+            assert await mcp_client.execute_tool("node_filter", {}, session=session)
+    assert opened == [expired, fresh]
+    assert expired.calls == fresh.calls == 1
+
+
+@pytest.mark.asyncio
+async def test_other_invalid_requests_are_not_retried():
+    from mcp.types import INVALID_REQUEST
+
+    live = _Session(MCPError(INVALID_REQUEST, "Malformed request"))
+    scope, opened = _scopes(live)
+    with patch.object(mcp_client, "session_scope", scope):
+        async with mcp_client.ResilientSession() as session:
+            with pytest.raises(MCPError, match="Malformed request"):
+                await mcp_client.execute_tool("node_filter", {}, session=session)
+    assert opened == [live]
