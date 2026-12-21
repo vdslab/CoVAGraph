@@ -38,6 +38,35 @@ DEPRECATED_TOOL_NAMES = frozenset(
 )
 
 
+def _requested_tools(text: str) -> set[str]:
+    """Expose narrow capabilities in compound requests, without invoking them.
+
+    Skills remain optional. A search about the metric can otherwise leave the
+    model with only highlight/redraw for the visual part of the same request.
+    """
+    requested = set()
+    if re.search(r"ノード(?:を|の|に)?色|colou?r(?: the)? nodes?\b|node colou?r", text):
+        requested.add("visualization_set_node_color")
+    if re.search(r"ノードの?(?:大きさ|サイズ)|size(?: the)? nodes?\b|node size", text):
+        requested.add("visualization_set_node_size")
+    if re.search(
+        r"所属が異なる|(?:グループ|派閥|コミュニティ)間|"
+        r"between (?:groups|clubs|communities)",
+        text,
+    ):
+        requested.add("analysis_group_connectivity")
+    if re.search(
+        r"(?<![入出])次数中心性|(?<!in-)(?<!out-)(?<!in )(?<!out )degree centrality",
+        text,
+    ):
+        requested.add("analysis_degree_centrality")
+    if re.search(r"人数|何人|参加者が最も多い|how many (?:people|participants)", text):
+        requested.add("node_get_neighbors")
+    if re.search(r"二部グラフ|bipartite layout", text):
+        requested.update(("layout_bipartite", "visualization_generate"))
+    return requested
+
+
 def exposure_mode() -> str:
     value = (os.getenv("TOOL_EXPOSURE_MODE") or "progressive").strip().lower()
     return value if value in {"progressive", "all"} else "progressive"
@@ -84,6 +113,8 @@ class ToolCatalog:
                 if word in self._by_name and word not in DEPRECATED_TOOL_NAMES
             )
             enabled.update(list(named)[:5])
+            requested = _requested_tools((turn_state.get("user_text") or "").lower())
+            enabled.update(requested.intersection(self._by_name))
         restored = {name for name in (restore or ()) if name in self._by_name}
         enabled |= restored
         turn_state["enabled_tool_names"] = enabled

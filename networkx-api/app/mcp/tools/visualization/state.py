@@ -22,6 +22,9 @@ def visualization_generate(
     """
     Renders the network on the user's canvas with its saved style configuration and returns a summary of the drawing.
 
+    Accepts only network_id. To color or size nodes by attribute, call
+    visualization_set_node_color or visualization_set_node_size directly.
+
     This is the tool to call whenever the display needs to be (re)drawn: after computing a
     layout with any `layout_*` tool, after editing graph data, or to recover the current
     view. It does NOT reset anything — the last saved layout, colors, sizes, and labels are

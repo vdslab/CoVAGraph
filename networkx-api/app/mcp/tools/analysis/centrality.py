@@ -48,7 +48,8 @@ def analysis_degree_centrality(
     """
     Calculates degree centrality for all nodes and saves as 'degree_centrality' attribute.
 
-    Degree centrality = fraction of other nodes each node is connected to.
+    Use normalized=False for raw counts such as attendance in a simple
+    bipartite graph. The default divides the count by (number of nodes - 1).
     Simple but effective: high-degree nodes are direct hubs.
     Saved attribute name: 'degree_centrality'
 
@@ -59,7 +60,12 @@ def analysis_degree_centrality(
         centrality.calculate_centrality(
             network_id, "degree", db, normalized=normalized, force=force_recompute
         )
-        return "Degree centrality calculated and saved as 'degree_centrality'."
+        units = "normalized score" if normalized else "raw degree count"
+        return (
+            f"Saved 'degree_centrality' ({units}). Rank with node_filter. "
+            "For a headcount on a simple undirected graph read the selected "
+            "node's degree with node_get_neighbors."
+        )
 
 
 @mcp.tool()
