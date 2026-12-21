@@ -85,3 +85,4 @@
 | [0076](./0076-webmcp-debug-tools.md) | 開発用に、画面の操作を WebMCP のツールとして公開する | 採用 |
 | [0077](./0077-gemini-helium.md) | Gemini の既定モデルを Helium にする | 採用 |
 | [0078](./0078-lean-sample.md) | Lean の定理参照を深さ別に比較する | 採用 |
+| [0079](./0079-dependency-analysis.md) | 依存関係を向きと到達可能性に分けて調べる | 採用 |
