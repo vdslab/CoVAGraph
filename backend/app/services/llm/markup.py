@@ -89,10 +89,16 @@ def sanitize_model_output(text: str) -> str:
     their wire protocol; convert it to the persisted Markdown directive here.
     """
     without_visualization_tags = _UNSUPPORTED_VISUALIZATION_TAG.sub("", text)
-    return _LEGACY_THOUGHT_BLOCK.sub(
-        lambda match: thought_block(match.group(1).strip()),
-        without_visualization_tags,
-    )
+
+    def as_block(match: re.Match[str]) -> str:
+        # A provider may send </thought>Answer without a newline. The closing
+        # fence must stand alone or Markdown treats the report as reasoning.
+        start, end = match.span()
+        before = "\n\n" if start and match.string[start - 1] != "\n" else ""
+        after = "\n\n" if match.string[end : end + 1] not in ("", "\n") else ""
+        return before + thought_block(match.group(1).strip()) + after
+
+    return _LEGACY_THOUGHT_BLOCK.sub(as_block, without_visualization_tags)
 
 
 _THOUGHT_DIRECTIVE_BLOCK = re.compile(r"(?m)^(:{3,})thought\b[\s\S]*?(?:^\1[ \t]*$|\Z)")

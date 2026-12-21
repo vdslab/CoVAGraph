@@ -973,3 +973,79 @@ def test_presented_group_call_checked_before_mcp(args):
     assert "attribute" in decision.reason
     call.args = {"attribute": "namespace"}
     assert guards.guard_tool_is_exposed(call) is None
+
+
+def test_generate_color_mapping_offers_the_correct_live_tool():
+    state = {}
+    catalog = ToolCatalog(
+        [
+            ToolDefinition(
+                "visualization_generate", "", {"properties": {"network_id": {}}}
+            ),
+            ToolDefinition("visualization_set_node_color", "", {}),
+        ]
+    )
+    catalog.initialize_turn(state)
+    call = ctx(
+        "visualization_generate",
+        {"network_id": 7, "color_mapping": {"node": {"attribute": "club"}}},
+        turn_state=state,
+    )
+    decision = guards.guard_unknown_arguments(call)
+    assert decision.action == "deny"
+    assert "visualization_set_node_color" in decision.reason
+    assert "scale_type" in decision.reason
+    assert "visualization_set_node_color" in catalog.active_names(state)
+    assert "color_mapping" in call.args
+
+
+def test_highlight_invalid_color_gives_concrete_recovery():
+    state = {}
+    name = "visualization_highlight"
+    schema = {
+        "properties": {"color": {"anyOf": [{"type": "string"}, {"type": "null"}]}}
+    }
+    ToolCatalog([ToolDefinition(name, "", schema)]).initialize_turn(state)
+    state["presented_tool_names"] = {name}
+    call = ctx(name, {"node_ids": ["Valjean"], "color": {}}, turn_state=state)
+    decision = guards.guard_tool_is_exposed(call)
+    assert decision.action == "deny"
+    assert "omit color" in decision.reason.lower()
+    assert "#" in decision.reason
+
+
+@pytest.mark.parametrize(
+    "bad_args, target",
+    [
+        (
+            {"color_mapping": {"edge": {"attribute": "category"}}},
+            "visualization_set_edge_color",
+        ),
+        (
+            {"size_mapping": {"attribute": "degree_centrality"}},
+            "visualization_set_node_size",
+        ),
+    ],
+)
+def test_redraw_recovery_only_exposes_relevant_live_setter(
+    monkeypatch, bad_args, target
+):
+    monkeypatch.setenv("TOOL_EXPOSURE_MODE", "progressive")
+    name = "visualization_generate"
+    state = {}
+    redraw = ToolDefinition(name, "", {"properties": {"network_id": {}}})
+    for live in (
+        [],
+        [
+            ToolDefinition(target, "", {}),
+            ToolDefinition("visualization_set_node_color", "", {}),
+        ],
+    ):
+        catalog = ToolCatalog([redraw, *live])
+        catalog.initialize_turn(state)
+        call = ctx(name, bad_args, turn_state=state)
+        decision = guards.guard_unknown_arguments(call)
+        assert decision.action == "deny"
+        assert call.args == bad_args
+        assert catalog.active_names(state) == ([target] if live else [])
+        assert (target in decision.reason) == bool(live)

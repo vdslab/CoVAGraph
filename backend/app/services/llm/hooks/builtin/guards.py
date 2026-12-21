@@ -65,12 +65,29 @@ def guard_tool_is_exposed(ctx: HookContext) -> Optional[ToolCallDecision]:
     if catalog is None or not catalog.names:
         return None
     if ctx.tool_name in presented:
-        from ...local_tools import is_local_tool
-
         definition = catalog.get(ctx.tool_name)
         if definition and not is_local_tool(ctx.tool_name):
             problem = _schema_problem(definition.parameters, ctx.args)
             if problem:
+                if ctx.tool_name == "visualization_highlight":
+                    active = catalog.active_names(ctx.turn_state)
+                    setters = [
+                        name
+                        for name in active
+                        if name
+                        in {
+                            "visualization_set_node_color",
+                            "visualization_set_node_size",
+                        }
+                    ]
+                    alternative = ", ".join(setters) or "skill_load('visual-encoding')"
+                    return ToolCallDecision.deny(
+                        f"Highlight did not run: {problem[:250]}. "
+                        "For selected nodes pass node_ids only, omit color to keep "
+                        "the current colors or pass one hex string such as #e15759. "
+                        "Omit unused options. For attribute-based color or size "
+                        f"use {alternative} instead of repeating highlight."
+                    )
                 return ToolCallDecision.deny(
                     f"'{ctx.tool_name}' did not run: {problem[:350]}. "
                     "Correct the arguments using the visible schema. Omit unused "
@@ -120,6 +137,30 @@ def guard_unknown_arguments(ctx: HookContext) -> Optional[ToolCallDecision]:
     unknown = sorted(name for name in ctx.args if name not in properties)
     if not unknown:
         return None
+    if ctx.tool_name == "visualization_generate":
+        targets = []
+        if "color_mapping" in unknown:
+            mapping = ctx.args["color_mapping"]
+            scopes = [
+                k
+                for k in ("node", "edge")
+                if isinstance(mapping, dict) and k in mapping
+            ]
+            targets.extend(
+                f"visualization_set_{key}_color" for key in scopes or ("node", "edge")
+            )
+        if "size_mapping" in unknown:
+            targets.append("visualization_set_node_size")
+        available = [name for name in targets if name in catalog.names]
+        if available:
+            catalog.activate(available, ctx.turn_state)
+            return ToolCallDecision.deny(
+                "visualization_generate only redraws saved styles. "
+                f"Unsupported: {', '.join(unknown)}. "
+                f"Nothing ran. In the next response use {', '.join(available)} "
+                "with attribute (and scale_type for color, CATEGORICAL for groups). "
+                "Style tools draw automatically. Do not repeat the redraw."
+            )
     hints = []
     for name in unknown:
         close = difflib.get_close_matches(name, list(properties), n=1)

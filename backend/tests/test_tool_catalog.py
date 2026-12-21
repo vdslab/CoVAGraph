@@ -307,3 +307,52 @@ def test_explicit_names_are_available_without_guessing_or_reviving_old_tools(
         "layout_multipartite",
         "visualization_generate",
     ]
+
+
+@pytest.mark.parametrize(
+    "request_text, expected",
+    [
+        (
+            "club 別にノードを色分けし、所属が異なるメンバー同士の"
+            "辺は全体の何本中何本か数えて。",
+            {"visualization_set_node_color", "analysis_group_connectivity"},
+        ),
+        (
+            "重みなしの次数中心性でノードの大きさを変えてください。",
+            {"visualization_set_node_size", "analysis_degree_centrality"},
+        ),
+        (
+            "Color nodes by club and count edges between groups",
+            {"visualization_set_node_color", "analysis_group_connectivity"},
+        ),
+        (
+            "Size nodes by degree centrality",
+            {"visualization_set_node_size", "analysis_degree_centrality"},
+        ),
+        ("ノード数とネットワークの大きさを教えて", set()),
+        ("辺を色分けして", set()),
+        ("入次数中心性と出次数中心性", set()),
+        (
+            "二部グラフで描画して参加者の人数も教えて",
+            {"layout_bipartite", "visualization_generate", "node_get_neighbors"},
+        ),
+    ],
+)
+def test_combined_visual_requests_start_with_relevant_tools(
+    monkeypatch, request_text, expected
+):
+    monkeypatch.setenv("TOOL_EXPOSURE_MODE", "progressive")
+    state = {"user_text": request_text}
+    names = [
+        "visualization_set_node_color",
+        "analysis_group_connectivity",
+        "layout_bipartite",
+        "node_get_neighbors",
+        "visualization_set_node_size",
+        "analysis_degree_centrality",
+        "visualization_generate",
+        "visualization_highlight",
+    ]
+    catalog = ToolCatalog(tool(name) for name in names)
+    catalog.initialize_turn(state)
+    assert set(catalog.active_names(state)) == expected
