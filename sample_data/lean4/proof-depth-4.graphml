@@ -1,0 +1,119 @@
+<?xml version='1.0' encoding='utf-8'?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+  <key id="d4" for="node" attr.name="layer" attr.type="long" />
+  <key id="d3" for="node" attr.name="hops" attr.type="long" />
+  <key id="d2" for="node" attr.name="namespace" attr.type="string" />
+  <key id="d1" for="node" attr.name="module" attr.type="string" />
+  <key id="d0" for="node" attr.name="label" attr.type="string" />
+  <graph edgedefault="directed">
+    <node id="Sample.main">
+      <data key="d0">Sample.main</data>
+      <data key="d1">Examples</data>
+      <data key="d2">Sample</data>
+      <data key="d3">0</data>
+      <data key="d4">0</data>
+    </node>
+    <node id="Sample.Double.reverseSum">
+      <data key="d0">Sample.Double.reverseSum</data>
+      <data key="d1">Examples</data>
+      <data key="d2">Sample.Double</data>
+      <data key="d3">1</data>
+      <data key="d4">1</data>
+    </node>
+    <node id="Sample.Addition.commute">
+      <data key="d0">Sample.Addition.commute</data>
+      <data key="d1">Examples</data>
+      <data key="d2">Sample.Addition</data>
+      <data key="d3">1</data>
+      <data key="d4">4</data>
+    </node>
+    <node id="Eq.trans">
+      <data key="d0">Eq.trans</data>
+      <data key="d1">Init.Prelude</data>
+      <data key="d2">Eq</data>
+      <data key="d3">2</data>
+      <data key="d4">5</data>
+    </node>
+    <node id="Sample.Double.symmetric">
+      <data key="d0">Sample.Double.symmetric</data>
+      <data key="d1">Examples</data>
+      <data key="d2">Sample.Double</data>
+      <data key="d3">2</data>
+      <data key="d4">2</data>
+    </node>
+    <node id="Sample.Double.distribute">
+      <data key="d0">Sample.Double.distribute</data>
+      <data key="d1">Examples</data>
+      <data key="d2">Sample.Double</data>
+      <data key="d3">2</data>
+      <data key="d4">2</data>
+    </node>
+    <node id="Eq.symm">
+      <data key="d0">Eq.symm</data>
+      <data key="d1">Init.Prelude</data>
+      <data key="d2">Eq</data>
+      <data key="d3">2</data>
+      <data key="d4">5</data>
+    </node>
+    <node id="Sample.Addition.zeroLeft">
+      <data key="d0">Sample.Addition.zeroLeft</data>
+      <data key="d1">Examples</data>
+      <data key="d2">Sample.Addition</data>
+      <data key="d3">2</data>
+      <data key="d4">5</data>
+    </node>
+    <node id="congrArg">
+      <data key="d0">congrArg</data>
+      <data key="d1">Init.Prelude</data>
+      <data key="d2">_root_</data>
+      <data key="d3">2</data>
+      <data key="d4">6</data>
+    </node>
+    <node id="Sample.Addition.succLeft">
+      <data key="d0">Sample.Addition.succLeft</data>
+      <data key="d1">Examples</data>
+      <data key="d2">Sample.Addition</data>
+      <data key="d3">2</data>
+      <data key="d4">5</data>
+    </node>
+    <node id="Sample.Addition.associate">
+      <data key="d0">Sample.Addition.associate</data>
+      <data key="d1">Examples</data>
+      <data key="d2">Sample.Addition</data>
+      <data key="d3">3</data>
+      <data key="d4">4</data>
+    </node>
+    <node id="Sample.Addition.swap">
+      <data key="d0">Sample.Addition.swap</data>
+      <data key="d1">Examples</data>
+      <data key="d2">Sample.Addition</data>
+      <data key="d3">3</data>
+      <data key="d4">3</data>
+    </node>
+    <edge source="Sample.main" target="Sample.Double.reverseSum" />
+    <edge source="Sample.main" target="Sample.Addition.commute" />
+    <edge source="Sample.Double.reverseSum" target="Eq.trans" />
+    <edge source="Sample.Double.reverseSum" target="Sample.Double.symmetric" />
+    <edge source="Sample.Double.reverseSum" target="Sample.Double.distribute" />
+    <edge source="Sample.Addition.commute" target="Eq.symm" />
+    <edge source="Sample.Addition.commute" target="Sample.Addition.zeroLeft" />
+    <edge source="Sample.Addition.commute" target="Eq.trans" />
+    <edge source="Sample.Addition.commute" target="congrArg" />
+    <edge source="Sample.Addition.commute" target="Sample.Addition.succLeft" />
+    <edge source="Sample.Double.symmetric" target="congrArg" />
+    <edge source="Sample.Double.symmetric" target="Sample.Addition.commute" />
+    <edge source="Sample.Double.distribute" target="Eq.trans" />
+    <edge source="Sample.Double.distribute" target="Sample.Addition.associate" />
+    <edge source="Sample.Double.distribute" target="congrArg" />
+    <edge source="Sample.Double.distribute" target="Sample.Addition.swap" />
+    <edge source="Sample.Double.distribute" target="Eq.symm" />
+    <edge source="Sample.Addition.zeroLeft" target="congrArg" />
+    <edge source="Sample.Addition.succLeft" target="congrArg" />
+    <edge source="Sample.Addition.associate" target="congrArg" />
+    <edge source="Sample.Addition.swap" target="Eq.trans" />
+    <edge source="Sample.Addition.swap" target="Eq.symm" />
+    <edge source="Sample.Addition.swap" target="Sample.Addition.associate" />
+    <edge source="Sample.Addition.swap" target="congrArg" />
+    <edge source="Sample.Addition.swap" target="Sample.Addition.commute" />
+  </graph>
+</graphml>
