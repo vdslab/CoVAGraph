@@ -1,28 +1,31 @@
-"""Export theorem-to-theorem references from Lean Graph as directed GraphML."""
+"""Compile Lean proofs, traverse theorem bodies and export directed GraphML."""
 
 import argparse
-import hashlib
 import json
+import subprocess
 from pathlib import Path
-from urllib.request import urlopen
 
 import networkx as nx
 
-REV = "12fe82c12a41a827265bac725351cade3511d28a"
-URL = f"https://raw.githubusercontent.com/patrik-cihal/lean-graph/{REV}/static/fermatLastTheoremFour.json"
-SHA256 = "30812795224f139adf7826ad03cb6f08a9870905e75c0f819826dcb9831a063c"
+HERE = Path(__file__).resolve().parent
 
 
 def sample(records, root, depth):
     graph = nx.DiGraph()
     for row in records:
-        if row["constCategory"] == "Theorem":
-            name = row["name"]
-            graph.add_node(name, label=name, namespace=name.rpartition(".")[0] or "_root_")
+        name = row["name"]
+        graph.add_node(
+            name,
+            label=name,
+            module=row["module"],
+            namespace=name.rpartition(".")[0] or "_root_",
+        )
     for row in records:
         source = row["name"]
         if source in graph:
-            graph.add_edges_from((source, ref) for ref in row["references"] if ref in graph)
+            graph.add_edges_from(
+                (source, ref) for ref in row["references"] if ref in graph
+            )
     if root not in graph or depth < 0:
         raise ValueError("Expected a theorem in the input and a nonnegative depth")
     hops = nx.single_source_shortest_path_length(graph, root, cutoff=depth)
@@ -36,23 +39,34 @@ def sample(records, root, depth):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, help="Local Lean Graph JSON instead of the pinned example")
-    parser.add_argument("--root", default="fermatLastTheoremFour")
-    parser.add_argument("--depth", nargs="+", type=int, default=[2, 4])
-    parser.add_argument("--out", type=Path, default=Path(__file__).parent)
+    parser.add_argument("--project", type=Path, default=HERE)
+    parser.add_argument("--module", default="Examples")
+    parser.add_argument("--root", default="Sample.main")
+    parser.add_argument("--depth", type=int, nargs="+", default=[2, 4])
+    parser.add_argument("--out", type=Path, default=HERE)
     args = parser.parse_args()
-    if args.source:
-        data = args.source.read_bytes()
-    else:
-        with urlopen(URL, timeout=30) as response:
-            data = response.read()
-        if hashlib.sha256(data).hexdigest() != SHA256:
-            raise ValueError("Unexpected Lean Graph sample checksum")
-    records = json.loads(data)
+    if min(args.depth) < 0:
+        parser.error("depth must be nonnegative")
+    subprocess.run(["lake", "build", args.module], cwd=args.project, check=True)
+    records = json.loads(
+        subprocess.check_output(
+            [
+                "lake",
+                "env",
+                "lean",
+                "--run",
+                str(HERE / "Extractor.lean"),
+                args.module,
+                args.root,
+                str(max(args.depth)),
+            ],
+            cwd=args.project,
+        )
+    )
     args.out.mkdir(parents=True, exist_ok=True)
     for depth in args.depth:
         graph = sample(records, args.root, depth)
-        path = args.out / f"lean-depth-{depth}.graphml"
+        path = args.out / f"proof-depth-{depth}.graphml"
         nx.write_graphml(graph, path)
         print(path, graph)
 

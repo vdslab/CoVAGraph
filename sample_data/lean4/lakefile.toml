@@ -1,0 +1,5 @@
+name = "proofSample"
+defaultTargets = ["Examples"]
+
+[[lean_lib]]
+name = "Examples"
