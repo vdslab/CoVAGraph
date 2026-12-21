@@ -278,6 +278,32 @@ async def test_activation_payloads_report_everything_callable(monkeypatch):
     assert first["activated_tools"] == ["analysis_alpha"]
 
     second = await local_tools.tool_search("analysis_alpha", 5, 0, state)
+    assert "already active" in second["note"]
     assert second["activated_tools"] == []
     assert "analysis_alpha" in second["active_tools"]
     assert "rest of this turn" in second["activation_note"]
+
+
+def test_explicit_names_are_available_without_guessing_or_reviving_old_tools(
+    monkeypatch,
+):
+    monkeypatch.setenv("TOOL_EXPOSURE_MODE", "progressive")
+    catalog = ToolCatalog(
+        [
+            tool("analysis_dag"),
+            tool("layout_multipartite"),
+            tool("analysis_hits"),
+            tool("network_select"),
+            tool("visualization_generate"),
+        ]
+    )
+    state = {
+        "user_text": "analysis_dagで layout_multipartite、visualization_generate。"
+        "network_select xanalysis_hits"
+    }
+    catalog.initialize_turn(state)
+    assert catalog.active_names(state) == [
+        "analysis_dag",
+        "layout_multipartite",
+        "visualization_generate",
+    ]

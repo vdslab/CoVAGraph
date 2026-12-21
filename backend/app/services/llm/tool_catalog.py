@@ -75,6 +75,15 @@ class ToolCatalog:
             enabled = set(self._by_name)
         else:
             enabled = {name for name in INITIAL_TOOL_NAMES if name in self._by_name}
+            # Explicit requests can use Japanese particles next to a tool name.
+            # Only expose live, exact names; this never invokes the tool.
+            words = re.findall(r"[A-Za-z0-9_]+", turn_state.get("user_text") or "")
+            named = dict.fromkeys(
+                word
+                for word in words
+                if word in self._by_name and word not in DEPRECATED_TOOL_NAMES
+            )
+            enabled.update(list(named)[:5])
         restored = {name for name in (restore or ()) if name in self._by_name}
         enabled |= restored
         turn_state["enabled_tool_names"] = enabled

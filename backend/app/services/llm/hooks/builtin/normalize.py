@@ -31,6 +31,7 @@ NODE_ATTRIBUTE_TOOLS = {
     "subgraph_community",
     "subgraph_extract_filter",
     "analysis_assortativity",
+    "analysis_group_connectivity",
     "layout_bipartite",
     "layout_multipartite",
 }

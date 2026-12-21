@@ -9,7 +9,7 @@ import httpx2
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from mcp.shared.exceptions import MCPError
-from mcp.types import CONNECTION_CLOSED
+from mcp.types import CONNECTION_CLOSED, INVALID_REQUEST
 
 from app.core.logging import get_logger
 from app.core.networkx_api import NETWORKX_API_URL
@@ -274,7 +274,14 @@ class ResilientSession:
         try:
             return await operation(self.session)
         except Exception as e:
-            if not _is_connection_error(e):
+            # The Streamable HTTP manager rejects expired session IDs before
+            # dispatch. A general INVALID_REQUEST or a mid-call loss is different.
+            rejected = (
+                isinstance(e, MCPError)
+                and e.error.code == INVALID_REQUEST
+                and e.error.message == "Session not found"
+            )
+            if not rejected and not _is_connection_error(e):
                 raise
             # The write side was already closed: the request never left.
             never_sent = isinstance(e, anyio.ClosedResourceError)
@@ -283,7 +290,7 @@ class ResilientSession:
             await self._connect()
             if _is_oversized_result(e):
                 raise ToolResultTooLarge(label) from e
-            if never_sent:
+            if never_sent or rejected:
                 return await operation(self.session)
             raise ToolConnectionLost(label) from e
 

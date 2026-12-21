@@ -51,7 +51,7 @@ def _schema_problem(schema: Dict[str, Any], args: Dict[str, Any]) -> Optional[st
 
 @hook(HookEvent.PRE_TOOL, tools="*", priority=40, name="guard_tool_is_exposed")
 def guard_tool_is_exposed(ctx: HookContext) -> Optional[ToolCallDecision]:
-    """Check calls to tools that were absent from this model request.
+    """Check normalized MCP arguments before dispatch, even for visible tools.
 
     A well-formed call to a real tool runs, and the tool stays exposed: making
     the model search for a tool it already called correctly cost a round each
@@ -59,10 +59,23 @@ def guard_tool_is_exposed(ctx: HookContext) -> Optional[ToolCallDecision]:
     not fit the tool's schema is deferred, since the model never saw it.
     """
     presented = ctx.turn_state.get("presented_tool_names")
-    if presented is None or ctx.tool_name in presented:
+    if presented is None:
         return None
     catalog = ctx.turn_state.get("tool_catalog")
     if catalog is None or not catalog.names:
+        return None
+    if ctx.tool_name in presented:
+        from ...local_tools import is_local_tool
+
+        definition = catalog.get(ctx.tool_name)
+        if definition and not is_local_tool(ctx.tool_name):
+            problem = _schema_problem(definition.parameters, ctx.args)
+            if problem:
+                return ToolCallDecision.deny(
+                    f"'{ctx.tool_name}' did not run: {problem[:350]}. "
+                    "Correct the arguments using the visible schema. Omit unused "
+                    "optional arguments. Never guess a missing attribute."
+                )
         return None
     # Deprecated tools are hidden from tool_search; never expose one by name.
     if ctx.tool_name in catalog.names and ctx.tool_name not in DEPRECATED_TOOL_NAMES:
