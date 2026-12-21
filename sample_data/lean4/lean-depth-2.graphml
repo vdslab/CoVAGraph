@@ -1,0 +1,474 @@
+<?xml version='1.0' encoding='utf-8'?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd"><key id="d3" for="node" attr.name="layer" attr.type="long"/>
+<key id="d2" for="node" attr.name="hops" attr.type="long"/>
+<key id="d1" for="node" attr.name="namespace" attr.type="string"/>
+<key id="d0" for="node" attr.name="label" attr.type="string"/>
+<graph edgedefault="directed"><node id="Nat.cast_one">
+  <data key="d0">Nat.cast_one</data>
+  <data key="d1">Nat</data>
+  <data key="d2">2</data>
+  <data key="d3">4</data>
+</node>
+<node id="List.TFAE.out">
+  <data key="d0">List.TFAE.out</data>
+  <data key="d1">List.TFAE</data>
+  <data key="d2">2</data>
+  <data key="d3">2</data>
+</node>
+<node id="Mathlib.Tactic.Ring.mul_zero">
+  <data key="d0">Mathlib.Tactic.Ring.mul_zero</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Tactic.Ring.add_mul">
+  <data key="d0">Mathlib.Tactic.Ring.add_mul</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Tactic.Ring.zero_mul">
+  <data key="d0">Mathlib.Tactic.Ring.zero_mul</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">3</data>
+</node>
+<node id="fermatLastTheoremFour">
+  <data key="d0">fermatLastTheoremFour</data>
+  <data key="d1">_root_</data>
+  <data key="d2">0</data>
+  <data key="d3">0</data>
+</node>
+<node id="fermatLastTheoremWith_nat_int_rat_tfae">
+  <data key="d0">fermatLastTheoremWith_nat_int_rat_tfae</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">2</data>
+</node>
+<node id="pow_one">
+  <data key="d0">pow_one</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">4</data>
+</node>
+<node id="congrArg">
+  <data key="d0">congrArg</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">5</data>
+</node>
+<node id="Mathlib.Tactic.Ring.mul_pow">
+  <data key="d0">Mathlib.Tactic.Ring.mul_pow</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">3</data>
+</node>
+<node id="mul_one">
+  <data key="d0">mul_one</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">6</data>
+</node>
+<node id="Eq.symm">
+  <data key="d0">Eq.symm</data>
+  <data key="d1">Eq</data>
+  <data key="d2">2</data>
+  <data key="d3">6</data>
+</node>
+<node id="Mathlib.Tactic.Ring.single_pow">
+  <data key="d0">Mathlib.Tactic.Ring.single_pow</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Tactic.Ring.one_mul">
+  <data key="d0">Mathlib.Tactic.Ring.one_mul</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">3</data>
+</node>
+<node id="of_eq_true">
+  <data key="d0">of_eq_true</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">5</data>
+</node>
+<node id="Mathlib.Tactic.Ring.pow_congr">
+  <data key="d0">Mathlib.Tactic.Ring.pow_congr</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Tactic.Ring.one_pow">
+  <data key="d0">Mathlib.Tactic.Ring.one_pow</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">3</data>
+</node>
+<node id="mul_assoc">
+  <data key="d0">mul_assoc</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">6</data>
+</node>
+<node id="Mathlib.Meta.NormNum.IsNat.of_raw">
+  <data key="d0">Mathlib.Meta.NormNum.IsNat.of_raw</data>
+  <data key="d1">Mathlib.Meta.NormNum.IsNat</data>
+  <data key="d2">1</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Tactic.Ring.mul_add">
+  <data key="d0">Mathlib.Tactic.Ring.mul_add</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">3</data>
+</node>
+<node id="add_zero">
+  <data key="d0">add_zero</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">4</data>
+</node>
+<node id="Mathlib.Meta.NormNum.IsNat.to_raw_eq">
+  <data key="d0">Mathlib.Meta.NormNum.IsNat.to_raw_eq</data>
+  <data key="d1">Mathlib.Meta.NormNum.IsNat</data>
+  <data key="d2">1</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Tactic.Ring.mul_pf_left">
+  <data key="d0">Mathlib.Tactic.Ring.mul_pf_left</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">3</data>
+</node>
+<node id="one_mul">
+  <data key="d0">one_mul</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">5</data>
+</node>
+<node id="Eq.trans">
+  <data key="d0">Eq.trans</data>
+  <data key="d1">Eq</data>
+  <data key="d2">2</data>
+  <data key="d3">5</data>
+</node>
+<node id="Fermat42.not_minimal">
+  <data key="d0">Fermat42.not_minimal</data>
+  <data key="d1">Fermat42</data>
+  <data key="d2">2</data>
+  <data key="d3">2</data>
+</node>
+<node id="Mathlib.Tactic.Ring.add_pf_add_zero">
+  <data key="d0">Mathlib.Tactic.Ring.add_pf_add_zero</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Meta.NormNum.isNat_mul">
+  <data key="d0">Mathlib.Meta.NormNum.isNat_mul</data>
+  <data key="d1">Mathlib.Meta.NormNum</data>
+  <data key="d2">1</data>
+  <data key="d3">3</data>
+</node>
+<node id="pow_zero">
+  <data key="d0">pow_zero</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">6</data>
+</node>
+<node id="Mathlib.Tactic.Ring.of_eq">
+  <data key="d0">Mathlib.Tactic.Ring.of_eq</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">3</data>
+</node>
+<node id="one_pow">
+  <data key="d0">one_pow</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">4</data>
+</node>
+<node id="pow_mul">
+  <data key="d0">pow_mul</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">4</data>
+</node>
+<node id="fermatLastTheoremFor_iff_int">
+  <data key="d0">fermatLastTheoremFor_iff_int</data>
+  <data key="d1">_root_</data>
+  <data key="d2">1</data>
+  <data key="d3">1</data>
+</node>
+<node id="Mathlib.Tactic.Ring.pow_zero">
+  <data key="d0">Mathlib.Tactic.Ring.pow_zero</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Tactic.Ring.atom_pf">
+  <data key="d0">Mathlib.Tactic.Ring.atom_pf</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">3</data>
+</node>
+<node id="not_fermat_42">
+  <data key="d0">not_fermat_42</data>
+  <data key="d1">_root_</data>
+  <data key="d2">1</data>
+  <data key="d3">1</data>
+</node>
+<node id="congr">
+  <data key="d0">congr</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">5</data>
+</node>
+<node id="mul_pow">
+  <data key="d0">mul_pow</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">4</data>
+</node>
+<node id="Fermat42.exists_pos_odd_minimal">
+  <data key="d0">Fermat42.exists_pos_odd_minimal</data>
+  <data key="d1">Fermat42</data>
+  <data key="d2">2</data>
+  <data key="d3">2</data>
+</node>
+<node id="mul_add">
+  <data key="d0">mul_add</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">5</data>
+</node>
+<node id="add_mul">
+  <data key="d0">add_mul</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">4</data>
+</node>
+<node id="Mathlib.Tactic.Ring.pow_add">
+  <data key="d0">Mathlib.Tactic.Ring.pow_add</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Meta.NormNum.isNat_ofNat">
+  <data key="d0">Mathlib.Meta.NormNum.isNat_ofNat</data>
+  <data key="d1">Mathlib.Meta.NormNum</data>
+  <data key="d2">1</data>
+  <data key="d3">3</data>
+</node>
+<node id="pow_add">
+  <data key="d0">pow_add</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">5</data>
+</node>
+<node id="Nat.cast_mul">
+  <data key="d0">Nat.cast_mul</data>
+  <data key="d1">Nat</data>
+  <data key="d2">2</data>
+  <data key="d3">4</data>
+</node>
+<node id="eq_self">
+  <data key="d0">eq_self</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">5</data>
+</node>
+<node id="Mathlib.Tactic.Ring.cast_pos">
+  <data key="d0">Mathlib.Tactic.Ring.cast_pos</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">3</data>
+</node>
+<node id="congrFun">
+  <data key="d0">congrFun</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">5</data>
+</node>
+<edge source="Mathlib.Tactic.Ring.mul_zero" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.mul_zero" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.mul_zero" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.mul_zero" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.mul_zero" target="congrFun"/>
+<edge source="Mathlib.Tactic.Ring.add_mul" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.add_mul" target="add_mul"/>
+<edge source="Mathlib.Tactic.Ring.add_mul" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.add_mul" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.add_mul" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.add_mul" target="congrFun"/>
+<edge source="Mathlib.Tactic.Ring.zero_mul" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.zero_mul" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.zero_mul" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.zero_mul" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.zero_mul" target="congrFun"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.one_pow"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Meta.NormNum.IsNat.of_raw"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.pow_zero"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.pow_add"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.pow_congr"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Meta.NormNum.IsNat.to_raw_eq"/>
+<edge source="fermatLastTheoremFour" target="not_fermat_42"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.mul_pf_left"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.mul_pow"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.mul_add"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.cast_pos"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.single_pow"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Meta.NormNum.isNat_ofNat"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Meta.NormNum.isNat_mul"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.add_pf_add_zero"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.mul_zero"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.zero_mul"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.of_eq"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.one_mul"/>
+<edge source="fermatLastTheoremFour" target="fermatLastTheoremFor_iff_int"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.add_mul"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.atom_pf"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="congr"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="congrFun"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Eq.trans"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="of_eq_true"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="mul_one"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="eq_self"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="congrArg"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="one_mul"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Eq.symm"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Mathlib.Meta.NormNum.isNat_ofNat"/>
+<edge source="pow_one" target="pow_zero"/>
+<edge source="pow_one" target="mul_one"/>
+<edge source="Mathlib.Tactic.Ring.mul_pow" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.mul_pow" target="mul_pow"/>
+<edge source="Mathlib.Tactic.Ring.mul_pow" target="pow_mul"/>
+<edge source="Mathlib.Tactic.Ring.mul_pow" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.mul_pow" target="congr"/>
+<edge source="Mathlib.Tactic.Ring.mul_pow" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.mul_pow" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.mul_pow" target="congrFun"/>
+<edge source="Mathlib.Tactic.Ring.single_pow" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.single_pow" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.single_pow" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.single_pow" target="congr"/>
+<edge source="Mathlib.Tactic.Ring.single_pow" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.single_pow" target="add_zero"/>
+<edge source="Mathlib.Tactic.Ring.single_pow" target="congrFun"/>
+<edge source="Mathlib.Tactic.Ring.one_mul" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.one_mul" target="one_mul"/>
+<edge source="Mathlib.Tactic.Ring.one_mul" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.one_mul" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.one_mul" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.one_mul" target="Nat.cast_one"/>
+<edge source="Mathlib.Tactic.Ring.one_mul" target="congrFun"/>
+<edge source="of_eq_true" target="Eq.symm"/>
+<edge source="Mathlib.Tactic.Ring.pow_congr" target="Eq.symm"/>
+<edge source="Mathlib.Tactic.Ring.one_pow" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.one_pow" target="one_pow"/>
+<edge source="Mathlib.Tactic.Ring.one_pow" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.one_pow" target="congr"/>
+<edge source="Mathlib.Tactic.Ring.one_pow" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.one_pow" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.one_pow" target="Nat.cast_one"/>
+<edge source="Mathlib.Tactic.Ring.one_pow" target="congrFun"/>
+<edge source="Mathlib.Tactic.Ring.mul_add" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.mul_add" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.mul_add" target="mul_add"/>
+<edge source="Mathlib.Tactic.Ring.mul_add" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.mul_add" target="congr"/>
+<edge source="Mathlib.Tactic.Ring.mul_add" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.mul_add" target="add_zero"/>
+<edge source="Mathlib.Tactic.Ring.mul_add" target="congrFun"/>
+<edge source="Mathlib.Tactic.Ring.mul_pf_left" target="mul_assoc"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.pow_zero"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Meta.NormNum.IsNat.to_raw_eq"/>
+<edge source="Fermat42.not_minimal" target="congrFun"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.mul_pf_left"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.mul_pow"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.mul_add"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Meta.NormNum.isNat_mul"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.zero_mul"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.one_mul"/>
+<edge source="Fermat42.not_minimal" target="Eq.trans"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.mul_zero"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.of_eq"/>
+<edge source="Fermat42.not_minimal" target="of_eq_true"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.pow_congr"/>
+<edge source="Fermat42.not_minimal" target="eq_self"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.one_pow"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Meta.NormNum.IsNat.of_raw"/>
+<edge source="Fermat42.not_minimal" target="mul_assoc"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.pow_add"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.cast_pos"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.add_mul"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.atom_pf"/>
+<edge source="Fermat42.not_minimal" target="congrArg"/>
+<edge source="Fermat42.not_minimal" target="Eq.symm"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.single_pow"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Meta.NormNum.isNat_ofNat"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.add_pf_add_zero"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_zero" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_zero" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_zero" target="add_zero"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_zero" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_zero" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_zero" target="congrFun"/>
+<edge source="Mathlib.Meta.NormNum.isNat_mul" target="Nat.cast_mul"/>
+<edge source="Mathlib.Meta.NormNum.isNat_mul" target="Eq.symm"/>
+<edge source="Mathlib.Tactic.Ring.of_eq" target="Eq.symm"/>
+<edge source="one_pow" target="pow_zero"/>
+<edge source="one_pow" target="one_mul"/>
+<edge source="pow_mul" target="pow_zero"/>
+<edge source="pow_mul" target="pow_add"/>
+<edge source="fermatLastTheoremFor_iff_int" target="fermatLastTheoremWith_nat_int_rat_tfae"/>
+<edge source="fermatLastTheoremFor_iff_int" target="List.TFAE.out"/>
+<edge source="Mathlib.Tactic.Ring.pow_zero" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.pow_zero" target="Nat.cast_one"/>
+<edge source="Mathlib.Tactic.Ring.pow_zero" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.pow_zero" target="pow_zero"/>
+<edge source="Mathlib.Tactic.Ring.pow_zero" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.pow_zero" target="congr"/>
+<edge source="Mathlib.Tactic.Ring.pow_zero" target="add_zero"/>
+<edge source="Mathlib.Tactic.Ring.pow_zero" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.pow_zero" target="congrFun"/>
+<edge source="Mathlib.Tactic.Ring.atom_pf" target="pow_one"/>
+<edge source="Mathlib.Tactic.Ring.atom_pf" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.atom_pf" target="Nat.cast_one"/>
+<edge source="Mathlib.Tactic.Ring.atom_pf" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.atom_pf" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.atom_pf" target="congr"/>
+<edge source="Mathlib.Tactic.Ring.atom_pf" target="mul_one"/>
+<edge source="Mathlib.Tactic.Ring.atom_pf" target="add_zero"/>
+<edge source="Mathlib.Tactic.Ring.atom_pf" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.atom_pf" target="congrFun"/>
+<edge source="not_fermat_42" target="Fermat42.not_minimal"/>
+<edge source="not_fermat_42" target="Fermat42.exists_pos_odd_minimal"/>
+<edge source="Fermat42.exists_pos_odd_minimal" target="Eq.symm"/>
+<edge source="Mathlib.Tactic.Ring.pow_add" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.pow_add" target="pow_add"/>
+<edge source="Mathlib.Tactic.Ring.pow_add" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.pow_add" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.pow_add" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.pow_add" target="congrFun"/>
+<edge source="Mathlib.Meta.NormNum.isNat_ofNat" target="Eq.symm"/>
+<edge source="pow_add" target="mul_assoc"/>
+<edge source="pow_add" target="Eq.symm"/>
+<edge source="pow_add" target="pow_zero"/>
+<edge source="pow_add" target="mul_one"/>
+<edge source="Nat.cast_mul" target="Eq.trans"/>
+<edge source="Nat.cast_mul" target="eq_self"/>
+<edge source="Nat.cast_mul" target="mul_add"/>
+<edge source="Nat.cast_mul" target="of_eq_true"/>
+<edge source="Nat.cast_mul" target="congr"/>
+<edge source="Nat.cast_mul" target="mul_one"/>
+<edge source="Nat.cast_mul" target="congrArg"/>
+<edge source="Nat.cast_mul" target="congrFun"/>
+<edge source="Mathlib.Tactic.Ring.cast_pos" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.cast_pos" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.cast_pos" target="congr"/>
+<edge source="Mathlib.Tactic.Ring.cast_pos" target="add_zero"/>
+<edge source="Mathlib.Tactic.Ring.cast_pos" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.cast_pos" target="Eq.trans"/>
+</graph></graphml>

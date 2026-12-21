@@ -1,0 +1,3814 @@
+<?xml version='1.0' encoding='utf-8'?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd"><key id="d3" for="node" attr.name="layer" attr.type="long"/>
+<key id="d2" for="node" attr.name="hops" attr.type="long"/>
+<key id="d1" for="node" attr.name="namespace" attr.type="string"/>
+<key id="d0" for="node" attr.name="label" attr.type="string"/>
+<graph edgedefault="directed"><node id="LT.lt.le">
+  <data key="d0">LT.lt.le</data>
+  <data key="d1">LT.lt</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="of_decide_eq_true">
+  <data key="d0">of_decide_eq_true</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">5</data>
+</node>
+<node id="Mathlib.Tactic.Ring.mul_pp_pf_overlap">
+  <data key="d0">Mathlib.Tactic.Ring.mul_pp_pf_overlap</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">3</data>
+  <data key="d3">5</data>
+</node>
+<node id="Finset.card_range">
+  <data key="d0">Finset.card_range</data>
+  <data key="d1">Finset</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="Int.natAbs_pos">
+  <data key="d0">Int.natAbs_pos</data>
+  <data key="d1">Int</data>
+  <data key="d2">3</data>
+  <data key="d3">4</data>
+</node>
+<node id="Int.ofNat_succ">
+  <data key="d0">Int.ofNat_succ</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Nat.gcd_comm">
+  <data key="d0">Nat.gcd_comm</data>
+  <data key="d1">Nat</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="Mathlib.Tactic.Ring.neg_add">
+  <data key="d0">Mathlib.Tactic.Ring.neg_add</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="IsCoprime.pow_right">
+  <data key="d0">IsCoprime.pow_right</data>
+  <data key="d1">IsCoprime</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Fermat42.minimal_comm">
+  <data key="d0">Fermat42.minimal_comm</data>
+  <data key="d1">Fermat42</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="pow_bit0_pos">
+  <data key="d0">pow_bit0_pos</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">7</data>
+</node>
+<node id="LT.lt.trans_le">
+  <data key="d0">LT.lt.trans_le</data>
+  <data key="d1">LT.lt</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="Mathlib.Tactic.Ring.add_pf_zero_add">
+  <data key="d0">Mathlib.Tactic.Ring.add_pf_zero_add</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">3</data>
+  <data key="d3">7</data>
+</node>
+<node id="Nat.mul_succ">
+  <data key="d0">Nat.mul_succ</data>
+  <data key="d1">Nat</data>
+  <data key="d2">3</data>
+  <data key="d3">8</data>
+</node>
+<node id="zero_le_mul_right">
+  <data key="d0">zero_le_mul_right</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Tactic.Ring.Basic._auxLemma.1">
+  <data key="d0">Mathlib.Tactic.Ring.Basic._auxLemma.1</data>
+  <data key="d1">Mathlib.Tactic.Ring.Basic._auxLemma</data>
+  <data key="d2">4</data>
+  <data key="d3">7</data>
+</node>
+<node id="mul_pow">
+  <data key="d0">mul_pow</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">7</data>
+</node>
+<node id="Fermat42.neg_of_minimal">
+  <data key="d0">Fermat42.neg_of_minimal</data>
+  <data key="d1">Fermat42</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Int.add_mul_emod_self_left">
+  <data key="d0">Int.add_mul_emod_self_left</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Nat.Prime.one_lt">
+  <data key="d0">Nat.Prime.one_lt</data>
+  <data key="d1">Nat.Prime</data>
+  <data key="d2">4</data>
+  <data key="d3">7</data>
+</node>
+<node id="Commute.mul_pow">
+  <data key="d0">Commute.mul_pow</data>
+  <data key="d1">Commute</data>
+  <data key="d2">3</data>
+  <data key="d3">8</data>
+</node>
+<node id="Fermat42.exists_odd_minimal">
+  <data key="d0">Fermat42.exists_odd_minimal</data>
+  <data key="d1">Fermat42</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="sub_eq_zero">
+  <data key="d0">sub_eq_zero</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">7</data>
+</node>
+<node id="neg_neg_of_pos">
+  <data key="d0">neg_neg_of_pos</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="zero_le">
+  <data key="d0">zero_le</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Tactic.Ring.mul_congr">
+  <data key="d0">Mathlib.Tactic.Ring.mul_congr</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="Int.add_mul">
+  <data key="d0">Int.add_mul</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Int.add_mul_emod_self">
+  <data key="d0">Int.add_mul_emod_self</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="right_ne_zero_of_mul">
+  <data key="d0">right_ne_zero_of_mul</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="congrFun">
+  <data key="d0">congrFun</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">12</data>
+</node>
+<node id="IsCoprime.add_mul_right_left">
+  <data key="d0">IsCoprime.add_mul_right_left</data>
+  <data key="d1">IsCoprime</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Int.coe_gcd">
+  <data key="d0">Int.coe_gcd</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Ne.isUnit">
+  <data key="d0">Ne.isUnit</data>
+  <data key="d1">Ne</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Nat.prime_two">
+  <data key="d0">Nat.prime_two</data>
+  <data key="d1">Nat</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="le_of_lt">
+  <data key="d0">le_of_lt</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">10</data>
+</node>
+<node id="Odd.proof_1">
+  <data key="d0">Odd.proof_1</data>
+  <data key="d1">Odd</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Mathlib.Meta.NormNum.isNat_eq_false">
+  <data key="d0">Mathlib.Meta.NormNum.isNat_eq_false</data>
+  <data key="d1">Mathlib.Meta.NormNum</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Nat.cast_pos'">
+  <data key="d0">Nat.cast_pos'</data>
+  <data key="d1">Nat</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="lt_add_of_pos_right">
+  <data key="d0">lt_add_of_pos_right</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="lt_trichotomy">
+  <data key="d0">lt_trichotomy</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">5</data>
+</node>
+<node id="Nat.add_right_comm">
+  <data key="d0">Nat.add_right_comm</data>
+  <data key="d1">Nat</data>
+  <data key="d2">4</data>
+  <data key="d3">9</data>
+</node>
+<node id="mul_comm">
+  <data key="d0">mul_comm</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">9</data>
+</node>
+<node id="Mathlib.Meta.NormNum.isNat_add">
+  <data key="d0">Mathlib.Meta.NormNum.isNat_add</data>
+  <data key="d1">Mathlib.Meta.NormNum</data>
+  <data key="d2">3</data>
+  <data key="d3">5</data>
+</node>
+<node id="Nat.add_assoc">
+  <data key="d0">Nat.add_assoc</data>
+  <data key="d1">Nat</data>
+  <data key="d2">3</data>
+  <data key="d3">10</data>
+</node>
+<node id="Int.mul_assoc">
+  <data key="d0">Int.mul_assoc</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="eq_add_neg_iff_add_eq">
+  <data key="d0">eq_add_neg_iff_add_eq</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="abs_pow">
+  <data key="d0">abs_pow</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Dvd.dvd.mul_left">
+  <data key="d0">Dvd.dvd.mul_left</data>
+  <data key="d1">Dvd.dvd</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="Mathlib.NumberTheory.FLT.Basic._auxLemma.6">
+  <data key="d0">Mathlib.NumberTheory.FLT.Basic._auxLemma.6</data>
+  <data key="d1">Mathlib.NumberTheory.FLT.Basic._auxLemma</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Int.coe_natAbs">
+  <data key="d0">Int.coe_natAbs</data>
+  <data key="d1">Int</data>
+  <data key="d2">3</data>
+  <data key="d3">7</data>
+</node>
+<node id="exists_associated_pow_of_mul_eq_pow">
+  <data key="d0">exists_associated_pow_of_mul_eq_pow</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Int.natAbs_ne_zero">
+  <data key="d0">Int.natAbs_ne_zero</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="Fermat42.exists_pos_odd_minimal">
+  <data key="d0">Fermat42.exists_pos_odd_minimal</data>
+  <data key="d1">Fermat42</data>
+  <data key="d2">2</data>
+  <data key="d3">2</data>
+</node>
+<node id="Iff.not">
+  <data key="d0">Iff.not</data>
+  <data key="d1">Iff</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="ne_zero_pow">
+  <data key="d0">ne_zero_pow</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="add_lt_add_left">
+  <data key="d0">add_lt_add_left</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="neg_nonpos">
+  <data key="d0">neg_nonpos</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">10</data>
+</node>
+<node id="Nat.cast_pow">
+  <data key="d0">Nat.cast_pow</data>
+  <data key="d1">Nat</data>
+  <data key="d2">3</data>
+  <data key="d3">4</data>
+</node>
+<node id="Mathlib.Tactic.Ring.mul_pf_right">
+  <data key="d0">Mathlib.Tactic.Ring.mul_pf_right</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="Fermat42.exists_minimal">
+  <data key="d0">Fermat42.exists_minimal</data>
+  <data key="d1">Fermat42</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Rat.num_eq_zero">
+  <data key="d0">Rat.num_eq_zero</data>
+  <data key="d1">Rat</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Mathlib.Tactic.LinearCombination.add_pf">
+  <data key="d0">Mathlib.Tactic.LinearCombination.add_pf</data>
+  <data key="d1">Mathlib.Tactic.LinearCombination</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="sq">
+  <data key="d0">sq</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="Int.coprime_of_sq_sum">
+  <data key="d0">Int.coprime_of_sq_sum</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Nat.cast_zero">
+  <data key="d0">Nat.cast_zero</data>
+  <data key="d1">Nat</data>
+  <data key="d2">3</data>
+  <data key="d3">10</data>
+</node>
+<node id="Mathlib.Meta.NormNum.intPow_negOfNat_bit0">
+  <data key="d0">Mathlib.Meta.NormNum.intPow_negOfNat_bit0</data>
+  <data key="d1">Mathlib.Meta.NormNum</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Tactic.Ring.pow_congr">
+  <data key="d0">Mathlib.Tactic.Ring.pow_congr</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">6</data>
+</node>
+<node id="Nat.cast_succ">
+  <data key="d0">Nat.cast_succ</data>
+  <data key="d1">Nat</data>
+  <data key="d2">3</data>
+  <data key="d3">10</data>
+</node>
+<node id="isCoprime_comm">
+  <data key="d0">isCoprime_comm</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="isUnit_one">
+  <data key="d0">isUnit_one</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">7</data>
+</node>
+<node id="Mathlib.Tactic.Ring.mul_zero">
+  <data key="d0">Mathlib.Tactic.Ring.mul_zero</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">6</data>
+</node>
+<node id="true_or">
+  <data key="d0">true_or</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="add_neg">
+  <data key="d0">add_neg</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="IsCoprime.pow_left">
+  <data key="d0">IsCoprime.pow_left</data>
+  <data key="d1">IsCoprime</data>
+  <data key="d2">3</data>
+  <data key="d3">4</data>
+</node>
+<node id="Mathlib.Tactic.Ring.one_mul">
+  <data key="d0">Mathlib.Tactic.Ring.one_mul</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">6</data>
+</node>
+<node id="Rat.divInt_eq_div">
+  <data key="d0">Rat.divInt_eq_div</data>
+  <data key="d1">Rat</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="IsCoprime.prod_left">
+  <data key="d0">IsCoprime.prod_left</data>
+  <data key="d1">IsCoprime</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="Mathlib.Meta.NormNum.isInt_pow">
+  <data key="d0">Mathlib.Meta.NormNum.isInt_pow</data>
+  <data key="d1">Mathlib.Meta.NormNum</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="lt_or_gt_of_ne">
+  <data key="d0">lt_or_gt_of_ne</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="zero_add">
+  <data key="d0">zero_add</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">10</data>
+</node>
+<node id="Int.coprime_of_sq_sum'">
+  <data key="d0">Int.coprime_of_sq_sum'</data>
+  <data key="d1">Int</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Tactic.Ring.add_overlap_pf_zero">
+  <data key="d0">Mathlib.Tactic.Ring.add_overlap_pf_zero</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="Odd.pow_neg">
+  <data key="d0">Odd.pow_neg</data>
+  <data key="d1">Odd</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="LT.lt.ne">
+  <data key="d0">LT.lt.ne</data>
+  <data key="d1">LT.lt</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="add_pos">
+  <data key="d0">add_pos</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="List.get?_mem">
+  <data key="d0">List.get?_mem</data>
+  <data key="d1">List</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Tactic.Ring.add_pf_add_zero">
+  <data key="d0">Mathlib.Tactic.Ring.add_pf_add_zero</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">6</data>
+</node>
+<node id="abs_of_nonpos">
+  <data key="d0">abs_of_nonpos</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">9</data>
+</node>
+<node id="Mathlib.Meta.NormNum.isNat_ofNat">
+  <data key="d0">Mathlib.Meta.NormNum.isNat_ofNat</data>
+  <data key="d1">Mathlib.Meta.NormNum</data>
+  <data key="d2">1</data>
+  <data key="d3">6</data>
+</node>
+<node id="Int.sq_of_gcd_eq_one">
+  <data key="d0">Int.sq_of_gcd_eq_one</data>
+  <data key="d1">Int</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="lt_of_le_of_lt">
+  <data key="d0">lt_of_le_of_lt</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">4</data>
+</node>
+<node id="Mathlib.Meta.NormNum.IsNat.to_eq">
+  <data key="d0">Mathlib.Meta.NormNum.IsNat.to_eq</data>
+  <data key="d1">Mathlib.Meta.NormNum.IsNat</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="not_lt_of_ge">
+  <data key="d0">not_lt_of_ge</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="Int.units_eq_one_or">
+  <data key="d0">Int.units_eq_one_or</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="not_fermat_42">
+  <data key="d0">not_fermat_42</data>
+  <data key="d1">_root_</data>
+  <data key="d2">1</data>
+  <data key="d3">1</data>
+</node>
+<node id="abs_of_nonneg">
+  <data key="d0">abs_of_nonneg</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">9</data>
+</node>
+<node id="sub_eq_add_neg">
+  <data key="d0">sub_eq_add_neg</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">10</data>
+</node>
+<node id="zero_lt_two">
+  <data key="d0">zero_lt_two</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">5</data>
+</node>
+<node id="add_add_add_comm">
+  <data key="d0">add_add_add_comm</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">7</data>
+</node>
+<node id="Mathlib.Tactic.Ring.add_mul">
+  <data key="d0">Mathlib.Tactic.Ring.add_mul</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">6</data>
+</node>
+<node id="Nat.even_or_odd">
+  <data key="d0">Nat.even_or_odd</data>
+  <data key="d1">Nat</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="mul_ne_zero">
+  <data key="d0">mul_ne_zero</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="Int.coe_nat_dvd">
+  <data key="d0">Int.coe_nat_dvd</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="Mathlib.Meta.NormNum.one_natPow">
+  <data key="d0">Mathlib.Meta.NormNum.one_natPow</data>
+  <data key="d1">Mathlib.Meta.NormNum</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Int.natAbs_sq">
+  <data key="d0">Int.natAbs_sq</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="Mathlib.Data.Nat.Cast.Basic._auxLemma.1">
+  <data key="d0">Mathlib.Data.Nat.Cast.Basic._auxLemma.1</data>
+  <data key="d1">Mathlib.Data.Nat.Cast.Basic._auxLemma</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="dvd_add">
+  <data key="d0">dvd_add</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="Nat.cast_add">
+  <data key="d0">Nat.cast_add</data>
+  <data key="d1">Nat</data>
+  <data key="d2">3</data>
+  <data key="d3">9</data>
+</node>
+<node id="Int.gcd_comm">
+  <data key="d0">Int.gcd_comm</data>
+  <data key="d1">Int</data>
+  <data key="d2">3</data>
+  <data key="d3">5</data>
+</node>
+<node id="lt_irrefl">
+  <data key="d0">lt_irrefl</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">7</data>
+</node>
+<node id="Int.natAbs_neg">
+  <data key="d0">Int.natAbs_neg</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">7</data>
+</node>
+<node id="Nat.pos_iff_ne_zero">
+  <data key="d0">Nat.pos_iff_ne_zero</data>
+  <data key="d1">Nat</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="Int.dvd_of_emod_eq_zero">
+  <data key="d0">Int.dvd_of_emod_eq_zero</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Mathlib.Tactic.Ring.one_pow">
+  <data key="d0">Mathlib.Tactic.Ring.one_pow</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">6</data>
+</node>
+<node id="Int.natAbs_mul">
+  <data key="d0">Int.natAbs_mul</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">7</data>
+</node>
+<node id="Eq.trans_lt">
+  <data key="d0">Eq.trans_lt</data>
+  <data key="d1">Eq</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Int.cast_negSucc">
+  <data key="d0">Int.cast_negSucc</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">10</data>
+</node>
+<node id="neg_pos">
+  <data key="d0">neg_pos</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Decidable.lt_or_eq_of_le">
+  <data key="d0">Decidable.lt_or_eq_of_le</data>
+  <data key="d1">Decidable</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="IsUnit.div_left_inj">
+  <data key="d0">IsUnit.div_left_inj</data>
+  <data key="d1">IsUnit</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="pow_eq_zero">
+  <data key="d0">pow_eq_zero</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">9</data>
+</node>
+<node id="_private.Mathlib.Tactic.Positivity.Basic.0.Mathlib.Meta.Positivity.int_natAbs_pos">
+  <data key="d0">_private.Mathlib.Tactic.Positivity.Basic.0.Mathlib.Meta.Positivity.int_natAbs_pos</data>
+  <data key="d1">_private.Mathlib.Tactic.Positivity.Basic.0.Mathlib.Meta.Positivity</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Tactic.Ring.mul_add">
+  <data key="d0">Mathlib.Tactic.Ring.mul_add</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">6</data>
+</node>
+<node id="Decidable.not_not">
+  <data key="d0">Decidable.not_not</data>
+  <data key="d1">Decidable</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Left.mul_pos">
+  <data key="d0">Left.mul_pos</data>
+  <data key="d1">Left</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="two_mul">
+  <data key="d0">two_mul</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="Nat.cast_inj">
+  <data key="d0">Nat.cast_inj</data>
+  <data key="d1">Nat</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="Mathlib.Meta.NormNum.IsNat.to_isInt">
+  <data key="d0">Mathlib.Meta.NormNum.IsNat.to_isInt</data>
+  <data key="d1">Mathlib.Meta.NormNum.IsNat</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="Int.abs_eq_natAbs">
+  <data key="d0">Int.abs_eq_natAbs</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">8</data>
+</node>
+<node id="pow_succ'">
+  <data key="d0">pow_succ'</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">9</data>
+</node>
+<node id="add_comm">
+  <data key="d0">add_comm</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">9</data>
+</node>
+<node id="fermatLastTheoremFour">
+  <data key="d0">fermatLastTheoremFour</data>
+  <data key="d1">_root_</data>
+  <data key="d2">0</data>
+  <data key="d3">0</data>
+</node>
+<node id="not_le_of_lt">
+  <data key="d0">not_le_of_lt</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Meta.NormNum.IsInt.to_raw_eq">
+  <data key="d0">Mathlib.Meta.NormNum.IsInt.to_raw_eq</data>
+  <data key="d1">Mathlib.Meta.NormNum.IsInt</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="Nat.add_comm">
+  <data key="d0">Nat.add_comm</data>
+  <data key="d1">Nat</data>
+  <data key="d2">4</data>
+  <data key="d3">10</data>
+</node>
+<node id="Int.coe_nat_dvd_left">
+  <data key="d0">Int.coe_nat_dvd_left</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="add_zero">
+  <data key="d0">add_zero</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">12</data>
+</node>
+<node id="Commute.all">
+  <data key="d0">Commute.all</data>
+  <data key="d1">Commute</data>
+  <data key="d2">3</data>
+  <data key="d3">8</data>
+</node>
+<node id="mul_right_inj'">
+  <data key="d0">mul_right_inj'</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="Mathlib.Tactic.Ring.add_congr">
+  <data key="d0">Mathlib.Tactic.Ring.add_congr</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="Nat.le_mul_self">
+  <data key="d0">Nat.le_mul_self</data>
+  <data key="d1">Nat</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="or_self">
+  <data key="d0">or_self</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Nat.Prime.ne_zero">
+  <data key="d0">Nat.Prime.ne_zero</data>
+  <data key="d1">Nat.Prime</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="Classical.not_not">
+  <data key="d0">Classical.not_not</data>
+  <data key="d1">Classical</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Int.eq_nat_or_neg">
+  <data key="d0">Int.eq_nat_or_neg</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">8</data>
+</node>
+<node id="left_distrib">
+  <data key="d0">left_distrib</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">9</data>
+</node>
+<node id="lt_of_eq_of_lt">
+  <data key="d0">lt_of_eq_of_lt</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Ne.symm">
+  <data key="d0">Ne.symm</data>
+  <data key="d1">Ne</data>
+  <data key="d2">3</data>
+  <data key="d3">8</data>
+</node>
+<node id="neg_one_mul">
+  <data key="d0">neg_one_mul</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Commute.neg_one_left">
+  <data key="d0">Commute.neg_one_left</data>
+  <data key="d1">Commute</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="_private.Mathlib.Tactic.Positivity.Basic.0.Mathlib.Meta.Positivity.mul_ne_zero_of_pos_of_ne_zero">
+  <data key="d0">_private.Mathlib.Tactic.Positivity.Basic.0.Mathlib.Meta.Positivity.mul_ne_zero_of_pos_of_ne_zero</data>
+  <data key="d1">_private.Mathlib.Tactic.Positivity.Basic.0.Mathlib.Meta.Positivity</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="LT.lt.not_lt">
+  <data key="d0">LT.lt.not_lt</data>
+  <data key="d1">LT.lt</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Algebra.CharZero.Defs._auxLemma.2">
+  <data key="d0">Mathlib.Algebra.CharZero.Defs._auxLemma.2</data>
+  <data key="d1">Mathlib.Algebra.CharZero.Defs._auxLemma</data>
+  <data key="d2">3</data>
+  <data key="d3">4</data>
+</node>
+<node id="IsEmpty.forall_iff">
+  <data key="d0">IsEmpty.forall_iff</data>
+  <data key="d1">IsEmpty</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="neg_sq">
+  <data key="d0">neg_sq</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="zero_pow'">
+  <data key="d0">zero_pow'</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">7</data>
+</node>
+<node id="Int.coe_nat_ne_zero">
+  <data key="d0">Int.coe_nat_ne_zero</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="Nat.one_lt_pow">
+  <data key="d0">Nat.one_lt_pow</data>
+  <data key="d1">Nat</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="pow_one">
+  <data key="d0">pow_one</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">8</data>
+</node>
+<node id="neg_pow">
+  <data key="d0">neg_pow</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="two_ne_zero">
+  <data key="d0">two_ne_zero</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="neg_add_rev">
+  <data key="d0">neg_add_rev</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">9</data>
+</node>
+<node id="Mathlib.Algebra.Order.Monoid.NatCast._auxLemma.1">
+  <data key="d0">Mathlib.Algebra.Order.Monoid.NatCast._auxLemma.1</data>
+  <data key="d1">Mathlib.Algebra.Order.Monoid.NatCast._auxLemma</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Mathlib.Data.List.TFAE._auxLemma.1">
+  <data key="d0">Mathlib.Data.List.TFAE._auxLemma.1</data>
+  <data key="d1">Mathlib.Data.List.TFAE._auxLemma</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="mt">
+  <data key="d0">mt</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">9</data>
+</node>
+<node id="mul_div_mul_comm">
+  <data key="d0">mul_div_mul_comm</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="zero_pow">
+  <data key="d0">zero_pow</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">5</data>
+</node>
+<node id="mul_eq_zero_of_right">
+  <data key="d0">mul_eq_zero_of_right</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">11</data>
+</node>
+<node id="Int.mul_emod_right">
+  <data key="d0">Int.mul_emod_right</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="Rat.den_pos">
+  <data key="d0">Rat.den_pos</data>
+  <data key="d1">Rat</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="mul_eq_zero_of_left">
+  <data key="d0">mul_eq_zero_of_left</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">11</data>
+</node>
+<node id="of_eq_true">
+  <data key="d0">of_eq_true</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">12</data>
+</node>
+<node id="Nat.cast_one">
+  <data key="d0">Nat.cast_one</data>
+  <data key="d1">Nat</data>
+  <data key="d2">2</data>
+  <data key="d3">9</data>
+</node>
+<node id="Eq.trans">
+  <data key="d0">Eq.trans</data>
+  <data key="d1">Eq</data>
+  <data key="d2">2</data>
+  <data key="d3">12</data>
+</node>
+<node id="mul_inv_rev">
+  <data key="d0">mul_inv_rev</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Mathlib.Algebra.CharZero.Lemmas._auxLemma.9">
+  <data key="d0">Mathlib.Algebra.CharZero.Lemmas._auxLemma.9</data>
+  <data key="d1">Mathlib.Algebra.CharZero.Lemmas._auxLemma</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Int.cast_add">
+  <data key="d0">Int.cast_add</data>
+  <data key="d1">Int</data>
+  <data key="d2">3</data>
+  <data key="d3">8</data>
+</node>
+<node id="dvd_mul_right">
+  <data key="d0">dvd_mul_right</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="neg_zero">
+  <data key="d0">neg_zero</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">9</data>
+</node>
+<node id="Mathlib.Meta.Positivity.lt_of_le_of_ne'">
+  <data key="d0">Mathlib.Meta.Positivity.lt_of_le_of_ne'</data>
+  <data key="d1">Mathlib.Meta.Positivity</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="not_true_eq_false">
+  <data key="d0">not_true_eq_false</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Tactic.Ring.zero_mul">
+  <data key="d0">Mathlib.Tactic.Ring.zero_mul</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">6</data>
+</node>
+<node id="Fermat42.not_minimal">
+  <data key="d0">Fermat42.not_minimal</data>
+  <data key="d1">Fermat42</data>
+  <data key="d2">2</data>
+  <data key="d3">2</data>
+</node>
+<node id="Mathlib.Tactic.Ring.mul_pf_left">
+  <data key="d0">Mathlib.Tactic.Ring.mul_pf_left</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">6</data>
+</node>
+<node id="zero_lt_one">
+  <data key="d0">zero_lt_one</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="le_total">
+  <data key="d0">le_total</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="one_pow">
+  <data key="d0">one_pow</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">7</data>
+</node>
+<node id="add_div">
+  <data key="d0">add_div</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Int.eq_ofNat_of_zero_le">
+  <data key="d0">Int.eq_ofNat_of_zero_le</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">7</data>
+</node>
+<node id="fermatLastTheoremFor_iff_int">
+  <data key="d0">fermatLastTheoremFor_iff_int</data>
+  <data key="d1">_root_</data>
+  <data key="d2">1</data>
+  <data key="d3">1</data>
+</node>
+<node id="Commute.right_comm">
+  <data key="d0">Commute.right_comm</data>
+  <data key="d1">Commute</data>
+  <data key="d2">4</data>
+  <data key="d3">9</data>
+</node>
+<node id="Mathlib.Meta.NormNum.IsNat.to_raw_eq">
+  <data key="d0">Mathlib.Meta.NormNum.IsNat.to_raw_eq</data>
+  <data key="d1">Mathlib.Meta.NormNum.IsNat</data>
+  <data key="d2">1</data>
+  <data key="d3">6</data>
+</node>
+<node id="Ne.lt_or_lt">
+  <data key="d0">Ne.lt_or_lt</data>
+  <data key="d1">Ne</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Data.List.TFAE._auxLemma.5">
+  <data key="d0">Mathlib.Data.List.TFAE._auxLemma.5</data>
+  <data key="d1">Mathlib.Data.List.TFAE._auxLemma</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Int.neg_emod_two">
+  <data key="d0">Int.neg_emod_two</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="pow_bit1_neg_iff">
+  <data key="d0">pow_bit1_neg_iff</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Even.pow_nonneg">
+  <data key="d0">Even.pow_nonneg</data>
+  <data key="d1">Even</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Mathlib.Tactic.Ring.single_pow">
+  <data key="d0">Mathlib.Tactic.Ring.single_pow</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">6</data>
+</node>
+<node id="_private.Std.Data.Int.Lemmas.0.Ne._eq_1">
+  <data key="d0">_private.Std.Data.Int.Lemmas.0.Ne._eq_1</data>
+  <data key="d1">_private.Std.Data.Int.Lemmas.0.Ne</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="Mathlib.NumberTheory.FLT.Basic._auxLemma.5">
+  <data key="d0">Mathlib.NumberTheory.FLT.Basic._auxLemma.5</data>
+  <data key="d1">Mathlib.NumberTheory.FLT.Basic._auxLemma</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="one_mul">
+  <data key="d0">one_mul</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">9</data>
+</node>
+<node id="Mathlib.NumberTheory.FLT.Basic._auxLemma.2">
+  <data key="d0">Mathlib.NumberTheory.FLT.Basic._auxLemma.2</data>
+  <data key="d1">Mathlib.NumberTheory.FLT.Basic._auxLemma</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="IsCoprime.pow">
+  <data key="d0">IsCoprime.pow</data>
+  <data key="d1">IsCoprime</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Int.emod_add_ediv">
+  <data key="d0">Int.emod_add_ediv</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="Nat.le_lt_asymm">
+  <data key="d0">Nat.le_lt_asymm</data>
+  <data key="d1">Nat</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="sq_nonneg">
+  <data key="d0">sq_nonneg</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">4</data>
+</node>
+<node id="mul_eq_zero">
+  <data key="d0">mul_eq_zero</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">10</data>
+</node>
+<node id="implies_congr">
+  <data key="d0">implies_congr</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">7</data>
+</node>
+<node id="Int.gcd_eq_natAbs">
+  <data key="d0">Int.gcd_eq_natAbs</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="mul_right_injective₀">
+  <data key="d0">mul_right_injective₀</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">7</data>
+</node>
+<node id="pow_eq">
+  <data key="d0">pow_eq</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="ne_true_of_eq_false">
+  <data key="d0">ne_true_of_eq_false</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="Nat.Prime.not_dvd_one">
+  <data key="d0">Nat.Prime.not_dvd_one</data>
+  <data key="d1">Nat.Prime</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="Mathlib.Tactic.Ring.sub_congr">
+  <data key="d0">Mathlib.Tactic.Ring.sub_congr</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="Commute.pow_left">
+  <data key="d0">Commute.pow_left</data>
+  <data key="d1">Commute</data>
+  <data key="d2">4</data>
+  <data key="d3">9</data>
+</node>
+<node id="Mathlib.Meta.Positivity.nonneg_of_isNat">
+  <data key="d0">Mathlib.Meta.Positivity.nonneg_of_isNat</data>
+  <data key="d1">Mathlib.Meta.Positivity</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Left.add_neg">
+  <data key="d0">Left.add_neg</data>
+  <data key="d1">Left</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Int.emod_add_ediv'">
+  <data key="d0">Int.emod_add_ediv'</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Mathlib.Tactic.Ring.pow_add">
+  <data key="d0">Mathlib.Tactic.Ring.pow_add</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">6</data>
+</node>
+<node id="left_ne_zero_of_mul">
+  <data key="d0">left_ne_zero_of_mul</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Tactic.Ring.add_pf_add_gt">
+  <data key="d0">Mathlib.Tactic.Ring.add_pf_add_gt</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">3</data>
+  <data key="d3">5</data>
+</node>
+<node id="Mathlib.Algebra.CharZero.Lemmas._auxLemma.10">
+  <data key="d0">Mathlib.Algebra.CharZero.Lemmas._auxLemma.10</data>
+  <data key="d1">Mathlib.Algebra.CharZero.Lemmas._auxLemma</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Mathlib.NumberTheory.FLT.Basic._auxLemma.1">
+  <data key="d0">Mathlib.NumberTheory.FLT.Basic._auxLemma.1</data>
+  <data key="d1">Mathlib.NumberTheory.FLT.Basic._auxLemma</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="mul_neg">
+  <data key="d0">mul_neg</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">7</data>
+</node>
+<node id="sq_pos_of_ne_zero">
+  <data key="d0">sq_pos_of_ne_zero</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="div_pow">
+  <data key="d0">div_pow</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Mathlib.Meta.NormNum.IsInt.of_raw">
+  <data key="d0">Mathlib.Meta.NormNum.IsInt.of_raw</data>
+  <data key="d1">Mathlib.Meta.NormNum.IsInt</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="abs_eq_self">
+  <data key="d0">abs_eq_self</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Linarith.lt_irrefl">
+  <data key="d0">Linarith.lt_irrefl</data>
+  <data key="d1">Linarith</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Mathlib.Tactic.Ring.of_eq">
+  <data key="d0">Mathlib.Tactic.Ring.of_eq</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">6</data>
+</node>
+<node id="right_distrib">
+  <data key="d0">right_distrib</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">9</data>
+</node>
+<node id="Mathlib.Tactic.Ring.neg_mul">
+  <data key="d0">Mathlib.Tactic.Ring.neg_mul</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="Int.cast_ofNat">
+  <data key="d0">Int.cast_ofNat</data>
+  <data key="d1">Int</data>
+  <data key="d2">3</data>
+  <data key="d3">10</data>
+</node>
+<node id="mul_right_comm">
+  <data key="d0">mul_right_comm</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Int.dvd_gcd">
+  <data key="d0">Int.dvd_gcd</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Mathlib.NumberTheory.FLT.Basic._auxLemma.4">
+  <data key="d0">Mathlib.NumberTheory.FLT.Basic._auxLemma.4</data>
+  <data key="d1">Mathlib.NumberTheory.FLT.Basic._auxLemma</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="not_or">
+  <data key="d0">not_or</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">7</data>
+</node>
+<node id="pow_pos">
+  <data key="d0">pow_pos</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Data.List.TFAE._auxLemma.4">
+  <data key="d0">Mathlib.Data.List.TFAE._auxLemma.4</data>
+  <data key="d1">Mathlib.Data.List.TFAE._auxLemma</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Nat.cast_mul">
+  <data key="d0">Nat.cast_mul</data>
+  <data key="d1">Nat</data>
+  <data key="d2">2</data>
+  <data key="d3">7</data>
+</node>
+<node id="Mathlib.Meta.NormNum.isInt_mul">
+  <data key="d0">Mathlib.Meta.NormNum.isInt_mul</data>
+  <data key="d1">Mathlib.Meta.NormNum</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="or_self_iff">
+  <data key="d0">or_self_iff</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Data.List.TFAE._auxLemma.2">
+  <data key="d0">Mathlib.Data.List.TFAE._auxLemma.2</data>
+  <data key="d1">Mathlib.Data.List.TFAE._auxLemma</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Mathlib.Algebra.GroupPower.Basic._auxLemma.1">
+  <data key="d0">Mathlib.Algebra.GroupPower.Basic._auxLemma.1</data>
+  <data key="d1">Mathlib.Algebra.GroupPower.Basic._auxLemma</data>
+  <data key="d2">4</data>
+  <data key="d3">9</data>
+</node>
+<node id="le_not_le_of_lt">
+  <data key="d0">le_not_le_of_lt</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">11</data>
+</node>
+<node id="Mathlib.Data.Nat.Cast.Defs._auxLemma.3">
+  <data key="d0">Mathlib.Data.Nat.Cast.Defs._auxLemma.3</data>
+  <data key="d1">Mathlib.Data.Nat.Cast.Defs._auxLemma</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="List.TFAE.out">
+  <data key="d0">List.TFAE.out</data>
+  <data key="d1">List.TFAE</data>
+  <data key="d2">2</data>
+  <data key="d3">2</data>
+</node>
+<node id="Int.cast_one">
+  <data key="d0">Int.cast_one</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">8</data>
+</node>
+<node id="Int.natAbs_pow">
+  <data key="d0">Int.natAbs_pow</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="Int.ofNat_le">
+  <data key="d0">Int.ofNat_le</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="neg_pow_two">
+  <data key="d0">neg_pow_two</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Eq.symm">
+  <data key="d0">Eq.symm</data>
+  <data key="d1">Eq</data>
+  <data key="d2">2</data>
+  <data key="d3">13</data>
+</node>
+<node id="div_self">
+  <data key="d0">div_self</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Linarith.mul_neg">
+  <data key="d0">Linarith.mul_neg</data>
+  <data key="d1">Linarith</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Int.ofNat_inj">
+  <data key="d0">Int.ofNat_inj</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Mathlib.Tactic.Ring.add_pf_add_lt">
+  <data key="d0">Mathlib.Tactic.Ring.add_pf_add_lt</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="Iff.rfl">
+  <data key="d0">Iff.rfl</data>
+  <data key="d1">Iff</data>
+  <data key="d2">4</data>
+  <data key="d3">10</data>
+</node>
+<node id="Int.lt_iff_add_one_le">
+  <data key="d0">Int.lt_iff_add_one_le</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Int.natAbs_le_self_sq">
+  <data key="d0">Int.natAbs_le_self_sq</data>
+  <data key="d1">Int</data>
+  <data key="d2">3</data>
+  <data key="d3">4</data>
+</node>
+<node id="Nat.ne_of_beq_eq_false">
+  <data key="d0">Nat.ne_of_beq_eq_false</data>
+  <data key="d1">Nat</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Mathlib.Data.List.TFAE._auxLemma.6">
+  <data key="d0">Mathlib.Data.List.TFAE._auxLemma.6</data>
+  <data key="d1">Mathlib.Data.List.TFAE._auxLemma</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="lt_of_le_not_le">
+  <data key="d0">lt_of_le_not_le</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">7</data>
+</node>
+<node id="Fermat42.ne_zero">
+  <data key="d0">Fermat42.ne_zero</data>
+  <data key="d1">Fermat42</data>
+  <data key="d2">3</data>
+  <data key="d3">5</data>
+</node>
+<node id="Mathlib.Tactic.Ring.atom_pf">
+  <data key="d0">Mathlib.Tactic.Ring.atom_pf</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">6</data>
+</node>
+<node id="Nat.even_xor_odd">
+  <data key="d0">Nat.even_xor_odd</data>
+  <data key="d1">Nat</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="pow_ne_zero">
+  <data key="d0">pow_ne_zero</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">8</data>
+</node>
+<node id="Mathlib.Tactic.Ring.cast_pos">
+  <data key="d0">Mathlib.Tactic.Ring.cast_pos</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">6</data>
+</node>
+<node id="Nat.add_zero">
+  <data key="d0">Nat.add_zero</data>
+  <data key="d1">Nat</data>
+  <data key="d2">3</data>
+  <data key="d3">9</data>
+</node>
+<node id="Int.negOfNat_eq">
+  <data key="d0">Int.negOfNat_eq</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="add_neg_eq_iff_eq_add">
+  <data key="d0">add_neg_eq_iff_eq_add</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">10</data>
+</node>
+<node id="le_antisymm">
+  <data key="d0">le_antisymm</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">7</data>
+</node>
+<node id="mul_mul_mul_comm">
+  <data key="d0">mul_mul_mul_comm</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="eq_true">
+  <data key="d0">eq_true</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">11</data>
+</node>
+<node id="le_of_not_gt">
+  <data key="d0">le_of_not_gt</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="Mathlib.Tactic.Ring.neg_congr">
+  <data key="d0">Mathlib.Tactic.Ring.neg_congr</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">3</data>
+  <data key="d3">5</data>
+</node>
+<node id="mul_assoc">
+  <data key="d0">mul_assoc</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">10</data>
+</node>
+<node id="Mathlib.Meta.NormNum.isInt_add">
+  <data key="d0">Mathlib.Meta.NormNum.isInt_add</data>
+  <data key="d1">Mathlib.Meta.NormNum</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="Nat.mul_zero">
+  <data key="d0">Nat.mul_zero</data>
+  <data key="d1">Nat</data>
+  <data key="d2">3</data>
+  <data key="d3">8</data>
+</node>
+<node id="div_eq_mul_inv">
+  <data key="d0">div_eq_mul_inv</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="Even.pow_abs">
+  <data key="d0">Even.pow_abs</data>
+  <data key="d1">Even</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="fermatLastTheoremWith_nat_int_rat_tfae">
+  <data key="d0">fermatLastTheoremWith_nat_int_rat_tfae</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">2</data>
+</node>
+<node id="eq_self">
+  <data key="d0">eq_self</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">10</data>
+</node>
+<node id="Int.cast_inj">
+  <data key="d0">Int.cast_inj</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Mathlib.Tactic.PushNeg.not_ne_eq">
+  <data key="d0">Mathlib.Tactic.PushNeg.not_ne_eq</data>
+  <data key="d1">Mathlib.Tactic.PushNeg</data>
+  <data key="d2">4</data>
+  <data key="d3">7</data>
+</node>
+<node id="Finset.prod_const">
+  <data key="d0">Finset.prod_const</data>
+  <data key="d1">Finset</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="Mathlib.Tactic.Contrapose.mtr">
+  <data key="d0">Mathlib.Tactic.Contrapose.mtr</data>
+  <data key="d1">Mathlib.Tactic.Contrapose</data>
+  <data key="d2">4</data>
+  <data key="d3">7</data>
+</node>
+<node id="Mathlib.Tactic.Ring.cast_zero">
+  <data key="d0">Mathlib.Tactic.Ring.cast_zero</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="lt_of_le_of_ne">
+  <data key="d0">lt_of_le_of_ne</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">4</data>
+</node>
+<node id="Int.cast_zero">
+  <data key="d0">Int.cast_zero</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">9</data>
+</node>
+<node id="pow_zero">
+  <data key="d0">pow_zero</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">10</data>
+</node>
+<node id="IsCoprime.of_mul_left_left">
+  <data key="d0">IsCoprime.of_mul_left_left</data>
+  <data key="d1">IsCoprime</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="le_trans">
+  <data key="d0">le_trans</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="add_nonneg">
+  <data key="d0">add_nonneg</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Mathlib.NumberTheory.FLT.Basic._auxLemma.3">
+  <data key="d0">Mathlib.NumberTheory.FLT.Basic._auxLemma.3</data>
+  <data key="d1">Mathlib.NumberTheory.FLT.Basic._auxLemma</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="List.ilast'_mem">
+  <data key="d0">List.ilast'_mem</data>
+  <data key="d1">List</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Int.cast_pow">
+  <data key="d0">Int.cast_pow</data>
+  <data key="d1">Int</data>
+  <data key="d2">3</data>
+  <data key="d3">4</data>
+</node>
+<node id="Left.add_pos">
+  <data key="d0">Left.add_pos</data>
+  <data key="d1">Left</data>
+  <data key="d2">4</data>
+  <data key="d3">7</data>
+</node>
+<node id="Mathlib.Tactic.Ring.mul_pow">
+  <data key="d0">Mathlib.Tactic.Ring.mul_pow</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">6</data>
+</node>
+<node id="Xor'.or">
+  <data key="d0">Xor'.or</data>
+  <data key="d1">Xor'</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="PythagoreanTriple.coprime_classification">
+  <data key="d0">PythagoreanTriple.coprime_classification</data>
+  <data key="d1">PythagoreanTriple</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Int.exists_unit_of_abs">
+  <data key="d0">Int.exists_unit_of_abs</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="lt_asymm">
+  <data key="d0">lt_asymm</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Fermat42.mul">
+  <data key="d0">Fermat42.mul</data>
+  <data key="d1">Fermat42</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="pow_mul">
+  <data key="d0">pow_mul</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">7</data>
+</node>
+<node id="Mathlib.Tactic.Ring.pow_zero">
+  <data key="d0">Mathlib.Tactic.Ring.pow_zero</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">1</data>
+  <data key="d3">6</data>
+</node>
+<node id="Mathlib.Tactic.LinearCombination.eq_of_add">
+  <data key="d0">Mathlib.Tactic.LinearCombination.eq_of_add</data>
+  <data key="d1">Mathlib.Tactic.LinearCombination</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="abs_of_pos">
+  <data key="d0">abs_of_pos</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Algebra.Group.Basic._auxLemma.14">
+  <data key="d0">Mathlib.Algebra.Group.Basic._auxLemma.14</data>
+  <data key="d1">Mathlib.Algebra.Group.Basic._auxLemma</data>
+  <data key="d2">4</data>
+  <data key="d3">8</data>
+</node>
+<node id="le_iff_exists_add">
+  <data key="d0">le_iff_exists_add</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="add_lt_of_neg_of_le">
+  <data key="d0">add_lt_of_neg_of_le</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="pow_bit0_nonneg">
+  <data key="d0">pow_bit0_nonneg</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">8</data>
+</node>
+<node id="Int.eq_natAbs_of_zero_le">
+  <data key="d0">Int.eq_natAbs_of_zero_le</data>
+  <data key="d1">Int</data>
+  <data key="d2">3</data>
+  <data key="d3">5</data>
+</node>
+<node id="Int.cast_subNatNat">
+  <data key="d0">Int.cast_subNatNat</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">9</data>
+</node>
+<node id="Rat.num_den">
+  <data key="d0">Rat.num_den</data>
+  <data key="d1">Rat</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Mathlib.Meta.NormNum.IsInt.to_isNat">
+  <data key="d0">Mathlib.Meta.NormNum.IsInt.to_isNat</data>
+  <data key="d1">Mathlib.Meta.NormNum.IsInt</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="List.get?_eq_some">
+  <data key="d0">List.get?_eq_some</data>
+  <data key="d1">List</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Left.neg_nonpos_iff">
+  <data key="d0">Left.neg_nonpos_iff</data>
+  <data key="d1">Left</data>
+  <data key="d2">4</data>
+  <data key="d3">11</data>
+</node>
+<node id="Odd.neg_pow">
+  <data key="d0">Odd.neg_pow</data>
+  <data key="d1">Odd</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Int.ofNat_lt">
+  <data key="d0">Int.ofNat_lt</data>
+  <data key="d1">Int</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Tactic.Ring.neg_zero">
+  <data key="d0">Mathlib.Tactic.Ring.neg_zero</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="Nat.Prime.not_coprime_iff_dvd">
+  <data key="d0">Nat.Prime.not_coprime_iff_dvd</data>
+  <data key="d1">Nat.Prime</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="Rat.num_ne_zero">
+  <data key="d0">Rat.num_ne_zero</data>
+  <data key="d1">Rat</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="PythagoreanTriple.coprime_classification'">
+  <data key="d0">PythagoreanTriple.coprime_classification'</data>
+  <data key="d1">PythagoreanTriple</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Nat.cast_pos">
+  <data key="d0">Nat.cast_pos</data>
+  <data key="d1">Nat</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="LT.lt.ne'">
+  <data key="d0">LT.lt.ne'</data>
+  <data key="d1">LT.lt</data>
+  <data key="d2">3</data>
+  <data key="d3">5</data>
+</node>
+<node id="Int.coe_nat_inj'">
+  <data key="d0">Int.coe_nat_inj'</data>
+  <data key="d1">Int</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="IsCoprime.add_mul_left_left">
+  <data key="d0">IsCoprime.add_mul_left_left</data>
+  <data key="d1">IsCoprime</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Nat.cast_nonneg">
+  <data key="d0">Nat.cast_nonneg</data>
+  <data key="d1">Nat</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="IsCoprime.mul_right">
+  <data key="d0">IsCoprime.mul_right</data>
+  <data key="d1">IsCoprime</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="abs_of_neg">
+  <data key="d0">abs_of_neg</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="le_or_lt">
+  <data key="d0">le_or_lt</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Int.natAbs_ofNat">
+  <data key="d0">Int.natAbs_ofNat</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="Mathlib.Meta.NormNum.isNat_lt_true">
+  <data key="d0">Mathlib.Meta.NormNum.isNat_lt_true</data>
+  <data key="d1">Mathlib.Meta.NormNum</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Int.mul_emod">
+  <data key="d0">Int.mul_emod</data>
+  <data key="d1">Int</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Int.ofNat_one">
+  <data key="d0">Int.ofNat_one</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="ne_of_gt">
+  <data key="d0">ne_of_gt</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="Int.gcd_eq_one_iff_coprime">
+  <data key="d0">Int.gcd_eq_one_iff_coprime</data>
+  <data key="d1">Int</data>
+  <data key="d2">3</data>
+  <data key="d3">5</data>
+</node>
+<node id="Int.emod_two_eq_zero_or_one">
+  <data key="d0">Int.emod_two_eq_zero_or_one</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="mul_pos">
+  <data key="d0">mul_pos</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">4</data>
+</node>
+<node id="pow_succ">
+  <data key="d0">pow_succ</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">10</data>
+</node>
+<node id="mul_one">
+  <data key="d0">mul_one</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">10</data>
+</node>
+<node id="Std.Logic._auxLemma.32">
+  <data key="d0">Std.Logic._auxLemma.32</data>
+  <data key="d1">Std.Logic._auxLemma</data>
+  <data key="d2">4</data>
+  <data key="d3">8</data>
+</node>
+<node id="Int.cast_mul">
+  <data key="d0">Int.cast_mul</data>
+  <data key="d1">Int</data>
+  <data key="d2">3</data>
+  <data key="d3">7</data>
+</node>
+<node id="Mathlib.Tactic.LinearCombination.c_mul_pf">
+  <data key="d0">Mathlib.Tactic.LinearCombination.c_mul_pf</data>
+  <data key="d1">Mathlib.Tactic.LinearCombination</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="sub_eq_iff_eq_add">
+  <data key="d0">sub_eq_iff_eq_add</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">9</data>
+</node>
+<node id="Left.neg_pos_iff">
+  <data key="d0">Left.neg_pos_iff</data>
+  <data key="d1">Left</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Int.cast_injective">
+  <data key="d0">Int.cast_injective</data>
+  <data key="d1">Int</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="List.tfae_of_cycle">
+  <data key="d0">List.tfae_of_cycle</data>
+  <data key="d1">List</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Meta.NormNum.isNat_mul">
+  <data key="d0">Mathlib.Meta.NormNum.isNat_mul</data>
+  <data key="d1">Mathlib.Meta.NormNum</data>
+  <data key="d2">1</data>
+  <data key="d3">6</data>
+</node>
+<node id="pow_add">
+  <data key="d0">pow_add</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">8</data>
+</node>
+<node id="Mathlib.Logic.IsEmpty._auxLemma.1">
+  <data key="d0">Mathlib.Logic.IsEmpty._auxLemma.1</data>
+  <data key="d1">Mathlib.Logic.IsEmpty._auxLemma</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Int.mul_add">
+  <data key="d0">Int.mul_add</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="Int.Prime.dvd_pow">
+  <data key="d0">Int.Prime.dvd_pow</data>
+  <data key="d1">Int.Prime</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="mul_add">
+  <data key="d0">mul_add</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">8</data>
+</node>
+<node id="pow_two">
+  <data key="d0">pow_two</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">7</data>
+</node>
+<node id="Or.elim">
+  <data key="d0">Or.elim</data>
+  <data key="d1">Or</data>
+  <data key="d2">4</data>
+  <data key="d3">11</data>
+</node>
+<node id="Decidable.byContradiction">
+  <data key="d0">Decidable.byContradiction</data>
+  <data key="d1">Decidable</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="Fermat42.coprime_of_minimal">
+  <data key="d0">Fermat42.coprime_of_minimal</data>
+  <data key="d1">Fermat42</data>
+  <data key="d2">3</data>
+  <data key="d3">4</data>
+</node>
+<node id="Int.le_natAbs">
+  <data key="d0">Int.le_natAbs</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="List.get_mem">
+  <data key="d0">List.get_mem</data>
+  <data key="d1">List</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Int.add_one_le_iff">
+  <data key="d0">Int.add_one_le_iff</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="zero_ne_one">
+  <data key="d0">zero_ne_one</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="Nat.gcd_eq_gcd_ab">
+  <data key="d0">Nat.gcd_eq_gcd_ab</data>
+  <data key="d1">Nat</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="Mathlib.Tactic.Ring.sub_pf">
+  <data key="d0">Mathlib.Tactic.Ring.sub_pf</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="congr">
+  <data key="d0">congr</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">12</data>
+</node>
+<node id="neg_add_eq_iff_eq_add">
+  <data key="d0">neg_add_eq_iff_eq_add</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="or_true">
+  <data key="d0">or_true</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="Mathlib.Tactic.Ring.add_pf_add_overlap">
+  <data key="d0">Mathlib.Tactic.Ring.add_pf_add_overlap</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="add_assoc">
+  <data key="d0">add_assoc</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">10</data>
+</node>
+<node id="decide_eq_false">
+  <data key="d0">decide_eq_false</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="Or.resolve_right">
+  <data key="d0">Or.resolve_right</data>
+  <data key="d1">Or</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Nat.one_pow">
+  <data key="d0">Nat.one_pow</data>
+  <data key="d1">Nat</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="forall_congr">
+  <data key="d0">forall_congr</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">8</data>
+</node>
+<node id="one_le_two">
+  <data key="d0">one_le_two</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="congrArg">
+  <data key="d0">congrArg</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">12</data>
+</node>
+<node id="_private.Mathlib.Tactic.Positivity.Basic.0.Mathlib.Meta.Positivity.mul_ne_zero_of_ne_zero_of_pos">
+  <data key="d0">_private.Mathlib.Tactic.Positivity.Basic.0.Mathlib.Meta.Positivity.mul_ne_zero_of_ne_zero_of_pos</data>
+  <data key="d1">_private.Mathlib.Tactic.Positivity.Basic.0.Mathlib.Meta.Positivity</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Int.le_self_sq">
+  <data key="d0">Int.le_self_sq</data>
+  <data key="d1">Int</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Function.Injective.eq_iff">
+  <data key="d0">Function.Injective.eq_iff</data>
+  <data key="d1">Function.Injective</data>
+  <data key="d2">4</data>
+  <data key="d3">7</data>
+</node>
+<node id="Mathlib.Tactic.Ring.neg_one_mul">
+  <data key="d0">Mathlib.Tactic.Ring.neg_one_mul</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="neg_mul">
+  <data key="d0">neg_mul</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">8</data>
+</node>
+<node id="add_left_comm">
+  <data key="d0">add_left_comm</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">8</data>
+</node>
+<node id="Dvd.intro">
+  <data key="d0">Dvd.intro</data>
+  <data key="d1">Dvd</data>
+  <data key="d2">4</data>
+  <data key="d3">7</data>
+</node>
+<node id="Mathlib.Algebra.GroupPower.Ring._auxLemma.1">
+  <data key="d0">Mathlib.Algebra.GroupPower.Ring._auxLemma.1</data>
+  <data key="d1">Mathlib.Algebra.GroupPower.Ring._auxLemma</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="div_left_inj'">
+  <data key="d0">div_left_inj'</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Nat.pos_of_ne_zero">
+  <data key="d0">Nat.pos_of_ne_zero</data>
+  <data key="d1">Nat</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="Int.cast_neg">
+  <data key="d0">Int.cast_neg</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">8</data>
+</node>
+<node id="Int.pow_dvd_pow_iff">
+  <data key="d0">Int.pow_dvd_pow_iff</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="eq_neg_add_iff_add_eq">
+  <data key="d0">eq_neg_add_iff_add_eq</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">9</data>
+</node>
+<node id="Rat.num_div_den">
+  <data key="d0">Rat.num_div_den</data>
+  <data key="d1">Rat</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Meta.NormNum.IsNat.of_raw">
+  <data key="d0">Mathlib.Meta.NormNum.IsNat.of_raw</data>
+  <data key="d1">Mathlib.Meta.NormNum.IsNat</data>
+  <data key="d2">1</data>
+  <data key="d3">6</data>
+</node>
+<node id="not_lt">
+  <data key="d0">not_lt</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">4</data>
+</node>
+<node id="add_mul">
+  <data key="d0">add_mul</data>
+  <data key="d1">_root_</data>
+  <data key="d2">2</data>
+  <data key="d3">8</data>
+</node>
+<node id="imp_false">
+  <data key="d0">imp_false</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Mathlib.Tactic.Ring.mul_one">
+  <data key="d0">Mathlib.Tactic.Ring.mul_one</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">3</data>
+  <data key="d3">5</data>
+</node>
+<node id="IsUnit.div_self">
+  <data key="d0">IsUnit.div_self</data>
+  <data key="d1">IsUnit</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="mul_left_comm">
+  <data key="d0">mul_left_comm</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">7</data>
+</node>
+<node id="Commute.self_pow">
+  <data key="d0">Commute.self_pow</data>
+  <data key="d1">Commute</data>
+  <data key="d2">4</data>
+  <data key="d3">10</data>
+</node>
+<node id="Mathlib.Tactic.Ring.add_pf_add_overlap_zero">
+  <data key="d0">Mathlib.Tactic.Ring.add_pf_add_overlap_zero</data>
+  <data key="d1">Mathlib.Tactic.Ring</data>
+  <data key="d2">3</data>
+  <data key="d3">6</data>
+</node>
+<node id="gt_of_gt_of_ge">
+  <data key="d0">gt_of_gt_of_ge</data>
+  <data key="d1">_root_</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Algebra.GroupPower.Lemmas._auxLemma.10">
+  <data key="d0">Mathlib.Algebra.GroupPower.Lemmas._auxLemma.10</data>
+  <data key="d1">Mathlib.Algebra.GroupPower.Lemmas._auxLemma</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="lt_mul_iff_one_lt_left">
+  <data key="d0">lt_mul_iff_one_lt_left</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<node id="Int.natAbs_eq_zero">
+  <data key="d0">Int.natAbs_eq_zero</data>
+  <data key="d1">Int</data>
+  <data key="d2">4</data>
+  <data key="d3">6</data>
+</node>
+<node id="NeZero.ne">
+  <data key="d0">NeZero.ne</data>
+  <data key="d1">NeZero</data>
+  <data key="d2">4</data>
+  <data key="d3">7</data>
+</node>
+<node id="mul_le_mul_right">
+  <data key="d0">mul_le_mul_right</data>
+  <data key="d1">_root_</data>
+  <data key="d2">4</data>
+  <data key="d3">4</data>
+</node>
+<node id="Int.Prime.dvd_pow'">
+  <data key="d0">Int.Prime.dvd_pow'</data>
+  <data key="d1">Int.Prime</data>
+  <data key="d2">3</data>
+  <data key="d3">3</data>
+</node>
+<node id="Mathlib.Data.Nat.Cast.Order._auxLemma.8">
+  <data key="d0">Mathlib.Data.Nat.Cast.Order._auxLemma.8</data>
+  <data key="d1">Mathlib.Data.Nat.Cast.Order._auxLemma</data>
+  <data key="d2">4</data>
+  <data key="d3">5</data>
+</node>
+<edge source="LT.lt.le" target="le_of_lt"/>
+<edge source="of_decide_eq_true" target="decide_eq_false"/>
+<edge source="of_decide_eq_true" target="ne_true_of_eq_false"/>
+<edge source="Mathlib.Tactic.Ring.mul_pp_pf_overlap" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.mul_pp_pf_overlap" target="pow_add"/>
+<edge source="Mathlib.Tactic.Ring.mul_pp_pf_overlap" target="mul_mul_mul_comm"/>
+<edge source="Mathlib.Tactic.Ring.mul_pp_pf_overlap" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.mul_pp_pf_overlap" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.mul_pp_pf_overlap" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.mul_pp_pf_overlap" target="congrFun"/>
+<edge source="Int.natAbs_pos" target="_private.Std.Data.Int.Lemmas.0.Ne._eq_1"/>
+<edge source="Int.natAbs_pos" target="Iff.rfl"/>
+<edge source="Int.natAbs_pos" target="Nat.pos_iff_ne_zero"/>
+<edge source="Int.natAbs_pos" target="Int.natAbs_eq_zero"/>
+<edge source="Mathlib.Tactic.Ring.neg_add" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.neg_add" target="add_comm"/>
+<edge source="Mathlib.Tactic.Ring.neg_add" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.neg_add" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.neg_add" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.neg_add" target="neg_add_rev"/>
+<edge source="Mathlib.Tactic.Ring.neg_add" target="congrFun"/>
+<edge source="IsCoprime.pow_right" target="Finset.card_range"/>
+<edge source="IsCoprime.pow_right" target="Eq.symm"/>
+<edge source="IsCoprime.pow_right" target="Finset.prod_const"/>
+<edge source="pow_bit0_pos" target="Ne.symm"/>
+<edge source="pow_bit0_pos" target="pow_ne_zero"/>
+<edge source="pow_bit0_pos" target="pow_bit0_nonneg"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_zero_add" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_zero_add" target="zero_add"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_zero_add" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_zero_add" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_zero_add" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_zero_add" target="congrFun"/>
+<edge source="zero_le_mul_right" target="mul_le_mul_right"/>
+<edge source="zero_le_mul_right" target="congrArg"/>
+<edge source="zero_le_mul_right" target="congrFun"/>
+<edge source="Mathlib.Tactic.Ring.Basic._auxLemma.1" target="mul_add"/>
+<edge source="Mathlib.Tactic.Ring.Basic._auxLemma.1" target="Eq.symm"/>
+<edge source="mul_pow" target="Commute.all"/>
+<edge source="mul_pow" target="Commute.mul_pow"/>
+<edge source="Fermat42.neg_of_minimal" target="Int.natAbs_neg"/>
+<edge source="Fermat42.neg_of_minimal" target="Eq.symm"/>
+<edge source="Fermat42.neg_of_minimal" target="neg_sq"/>
+<edge source="Int.add_mul_emod_self_left" target="Int.add_mul_emod_self"/>
+<edge source="Commute.mul_pow" target="one_mul"/>
+<edge source="Commute.mul_pow" target="Eq.trans"/>
+<edge source="Commute.mul_pow" target="eq_self"/>
+<edge source="Commute.mul_pow" target="Commute.right_comm"/>
+<edge source="Commute.mul_pow" target="Mathlib.Algebra.GroupPower.Basic._auxLemma.1"/>
+<edge source="Commute.mul_pow" target="pow_zero"/>
+<edge source="Commute.mul_pow" target="Commute.pow_left"/>
+<edge source="Commute.mul_pow" target="of_eq_true"/>
+<edge source="Commute.mul_pow" target="congr"/>
+<edge source="Commute.mul_pow" target="pow_succ"/>
+<edge source="Commute.mul_pow" target="congrArg"/>
+<edge source="Commute.mul_pow" target="congrFun"/>
+<edge source="Fermat42.exists_odd_minimal" target="Int.emod_two_eq_zero_or_one"/>
+<edge source="Fermat42.exists_odd_minimal" target="of_decide_eq_true"/>
+<edge source="Fermat42.exists_odd_minimal" target="Int.dvd_of_emod_eq_zero"/>
+<edge source="Fermat42.exists_odd_minimal" target="Int.dvd_gcd"/>
+<edge source="Fermat42.exists_odd_minimal" target="Int.gcd_eq_one_iff_coprime"/>
+<edge source="Fermat42.exists_odd_minimal" target="Fermat42.coprime_of_minimal"/>
+<edge source="Fermat42.exists_odd_minimal" target="Fermat42.minimal_comm"/>
+<edge source="Fermat42.exists_odd_minimal" target="Fermat42.exists_minimal"/>
+<edge source="zero_le" target="zero_add"/>
+<edge source="zero_le" target="le_iff_exists_add"/>
+<edge source="zero_le" target="Eq.symm"/>
+<edge source="Mathlib.Tactic.Ring.mul_congr" target="Eq.symm"/>
+<edge source="Int.add_mul" target="eq_self"/>
+<edge source="Int.add_mul" target="Int.mul_add"/>
+<edge source="Int.add_mul" target="of_eq_true"/>
+<edge source="Int.add_mul" target="congr"/>
+<edge source="Int.add_mul" target="congrArg"/>
+<edge source="Int.add_mul" target="Eq.trans"/>
+<edge source="Int.add_mul" target="congrFun"/>
+<edge source="Int.add_mul_emod_self" target="Eq.symm"/>
+<edge source="Int.add_mul_emod_self" target="Int.mul_add"/>
+<edge source="right_ne_zero_of_mul" target="mt"/>
+<edge source="right_ne_zero_of_mul" target="mul_eq_zero_of_right"/>
+<edge source="IsCoprime.add_mul_right_left" target="mul_comm"/>
+<edge source="IsCoprime.add_mul_right_left" target="IsCoprime.add_mul_left_left"/>
+<edge source="Nat.prime_two" target="of_decide_eq_true"/>
+<edge source="le_of_lt" target="le_not_le_of_lt"/>
+<edge source="Mathlib.Meta.NormNum.isNat_eq_false" target="Nat.ne_of_beq_eq_false"/>
+<edge source="Mathlib.Meta.NormNum.isNat_eq_false" target="Mathlib.Algebra.CharZero.Defs._auxLemma.2"/>
+<edge source="Mathlib.Meta.NormNum.isNat_eq_false" target="congrArg"/>
+<edge source="Nat.cast_pos'" target="Nat.cast_zero"/>
+<edge source="Nat.cast_pos'" target="Nat.cast_succ"/>
+<edge source="Nat.cast_pos'" target="Eq.symm"/>
+<edge source="Nat.cast_pos'" target="Eq.trans"/>
+<edge source="Nat.cast_pos'" target="of_eq_true"/>
+<edge source="Nat.cast_pos'" target="congr"/>
+<edge source="Nat.cast_pos'" target="congrArg"/>
+<edge source="lt_add_of_pos_right" target="add_lt_add_left"/>
+<edge source="lt_add_of_pos_right" target="add_zero"/>
+<edge source="lt_add_of_pos_right" target="Eq.symm"/>
+<edge source="lt_trichotomy" target="Decidable.lt_or_eq_of_le"/>
+<edge source="lt_trichotomy" target="Eq.symm"/>
+<edge source="lt_trichotomy" target="Or.elim"/>
+<edge source="lt_trichotomy" target="le_total"/>
+<edge source="Nat.add_right_comm" target="Nat.add_assoc"/>
+<edge source="Nat.add_right_comm" target="Nat.add_comm"/>
+<edge source="Nat.add_right_comm" target="Eq.symm"/>
+<edge source="Mathlib.Meta.NormNum.isNat_add" target="Nat.cast_add"/>
+<edge source="Mathlib.Meta.NormNum.isNat_add" target="Eq.symm"/>
+<edge source="Nat.add_assoc" target="congrArg"/>
+<edge source="Int.mul_assoc" target="eq_self"/>
+<edge source="Int.mul_assoc" target="of_eq_true"/>
+<edge source="Int.mul_assoc" target="congr"/>
+<edge source="Int.mul_assoc" target="Eq.symm"/>
+<edge source="Int.mul_assoc" target="congrArg"/>
+<edge source="Int.mul_assoc" target="Eq.trans"/>
+<edge source="Int.mul_assoc" target="congrFun"/>
+<edge source="eq_add_neg_iff_add_eq" target="Eq.symm"/>
+<edge source="abs_pow" target="Eq.symm"/>
+<edge source="Mathlib.NumberTheory.FLT.Basic._auxLemma.6" target="div_pow"/>
+<edge source="Mathlib.NumberTheory.FLT.Basic._auxLemma.6" target="Eq.symm"/>
+<edge source="Int.coe_natAbs" target="Int.abs_eq_natAbs"/>
+<edge source="Int.coe_natAbs" target="Eq.symm"/>
+<edge source="exists_associated_pow_of_mul_eq_pow" target="LT.lt.ne'"/>
+<edge source="exists_associated_pow_of_mul_eq_pow" target="mul_pow"/>
+<edge source="exists_associated_pow_of_mul_eq_pow" target="mul_assoc"/>
+<edge source="exists_associated_pow_of_mul_eq_pow" target="mul_right_inj'"/>
+<edge source="exists_associated_pow_of_mul_eq_pow" target="pow_zero"/>
+<edge source="exists_associated_pow_of_mul_eq_pow" target="mul_one"/>
+<edge source="exists_associated_pow_of_mul_eq_pow" target="one_pow"/>
+<edge source="exists_associated_pow_of_mul_eq_pow" target="mul_comm"/>
+<edge source="exists_associated_pow_of_mul_eq_pow" target="one_mul"/>
+<edge source="exists_associated_pow_of_mul_eq_pow" target="zero_ne_one"/>
+<edge source="exists_associated_pow_of_mul_eq_pow" target="Eq.symm"/>
+<edge source="exists_associated_pow_of_mul_eq_pow" target="zero_pow"/>
+<edge source="Int.natAbs_ne_zero" target="Int.natAbs_eq_zero"/>
+<edge source="Fermat42.exists_pos_odd_minimal" target="neg_pos"/>
+<edge source="Fermat42.exists_pos_odd_minimal" target="Fermat42.exists_odd_minimal"/>
+<edge source="Fermat42.exists_pos_odd_minimal" target="Eq.symm"/>
+<edge source="Fermat42.exists_pos_odd_minimal" target="Fermat42.neg_of_minimal"/>
+<edge source="Fermat42.exists_pos_odd_minimal" target="Fermat42.ne_zero"/>
+<edge source="Fermat42.exists_pos_odd_minimal" target="lt_trichotomy"/>
+<edge source="ne_zero_pow" target="Mathlib.Tactic.PushNeg.not_ne_eq"/>
+<edge source="ne_zero_pow" target="implies_congr"/>
+<edge source="ne_zero_pow" target="zero_pow'"/>
+<edge source="ne_zero_pow" target="Mathlib.Tactic.Contrapose.mtr"/>
+<edge source="ne_zero_pow" target="Eq.symm"/>
+<edge source="neg_nonpos" target="Left.neg_nonpos_iff"/>
+<edge source="Nat.cast_pow" target="Nat.cast_mul"/>
+<edge source="Nat.cast_pow" target="Eq.trans"/>
+<edge source="Nat.cast_pow" target="Nat.cast_one"/>
+<edge source="Nat.cast_pow" target="eq_self"/>
+<edge source="Nat.cast_pow" target="pow_succ'"/>
+<edge source="Nat.cast_pow" target="pow_zero"/>
+<edge source="Nat.cast_pow" target="of_eq_true"/>
+<edge source="Nat.cast_pow" target="congr"/>
+<edge source="Nat.cast_pow" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.mul_pf_right" target="mul_left_comm"/>
+<edge source="Fermat42.exists_minimal" target="Eq.symm"/>
+<edge source="Rat.num_eq_zero" target="Eq.symm"/>
+<edge source="sq" target="pow_two"/>
+<edge source="Int.coprime_of_sq_sum" target="sq"/>
+<edge source="Mathlib.Meta.NormNum.intPow_negOfNat_bit0" target="pow_mul"/>
+<edge source="Mathlib.Meta.NormNum.intPow_negOfNat_bit0" target="Eq.trans"/>
+<edge source="Mathlib.Meta.NormNum.intPow_negOfNat_bit0" target="of_eq_true"/>
+<edge source="Mathlib.Meta.NormNum.intPow_negOfNat_bit0" target="congr"/>
+<edge source="Mathlib.Meta.NormNum.intPow_negOfNat_bit0" target="Nat.cast_pow"/>
+<edge source="Mathlib.Meta.NormNum.intPow_negOfNat_bit0" target="congrArg"/>
+<edge source="Mathlib.Meta.NormNum.intPow_negOfNat_bit0" target="two_mul"/>
+<edge source="Mathlib.Meta.NormNum.intPow_negOfNat_bit0" target="Int.negOfNat_eq"/>
+<edge source="Mathlib.Meta.NormNum.intPow_negOfNat_bit0" target="Nat.cast_mul"/>
+<edge source="Mathlib.Meta.NormNum.intPow_negOfNat_bit0" target="Eq.symm"/>
+<edge source="Mathlib.Meta.NormNum.intPow_negOfNat_bit0" target="eq_self"/>
+<edge source="Mathlib.Meta.NormNum.intPow_negOfNat_bit0" target="neg_pow_two"/>
+<edge source="Mathlib.Meta.NormNum.intPow_negOfNat_bit0" target="pow_add"/>
+<edge source="Mathlib.Meta.NormNum.intPow_negOfNat_bit0" target="pow_eq"/>
+<edge source="Mathlib.Tactic.Ring.pow_congr" target="Eq.symm"/>
+<edge source="Mathlib.Tactic.Ring.mul_zero" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.mul_zero" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.mul_zero" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.mul_zero" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.mul_zero" target="congrFun"/>
+<edge source="true_or" target="eq_true"/>
+<edge source="add_neg" target="Left.add_neg"/>
+<edge source="IsCoprime.pow_left" target="Finset.card_range"/>
+<edge source="IsCoprime.pow_left" target="IsCoprime.prod_left"/>
+<edge source="IsCoprime.pow_left" target="Eq.symm"/>
+<edge source="IsCoprime.pow_left" target="Finset.prod_const"/>
+<edge source="Mathlib.Tactic.Ring.one_mul" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.one_mul" target="one_mul"/>
+<edge source="Mathlib.Tactic.Ring.one_mul" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.one_mul" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.one_mul" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.one_mul" target="Nat.cast_one"/>
+<edge source="Mathlib.Tactic.Ring.one_mul" target="congrFun"/>
+<edge source="Rat.divInt_eq_div" target="Eq.trans"/>
+<edge source="Rat.divInt_eq_div" target="Int.cast_zero"/>
+<edge source="Rat.divInt_eq_div" target="of_eq_true"/>
+<edge source="Rat.divInt_eq_div" target="congr"/>
+<edge source="Rat.divInt_eq_div" target="mul_one"/>
+<edge source="Rat.divInt_eq_div" target="congrArg"/>
+<edge source="Rat.divInt_eq_div" target="one_mul"/>
+<edge source="Rat.divInt_eq_div" target="eq_self"/>
+<edge source="Mathlib.Meta.NormNum.isInt_pow" target="eq_self"/>
+<edge source="Mathlib.Meta.NormNum.isInt_pow" target="Int.cast_pow"/>
+<edge source="Mathlib.Meta.NormNum.isInt_pow" target="of_eq_true"/>
+<edge source="Mathlib.Meta.NormNum.isInt_pow" target="congrArg"/>
+<edge source="Mathlib.Meta.NormNum.isInt_pow" target="Eq.trans"/>
+<edge source="lt_or_gt_of_ne" target="lt_trichotomy"/>
+<edge source="Int.coprime_of_sq_sum'" target="add_comm"/>
+<edge source="Int.coprime_of_sq_sum'" target="IsCoprime.mul_right"/>
+<edge source="Int.coprime_of_sq_sum'" target="isCoprime_comm"/>
+<edge source="Int.coprime_of_sq_sum'" target="Int.coprime_of_sq_sum"/>
+<edge source="Mathlib.Tactic.Ring.add_overlap_pf_zero" target="Nat.cast_zero"/>
+<edge source="Mathlib.Tactic.Ring.add_overlap_pf_zero" target="Mathlib.Tactic.Ring.Basic._auxLemma.1"/>
+<edge source="Mathlib.Tactic.Ring.add_overlap_pf_zero" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.add_overlap_pf_zero" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.add_overlap_pf_zero" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.add_overlap_pf_zero" target="congr"/>
+<edge source="Mathlib.Tactic.Ring.add_overlap_pf_zero" target="congrArg"/>
+<edge source="Odd.pow_neg" target="two_mul"/>
+<edge source="Odd.pow_neg" target="Odd.proof_1"/>
+<edge source="Odd.pow_neg" target="Eq.trans"/>
+<edge source="Odd.pow_neg" target="pow_bit1_neg_iff"/>
+<edge source="Odd.pow_neg" target="congrArg"/>
+<edge source="Odd.pow_neg" target="congrFun"/>
+<edge source="add_pos" target="Left.add_pos"/>
+<edge source="List.get?_mem" target="List.get?_eq_some"/>
+<edge source="List.get?_mem" target="List.get_mem"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_zero" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_zero" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_zero" target="add_zero"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_zero" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_zero" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_zero" target="congrFun"/>
+<edge source="Mathlib.Meta.NormNum.isNat_ofNat" target="Eq.symm"/>
+<edge source="Int.sq_of_gcd_eq_one" target="mul_neg"/>
+<edge source="Int.sq_of_gcd_eq_one" target="exists_associated_pow_of_mul_eq_pow"/>
+<edge source="Int.sq_of_gcd_eq_one" target="Mathlib.Algebra.CharZero.Lemmas._auxLemma.10"/>
+<edge source="Int.sq_of_gcd_eq_one" target="Mathlib.Algebra.CharZero.Lemmas._auxLemma.9"/>
+<edge source="Int.sq_of_gcd_eq_one" target="true_or"/>
+<edge source="Int.sq_of_gcd_eq_one" target="Eq.trans"/>
+<edge source="Int.sq_of_gcd_eq_one" target="or_true"/>
+<edge source="Int.sq_of_gcd_eq_one" target="of_eq_true"/>
+<edge source="Int.sq_of_gcd_eq_one" target="Int.coe_gcd"/>
+<edge source="Int.sq_of_gcd_eq_one" target="congr"/>
+<edge source="Int.sq_of_gcd_eq_one" target="Mathlib.Algebra.GroupPower.Ring._auxLemma.1"/>
+<edge source="Int.sq_of_gcd_eq_one" target="mul_one"/>
+<edge source="Int.sq_of_gcd_eq_one" target="congrArg"/>
+<edge source="Int.sq_of_gcd_eq_one" target="congrFun"/>
+<edge source="Int.sq_of_gcd_eq_one" target="isUnit_one"/>
+<edge source="Int.sq_of_gcd_eq_one" target="Int.units_eq_one_or"/>
+<edge source="Int.sq_of_gcd_eq_one" target="Int.ofNat_one"/>
+<edge source="Int.sq_of_gcd_eq_one" target="Eq.symm"/>
+<edge source="Int.sq_of_gcd_eq_one" target="eq_self"/>
+<edge source="Int.sq_of_gcd_eq_one" target="Mathlib.Algebra.Order.Monoid.NatCast._auxLemma.1"/>
+<edge source="lt_of_le_of_lt" target="lt_of_le_not_le"/>
+<edge source="lt_of_le_of_lt" target="le_not_le_of_lt"/>
+<edge source="lt_of_le_of_lt" target="le_trans"/>
+<edge source="Int.units_eq_one_or" target="congr"/>
+<edge source="Int.units_eq_one_or" target="congrArg"/>
+<edge source="not_fermat_42" target="Fermat42.not_minimal"/>
+<edge source="not_fermat_42" target="Fermat42.exists_pos_odd_minimal"/>
+<edge source="abs_of_nonneg" target="neg_nonpos"/>
+<edge source="zero_lt_two" target="LT.lt.trans_le"/>
+<edge source="zero_lt_two" target="one_le_two"/>
+<edge source="zero_lt_two" target="zero_lt_one"/>
+<edge source="add_add_add_comm" target="eq_self"/>
+<edge source="add_add_add_comm" target="add_assoc"/>
+<edge source="add_add_add_comm" target="of_eq_true"/>
+<edge source="add_add_add_comm" target="congr"/>
+<edge source="add_add_add_comm" target="congrArg"/>
+<edge source="add_add_add_comm" target="add_left_comm"/>
+<edge source="add_add_add_comm" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.add_mul" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.add_mul" target="add_mul"/>
+<edge source="Mathlib.Tactic.Ring.add_mul" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.add_mul" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.add_mul" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.add_mul" target="congrFun"/>
+<edge source="Nat.even_or_odd" target="Nat.even_xor_odd"/>
+<edge source="Nat.even_or_odd" target="Xor'.or"/>
+<edge source="mul_ne_zero" target="mt"/>
+<edge source="mul_ne_zero" target="not_or"/>
+<edge source="Int.coe_nat_dvd" target="Nat.cast_zero"/>
+<edge source="Int.coe_nat_dvd" target="Eq.trans"/>
+<edge source="Int.coe_nat_dvd" target="of_eq_true"/>
+<edge source="Int.coe_nat_dvd" target="congr"/>
+<edge source="Int.coe_nat_dvd" target="congrArg"/>
+<edge source="Int.coe_nat_dvd" target="congrFun"/>
+<edge source="Int.coe_nat_dvd" target="Int.eq_ofNat_of_zero_le"/>
+<edge source="Int.coe_nat_dvd" target="Dvd.intro"/>
+<edge source="Int.coe_nat_dvd" target="Eq.symm"/>
+<edge source="Int.coe_nat_dvd" target="Or.elim"/>
+<edge source="Mathlib.Meta.NormNum.one_natPow" target="Nat.one_pow"/>
+<edge source="Int.natAbs_sq" target="sq"/>
+<edge source="Mathlib.Data.Nat.Cast.Basic._auxLemma.1" target="Eq.symm"/>
+<edge source="Mathlib.Data.Nat.Cast.Basic._auxLemma.1" target="Nat.cast_mul"/>
+<edge source="dvd_add" target="eq_self"/>
+<edge source="dvd_add" target="Dvd.intro"/>
+<edge source="dvd_add" target="of_eq_true"/>
+<edge source="dvd_add" target="congr"/>
+<edge source="dvd_add" target="congrArg"/>
+<edge source="dvd_add" target="left_distrib"/>
+<edge source="dvd_add" target="Eq.trans"/>
+<edge source="Nat.cast_add" target="eq_self"/>
+<edge source="Nat.cast_add" target="add_assoc"/>
+<edge source="Nat.cast_add" target="Nat.cast_zero"/>
+<edge source="Nat.cast_add" target="of_eq_true"/>
+<edge source="Nat.cast_add" target="Nat.cast_succ"/>
+<edge source="Nat.cast_add" target="congr"/>
+<edge source="Nat.cast_add" target="add_zero"/>
+<edge source="Nat.cast_add" target="congrArg"/>
+<edge source="Nat.cast_add" target="Eq.trans"/>
+<edge source="Nat.cast_add" target="congrFun"/>
+<edge source="Int.gcd_comm" target="Nat.gcd_comm"/>
+<edge source="lt_irrefl" target="le_not_le_of_lt"/>
+<edge source="Nat.pos_iff_ne_zero" target="Nat.pos_of_ne_zero"/>
+<edge source="Int.dvd_of_emod_eq_zero" target="Eq.symm"/>
+<edge source="Mathlib.Tactic.Ring.one_pow" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.one_pow" target="one_pow"/>
+<edge source="Mathlib.Tactic.Ring.one_pow" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.one_pow" target="congr"/>
+<edge source="Mathlib.Tactic.Ring.one_pow" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.one_pow" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.one_pow" target="Nat.cast_one"/>
+<edge source="Mathlib.Tactic.Ring.one_pow" target="congrFun"/>
+<edge source="Int.natAbs_mul" target="eq_self"/>
+<edge source="Int.natAbs_mul" target="of_eq_true"/>
+<edge source="Int.natAbs_mul" target="congrArg"/>
+<edge source="Int.natAbs_mul" target="Eq.symm"/>
+<edge source="Int.natAbs_mul" target="congrFun"/>
+<edge source="Eq.trans_lt" target="lt_of_eq_of_lt"/>
+<edge source="neg_pos" target="Left.neg_pos_iff"/>
+<edge source="Decidable.lt_or_eq_of_le" target="lt_of_le_not_le"/>
+<edge source="Decidable.lt_or_eq_of_le" target="le_antisymm"/>
+<edge source="IsUnit.div_left_inj" target="div_eq_mul_inv"/>
+<edge source="IsUnit.div_left_inj" target="congr"/>
+<edge source="IsUnit.div_left_inj" target="congrArg"/>
+<edge source="IsUnit.div_left_inj" target="congrFun"/>
+<edge source="pow_eq_zero" target="Eq.symm"/>
+<edge source="pow_eq_zero" target="mul_eq_zero"/>
+<edge source="pow_eq_zero" target="pow_zero"/>
+<edge source="pow_eq_zero" target="pow_succ"/>
+<edge source="pow_eq_zero" target="mul_one"/>
+<edge source="_private.Mathlib.Tactic.Positivity.Basic.0.Mathlib.Meta.Positivity.int_natAbs_pos" target="LT.lt.ne'"/>
+<edge source="_private.Mathlib.Tactic.Positivity.Basic.0.Mathlib.Meta.Positivity.int_natAbs_pos" target="Int.natAbs_pos"/>
+<edge source="Mathlib.Tactic.Ring.mul_add" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.mul_add" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.mul_add" target="mul_add"/>
+<edge source="Mathlib.Tactic.Ring.mul_add" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.mul_add" target="congr"/>
+<edge source="Mathlib.Tactic.Ring.mul_add" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.mul_add" target="add_zero"/>
+<edge source="Mathlib.Tactic.Ring.mul_add" target="congrFun"/>
+<edge source="Left.mul_pos" target="congrArg"/>
+<edge source="Left.mul_pos" target="congrFun"/>
+<edge source="two_mul" target="one_mul"/>
+<edge source="two_mul" target="Eq.symm"/>
+<edge source="two_mul" target="Eq.trans"/>
+<edge source="two_mul" target="right_distrib"/>
+<edge source="Nat.cast_inj" target="Function.Injective.eq_iff"/>
+<edge source="Mathlib.Meta.NormNum.IsNat.to_isInt" target="eq_self"/>
+<edge source="Mathlib.Meta.NormNum.IsNat.to_isInt" target="Int.cast_ofNat"/>
+<edge source="Mathlib.Meta.NormNum.IsNat.to_isInt" target="of_eq_true"/>
+<edge source="Mathlib.Meta.NormNum.IsNat.to_isInt" target="congrArg"/>
+<edge source="Mathlib.Meta.NormNum.IsNat.to_isInt" target="Eq.trans"/>
+<edge source="Int.abs_eq_natAbs" target="abs_of_nonneg"/>
+<edge source="Int.abs_eq_natAbs" target="le_of_lt"/>
+<edge source="Int.abs_eq_natAbs" target="abs_of_nonpos"/>
+<edge source="pow_succ'" target="pow_succ"/>
+<edge source="pow_succ'" target="Eq.trans"/>
+<edge source="pow_succ'" target="Commute.self_pow"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.one_pow"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Meta.NormNum.IsNat.of_raw"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.pow_zero"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.pow_add"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.pow_congr"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Meta.NormNum.IsNat.to_raw_eq"/>
+<edge source="fermatLastTheoremFour" target="not_fermat_42"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.mul_pf_left"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.mul_pow"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.mul_add"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.cast_pos"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.single_pow"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Meta.NormNum.isNat_ofNat"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Meta.NormNum.isNat_mul"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.add_pf_add_zero"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.mul_zero"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.zero_mul"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.of_eq"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.one_mul"/>
+<edge source="fermatLastTheoremFour" target="fermatLastTheoremFor_iff_int"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.add_mul"/>
+<edge source="fermatLastTheoremFour" target="Mathlib.Tactic.Ring.atom_pf"/>
+<edge source="not_le_of_lt" target="le_not_le_of_lt"/>
+<edge source="Nat.add_comm" target="congrArg"/>
+<edge source="Nat.add_comm" target="Eq.symm"/>
+<edge source="Int.coe_nat_dvd_left" target="Int.coe_natAbs"/>
+<edge source="Int.coe_nat_dvd_left" target="Int.natAbs_neg"/>
+<edge source="Int.coe_nat_dvd_left" target="Eq.trans"/>
+<edge source="Int.coe_nat_dvd_left" target="of_eq_true"/>
+<edge source="Int.coe_nat_dvd_left" target="congr"/>
+<edge source="Int.coe_nat_dvd_left" target="congrArg"/>
+<edge source="Commute.all" target="mul_comm"/>
+<edge source="mul_right_inj'" target="Function.Injective.eq_iff"/>
+<edge source="mul_right_inj'" target="mul_right_injective₀"/>
+<edge source="Mathlib.Tactic.Ring.add_congr" target="Eq.symm"/>
+<edge source="Nat.le_mul_self" target="Eq.trans"/>
+<edge source="Nat.le_mul_self" target="or_true"/>
+<edge source="Nat.le_mul_self" target="of_eq_true"/>
+<edge source="Nat.le_mul_self" target="congrArg"/>
+<edge source="Classical.not_not" target="Decidable.not_not"/>
+<edge source="Ne.symm" target="Eq.symm"/>
+<edge source="neg_one_mul" target="eq_self"/>
+<edge source="neg_one_mul" target="one_mul"/>
+<edge source="neg_one_mul" target="of_eq_true"/>
+<edge source="neg_one_mul" target="neg_mul"/>
+<edge source="neg_one_mul" target="congrArg"/>
+<edge source="neg_one_mul" target="Eq.trans"/>
+<edge source="neg_one_mul" target="congrFun"/>
+<edge source="_private.Mathlib.Tactic.Positivity.Basic.0.Mathlib.Meta.Positivity.mul_ne_zero_of_pos_of_ne_zero" target="mul_ne_zero"/>
+<edge source="_private.Mathlib.Tactic.Positivity.Basic.0.Mathlib.Meta.Positivity.mul_ne_zero_of_pos_of_ne_zero" target="ne_of_gt"/>
+<edge source="LT.lt.not_lt" target="lt_asymm"/>
+<edge source="Mathlib.Algebra.CharZero.Defs._auxLemma.2" target="Nat.cast_inj"/>
+<edge source="neg_sq" target="eq_self"/>
+<edge source="neg_sq" target="mul_neg"/>
+<edge source="neg_sq" target="sq"/>
+<edge source="neg_sq" target="of_eq_true"/>
+<edge source="neg_sq" target="congr"/>
+<edge source="neg_sq" target="neg_mul"/>
+<edge source="neg_sq" target="congrArg"/>
+<edge source="neg_sq" target="Eq.trans"/>
+<edge source="zero_pow'" target="pow_succ"/>
+<edge source="Int.coe_nat_ne_zero" target="of_eq_true"/>
+<edge source="Int.coe_nat_ne_zero" target="congrArg"/>
+<edge source="Int.coe_nat_ne_zero" target="Eq.trans"/>
+<edge source="Int.coe_nat_ne_zero" target="congrFun"/>
+<edge source="Nat.one_lt_pow" target="one_pow"/>
+<edge source="Nat.one_lt_pow" target="Eq.symm"/>
+<edge source="pow_one" target="pow_zero"/>
+<edge source="pow_one" target="mul_one"/>
+<edge source="pow_one" target="pow_succ"/>
+<edge source="neg_pow" target="neg_one_mul"/>
+<edge source="neg_pow" target="Commute.neg_one_left"/>
+<edge source="neg_pow" target="Commute.mul_pow"/>
+<edge source="two_ne_zero" target="NeZero.ne"/>
+<edge source="Mathlib.Algebra.Order.Monoid.NatCast._auxLemma.1" target="zero_lt_two"/>
+<edge source="Mathlib.Algebra.Order.Monoid.NatCast._auxLemma.1" target="eq_true"/>
+<edge source="Mathlib.Data.List.TFAE._auxLemma.1" target="eq_true"/>
+<edge source="mul_div_mul_comm" target="eq_self"/>
+<edge source="mul_div_mul_comm" target="div_eq_mul_inv"/>
+<edge source="mul_div_mul_comm" target="mul_comm"/>
+<edge source="mul_div_mul_comm" target="mul_assoc"/>
+<edge source="mul_div_mul_comm" target="of_eq_true"/>
+<edge source="mul_div_mul_comm" target="congr"/>
+<edge source="mul_div_mul_comm" target="mul_inv_rev"/>
+<edge source="mul_div_mul_comm" target="congrArg"/>
+<edge source="mul_div_mul_comm" target="Eq.trans"/>
+<edge source="mul_div_mul_comm" target="mul_left_comm"/>
+<edge source="zero_pow" target="pow_succ"/>
+<edge source="mul_eq_zero_of_right" target="Eq.symm"/>
+<edge source="Rat.den_pos" target="Nat.pos_of_ne_zero"/>
+<edge source="mul_eq_zero_of_left" target="Eq.symm"/>
+<edge source="of_eq_true" target="Eq.symm"/>
+<edge source="Nat.cast_one" target="Nat.cast_zero"/>
+<edge source="Nat.cast_one" target="zero_add"/>
+<edge source="Nat.cast_one" target="Nat.cast_succ"/>
+<edge source="Int.cast_add" target="Nat.add_assoc"/>
+<edge source="Int.cast_add" target="Nat.add_comm"/>
+<edge source="Int.cast_add" target="eq_neg_add_iff_add_eq"/>
+<edge source="Int.cast_add" target="sub_eq_iff_eq_add"/>
+<edge source="Int.cast_add" target="sub_eq_add_neg"/>
+<edge source="Int.cast_add" target="Int.cast_negSucc"/>
+<edge source="Int.cast_add" target="Eq.symm"/>
+<edge source="Int.cast_add" target="Eq.trans"/>
+<edge source="Int.cast_add" target="eq_self"/>
+<edge source="Int.cast_add" target="add_assoc"/>
+<edge source="Int.cast_add" target="Nat.cast_add"/>
+<edge source="Int.cast_add" target="Int.cast_ofNat"/>
+<edge source="Int.cast_add" target="of_eq_true"/>
+<edge source="Int.cast_add" target="Nat.add_right_comm"/>
+<edge source="Int.cast_add" target="congr"/>
+<edge source="Int.cast_add" target="congrArg"/>
+<edge source="Int.cast_add" target="neg_add_rev"/>
+<edge source="Int.cast_add" target="Int.cast_subNatNat"/>
+<edge source="dvd_mul_right" target="Dvd.intro"/>
+<edge source="Mathlib.Meta.Positivity.lt_of_le_of_ne'" target="lt_of_le_of_ne"/>
+<edge source="Mathlib.Meta.Positivity.lt_of_le_of_ne'" target="Ne.symm"/>
+<edge source="not_true_eq_false" target="of_decide_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.zero_mul" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.zero_mul" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.zero_mul" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.zero_mul" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.zero_mul" target="congrFun"/>
+<edge source="Fermat42.not_minimal" target="lt_add_of_pos_right"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.LinearCombination.eq_of_add"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Meta.NormNum.isNat_eq_false"/>
+<edge source="Fermat42.not_minimal" target="Or.resolve_right"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.pow_zero"/>
+<edge source="Fermat42.not_minimal" target="Int.Prime.dvd_pow'"/>
+<edge source="Fermat42.not_minimal" target="le_of_lt"/>
+<edge source="Fermat42.not_minimal" target="Nat.prime_two"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Meta.NormNum.IsNat.to_raw_eq"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.add_overlap_pf_zero"/>
+<edge source="Fermat42.not_minimal" target="or_self_iff"/>
+<edge source="Fermat42.not_minimal" target="Int.coprime_of_sq_sum'"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Meta.NormNum.IsNat.to_isInt"/>
+<edge source="Fermat42.not_minimal" target="IsCoprime.add_mul_right_left"/>
+<edge source="Fermat42.not_minimal" target="congrFun"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Meta.NormNum.isInt_mul"/>
+<edge source="Fermat42.not_minimal" target="right_ne_zero_of_mul"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.sub_pf"/>
+<edge source="Fermat42.not_minimal" target="Fermat42.coprime_of_minimal"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.mul_pf_left"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.mul_pow"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Meta.NormNum.isInt_pow"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.mul_add"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Logic.IsEmpty._auxLemma.1"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Meta.NormNum.isNat_mul"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.zero_mul"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.one_mul"/>
+<edge source="Fermat42.not_minimal" target="not_true_eq_false"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.mul_congr"/>
+<edge source="Fermat42.not_minimal" target="IsCoprime.pow_left"/>
+<edge source="Fermat42.not_minimal" target="neg_zero"/>
+<edge source="Fermat42.not_minimal" target="dvd_mul_right"/>
+<edge source="Fermat42.not_minimal" target="gt_of_gt_of_ge"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.add_pf_add_overlap_zero"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.LinearCombination.c_mul_pf"/>
+<edge source="Fermat42.not_minimal" target="Eq.trans"/>
+<edge source="Fermat42.not_minimal" target="pow_eq_zero"/>
+<edge source="Fermat42.not_minimal" target="IsCoprime.of_mul_left_left"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.neg_mul"/>
+<edge source="Fermat42.not_minimal" target="lt_of_le_of_ne"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.cast_zero"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.mul_zero"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.of_eq"/>
+<edge source="Fermat42.not_minimal" target="of_eq_true"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.mul_one"/>
+<edge source="Fermat42.not_minimal" target="Int.gcd_eq_one_iff_coprime"/>
+<edge source="Fermat42.not_minimal" target="ne_of_gt"/>
+<edge source="Fermat42.not_minimal" target="Int.mul_emod"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.pow_congr"/>
+<edge source="Fermat42.not_minimal" target="zero_pow"/>
+<edge source="Fermat42.not_minimal" target="eq_self"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Meta.NormNum.IsInt.of_raw"/>
+<edge source="Fermat42.not_minimal" target="mt"/>
+<edge source="Fermat42.not_minimal" target="sq_pos_of_ne_zero"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.one_pow"/>
+<edge source="Fermat42.not_minimal" target="two_ne_zero"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Meta.NormNum.IsNat.of_raw"/>
+<edge source="Fermat42.not_minimal" target="not_lt"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Meta.NormNum.intPow_negOfNat_bit0"/>
+<edge source="Fermat42.not_minimal" target="PythagoreanTriple.coprime_classification'"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Meta.NormNum.isInt_add"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.add_pf_add_gt"/>
+<edge source="Fermat42.not_minimal" target="left_ne_zero_of_mul"/>
+<edge source="Fermat42.not_minimal" target="mul_assoc"/>
+<edge source="Fermat42.not_minimal" target="sq"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.neg_congr"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.pow_add"/>
+<edge source="Fermat42.not_minimal" target="zero_le_mul_right"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.LinearCombination.add_pf"/>
+<edge source="Fermat42.not_minimal" target="Int.gcd_comm"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.neg_zero"/>
+<edge source="Fermat42.not_minimal" target="eq_true"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.mul_pf_right"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.add_pf_zero_add"/>
+<edge source="Fermat42.not_minimal" target="neg_nonpos"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.sub_congr"/>
+<edge source="Fermat42.not_minimal" target="Int.ofNat_lt"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Meta.NormNum.one_natPow"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.neg_one_mul"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.cast_pos"/>
+<edge source="Fermat42.not_minimal" target="mul_ne_zero"/>
+<edge source="Fermat42.not_minimal" target="Ne.symm"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.neg_add"/>
+<edge source="Fermat42.not_minimal" target="ne_zero_pow"/>
+<edge source="Fermat42.not_minimal" target="pow_ne_zero"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.add_mul"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.atom_pf"/>
+<edge source="Fermat42.not_minimal" target="Int.le_self_sq"/>
+<edge source="Fermat42.not_minimal" target="zero_lt_two"/>
+<edge source="Fermat42.not_minimal" target="implies_congr"/>
+<edge source="Fermat42.not_minimal" target="Classical.not_not"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Meta.NormNum.IsInt.to_isNat"/>
+<edge source="Fermat42.not_minimal" target="sq_nonneg"/>
+<edge source="Fermat42.not_minimal" target="Int.natAbs_le_self_sq"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.mul_pp_pf_overlap"/>
+<edge source="Fermat42.not_minimal" target="mul_right_inj'"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.add_congr"/>
+<edge source="Fermat42.not_minimal" target="congrArg"/>
+<edge source="Fermat42.not_minimal" target="IsCoprime.pow"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Meta.NormNum.IsInt.to_raw_eq"/>
+<edge source="Fermat42.not_minimal" target="not_le_of_lt"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Meta.NormNum.isNat_add"/>
+<edge source="Fermat42.not_minimal" target="of_decide_eq_true"/>
+<edge source="Fermat42.not_minimal" target="Int.eq_natAbs_of_zero_le"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.add_pf_add_lt"/>
+<edge source="Fermat42.not_minimal" target="mul_comm"/>
+<edge source="Fermat42.not_minimal" target="Eq.symm"/>
+<edge source="Fermat42.not_minimal" target="Int.sq_of_gcd_eq_one"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.single_pow"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Meta.NormNum.isNat_ofNat"/>
+<edge source="Fermat42.not_minimal" target="Mathlib.Tactic.Ring.add_pf_add_zero"/>
+<edge source="Mathlib.Tactic.Ring.mul_pf_left" target="mul_assoc"/>
+<edge source="one_pow" target="pow_zero"/>
+<edge source="one_pow" target="one_mul"/>
+<edge source="one_pow" target="pow_succ"/>
+<edge source="add_div" target="div_eq_mul_inv"/>
+<edge source="add_div" target="add_mul"/>
+<edge source="add_div" target="Eq.trans"/>
+<edge source="add_div" target="eq_self"/>
+<edge source="add_div" target="of_eq_true"/>
+<edge source="add_div" target="congr"/>
+<edge source="add_div" target="congrArg"/>
+<edge source="add_div" target="congrFun"/>
+<edge source="fermatLastTheoremFor_iff_int" target="fermatLastTheoremWith_nat_int_rat_tfae"/>
+<edge source="fermatLastTheoremFor_iff_int" target="List.TFAE.out"/>
+<edge source="Commute.right_comm" target="eq_self"/>
+<edge source="Commute.right_comm" target="mul_assoc"/>
+<edge source="Commute.right_comm" target="of_eq_true"/>
+<edge source="Commute.right_comm" target="congr"/>
+<edge source="Commute.right_comm" target="congrArg"/>
+<edge source="Commute.right_comm" target="Eq.trans"/>
+<edge source="Ne.lt_or_lt" target="lt_or_gt_of_ne"/>
+<edge source="Int.neg_emod_two" target="two_mul"/>
+<edge source="Int.neg_emod_two" target="Int.mul_emod_right"/>
+<edge source="Int.neg_emod_two" target="sub_eq_add_neg"/>
+<edge source="Int.neg_emod_two" target="Eq.symm"/>
+<edge source="Even.pow_nonneg" target="pow_bit0_nonneg"/>
+<edge source="Even.pow_nonneg" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.single_pow" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.single_pow" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.single_pow" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.single_pow" target="congr"/>
+<edge source="Mathlib.Tactic.Ring.single_pow" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.single_pow" target="add_zero"/>
+<edge source="Mathlib.Tactic.Ring.single_pow" target="congrFun"/>
+<edge source="Mathlib.NumberTheory.FLT.Basic._auxLemma.5" target="eq_add_neg_iff_add_eq"/>
+<edge source="Mathlib.NumberTheory.FLT.Basic._auxLemma.2" target="add_neg_eq_iff_eq_add"/>
+<edge source="IsCoprime.pow" target="IsCoprime.pow_left"/>
+<edge source="IsCoprime.pow" target="IsCoprime.pow_right"/>
+<edge source="Int.emod_add_ediv" target="congrArg"/>
+<edge source="sq_nonneg" target="pow_bit0_nonneg"/>
+<edge source="mul_eq_zero" target="mul_eq_zero_of_left"/>
+<edge source="mul_eq_zero" target="mul_eq_zero_of_right"/>
+<edge source="mul_eq_zero" target="Or.elim"/>
+<edge source="Mathlib.Tactic.Ring.sub_congr" target="Eq.symm"/>
+<edge source="Mathlib.Meta.Positivity.nonneg_of_isNat" target="Mathlib.Meta.NormNum.IsNat.to_eq"/>
+<edge source="Mathlib.Meta.Positivity.nonneg_of_isNat" target="Nat.cast_nonneg"/>
+<edge source="Int.emod_add_ediv'" target="Int.emod_add_ediv"/>
+<edge source="Mathlib.Tactic.Ring.pow_add" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.pow_add" target="pow_add"/>
+<edge source="Mathlib.Tactic.Ring.pow_add" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.pow_add" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.pow_add" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.pow_add" target="congrFun"/>
+<edge source="left_ne_zero_of_mul" target="mul_eq_zero_of_left"/>
+<edge source="left_ne_zero_of_mul" target="mt"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_gt" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_gt" target="add_left_comm"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_gt" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_gt" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_gt" target="Eq.trans"/>
+<edge source="Mathlib.NumberTheory.FLT.Basic._auxLemma.1" target="mul_add"/>
+<edge source="Mathlib.NumberTheory.FLT.Basic._auxLemma.1" target="Eq.symm"/>
+<edge source="sq_pos_of_ne_zero" target="pow_bit0_pos"/>
+<edge source="div_pow" target="div_eq_mul_inv"/>
+<edge source="div_pow" target="mul_pow"/>
+<edge source="div_pow" target="Eq.trans"/>
+<edge source="div_pow" target="eq_self"/>
+<edge source="div_pow" target="of_eq_true"/>
+<edge source="div_pow" target="congr"/>
+<edge source="div_pow" target="congrArg"/>
+<edge source="div_pow" target="congrFun"/>
+<edge source="abs_eq_self" target="Iff.rfl"/>
+<edge source="Linarith.lt_irrefl" target="lt_irrefl"/>
+<edge source="Mathlib.Tactic.Ring.of_eq" target="Eq.symm"/>
+<edge source="Mathlib.Tactic.Ring.neg_mul" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.neg_mul" target="mul_neg"/>
+<edge source="Mathlib.Tactic.Ring.neg_mul" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.neg_mul" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.neg_mul" target="Eq.trans"/>
+<edge source="mul_right_comm" target="mul_comm"/>
+<edge source="mul_right_comm" target="mul_assoc"/>
+<edge source="Int.dvd_gcd" target="Int.coe_nat_dvd"/>
+<edge source="Mathlib.NumberTheory.FLT.Basic._auxLemma.4" target="neg_add_eq_iff_eq_add"/>
+<edge source="pow_pos" target="zero_lt_one"/>
+<edge source="pow_pos" target="pow_zero"/>
+<edge source="pow_pos" target="pow_succ"/>
+<edge source="pow_pos" target="mul_pos"/>
+<edge source="Nat.cast_mul" target="Nat.cast_zero"/>
+<edge source="Nat.cast_mul" target="Nat.cast_succ"/>
+<edge source="Nat.cast_mul" target="Eq.trans"/>
+<edge source="Nat.cast_mul" target="eq_self"/>
+<edge source="Nat.cast_mul" target="mul_add"/>
+<edge source="Nat.cast_mul" target="Nat.cast_add"/>
+<edge source="Nat.cast_mul" target="of_eq_true"/>
+<edge source="Nat.cast_mul" target="congr"/>
+<edge source="Nat.cast_mul" target="mul_one"/>
+<edge source="Nat.cast_mul" target="congrArg"/>
+<edge source="Nat.cast_mul" target="congrFun"/>
+<edge source="Mathlib.Meta.NormNum.isInt_mul" target="Int.cast_mul"/>
+<edge source="Mathlib.Meta.NormNum.isInt_mul" target="Eq.symm"/>
+<edge source="or_self_iff" target="or_self"/>
+<edge source="or_self_iff" target="Iff.rfl"/>
+<edge source="or_self_iff" target="Eq.symm"/>
+<edge source="Mathlib.Algebra.GroupPower.Basic._auxLemma.1" target="mul_assoc"/>
+<edge source="Mathlib.Algebra.GroupPower.Basic._auxLemma.1" target="Eq.symm"/>
+<edge source="Mathlib.Data.Nat.Cast.Defs._auxLemma.3" target="Eq.symm"/>
+<edge source="Mathlib.Data.Nat.Cast.Defs._auxLemma.3" target="Nat.cast_add"/>
+<edge source="List.TFAE.out" target="List.get?_mem"/>
+<edge source="Int.cast_one" target="Int.cast_ofNat"/>
+<edge source="Int.cast_one" target="Nat.cast_one"/>
+<edge source="Int.natAbs_pow" target="pow_succ'"/>
+<edge source="Int.natAbs_pow" target="Int.natAbs_mul"/>
+<edge source="Int.ofNat_le" target="Eq.symm"/>
+<edge source="Int.ofNat_le" target="Eq.trans"/>
+<edge source="neg_pow_two" target="neg_sq"/>
+<edge source="div_self" target="Ne.isUnit"/>
+<edge source="div_self" target="IsUnit.div_self"/>
+<edge source="Linarith.mul_neg" target="neg_mul"/>
+<edge source="Linarith.mul_neg" target="Eq.trans"/>
+<edge source="Linarith.mul_neg" target="neg_neg_of_pos"/>
+<edge source="Linarith.mul_neg" target="congrArg"/>
+<edge source="Linarith.mul_neg" target="congrFun"/>
+<edge source="Int.ofNat_inj" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_lt" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_lt" target="add_assoc"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_lt" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_lt" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_lt" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_lt" target="congrFun"/>
+<edge source="Int.lt_iff_add_one_le" target="Iff.rfl"/>
+<edge source="Int.natAbs_le_self_sq" target="Mathlib.Data.Nat.Cast.Basic._auxLemma.1"/>
+<edge source="Int.natAbs_le_self_sq" target="Mathlib.Data.Nat.Cast.Order._auxLemma.8"/>
+<edge source="Int.natAbs_le_self_sq" target="Int.natAbs_sq"/>
+<edge source="Int.natAbs_le_self_sq" target="sq"/>
+<edge source="Int.natAbs_le_self_sq" target="Eq.symm"/>
+<edge source="Int.natAbs_le_self_sq" target="Eq.trans"/>
+<edge source="Int.natAbs_le_self_sq" target="Nat.le_mul_self"/>
+<edge source="Int.natAbs_le_self_sq" target="congrArg"/>
+<edge source="Mathlib.Data.List.TFAE._auxLemma.6" target="eq_true"/>
+<edge source="Fermat42.ne_zero" target="Mathlib.Tactic.Ring.one_pow"/>
+<edge source="Fermat42.ne_zero" target="two_ne_zero"/>
+<edge source="Fermat42.ne_zero" target="Mathlib.Meta.NormNum.IsNat.of_raw"/>
+<edge source="Fermat42.ne_zero" target="add_pos"/>
+<edge source="Fermat42.ne_zero" target="Mathlib.Tactic.Ring.pow_zero"/>
+<edge source="Fermat42.ne_zero" target="Mathlib.Tactic.Ring.pow_add"/>
+<edge source="Fermat42.ne_zero" target="Mathlib.Meta.NormNum.IsNat.to_raw_eq"/>
+<edge source="Fermat42.ne_zero" target="Mathlib.Tactic.Ring.add_congr"/>
+<edge source="Fermat42.ne_zero" target="Mathlib.Tactic.Ring.mul_zero"/>
+<edge source="Fermat42.ne_zero" target="Mathlib.Tactic.Ring.of_eq"/>
+<edge source="Fermat42.ne_zero" target="Mathlib.Tactic.Ring.add_pf_zero_add"/>
+<edge source="Fermat42.ne_zero" target="Mathlib.Tactic.Ring.add_pf_add_lt"/>
+<edge source="Fermat42.ne_zero" target="ne_of_gt"/>
+<edge source="Fermat42.ne_zero" target="Mathlib.Tactic.Ring.pow_congr"/>
+<edge source="Fermat42.ne_zero" target="Eq.symm"/>
+<edge source="Fermat42.ne_zero" target="Mathlib.Tactic.Ring.mul_pf_left"/>
+<edge source="Fermat42.ne_zero" target="Mathlib.Tactic.Ring.mul_pow"/>
+<edge source="Fermat42.ne_zero" target="Mathlib.Tactic.Ring.mul_add"/>
+<edge source="Fermat42.ne_zero" target="Mathlib.Tactic.Ring.cast_pos"/>
+<edge source="Fermat42.ne_zero" target="Mathlib.Tactic.Ring.single_pow"/>
+<edge source="Fermat42.ne_zero" target="Mathlib.Meta.NormNum.isNat_ofNat"/>
+<edge source="Fermat42.ne_zero" target="ne_zero_pow"/>
+<edge source="Fermat42.ne_zero" target="pow_ne_zero"/>
+<edge source="Fermat42.ne_zero" target="Mathlib.Meta.NormNum.isNat_mul"/>
+<edge source="Fermat42.ne_zero" target="Mathlib.Tactic.Ring.add_pf_add_zero"/>
+<edge source="Fermat42.ne_zero" target="Mathlib.Tactic.Ring.zero_mul"/>
+<edge source="Fermat42.ne_zero" target="Mathlib.Tactic.Ring.one_mul"/>
+<edge source="Fermat42.ne_zero" target="sq_pos_of_ne_zero"/>
+<edge source="Fermat42.ne_zero" target="Mathlib.Tactic.Ring.add_mul"/>
+<edge source="Fermat42.ne_zero" target="Mathlib.Tactic.Ring.atom_pf"/>
+<edge source="Mathlib.Tactic.Ring.atom_pf" target="pow_one"/>
+<edge source="Mathlib.Tactic.Ring.atom_pf" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.atom_pf" target="Nat.cast_one"/>
+<edge source="Mathlib.Tactic.Ring.atom_pf" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.atom_pf" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.atom_pf" target="congr"/>
+<edge source="Mathlib.Tactic.Ring.atom_pf" target="mul_one"/>
+<edge source="Mathlib.Tactic.Ring.atom_pf" target="add_zero"/>
+<edge source="Mathlib.Tactic.Ring.atom_pf" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.atom_pf" target="congrFun"/>
+<edge source="Nat.even_xor_odd" target="eq_true"/>
+<edge source="Nat.even_xor_odd" target="of_eq_true"/>
+<edge source="Nat.even_xor_odd" target="congr"/>
+<edge source="Nat.even_xor_odd" target="congrArg"/>
+<edge source="Nat.even_xor_odd" target="Eq.trans"/>
+<edge source="Nat.even_xor_odd" target="congrFun"/>
+<edge source="pow_ne_zero" target="pow_eq_zero"/>
+<edge source="pow_ne_zero" target="mt"/>
+<edge source="Mathlib.Tactic.Ring.cast_pos" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.cast_pos" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.cast_pos" target="congr"/>
+<edge source="Mathlib.Tactic.Ring.cast_pos" target="add_zero"/>
+<edge source="Mathlib.Tactic.Ring.cast_pos" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.cast_pos" target="Eq.trans"/>
+<edge source="add_neg_eq_iff_eq_add" target="Eq.symm"/>
+<edge source="mul_mul_mul_comm" target="eq_self"/>
+<edge source="mul_mul_mul_comm" target="mul_assoc"/>
+<edge source="mul_mul_mul_comm" target="of_eq_true"/>
+<edge source="mul_mul_mul_comm" target="congr"/>
+<edge source="mul_mul_mul_comm" target="congrArg"/>
+<edge source="mul_mul_mul_comm" target="Eq.trans"/>
+<edge source="mul_mul_mul_comm" target="mul_left_comm"/>
+<edge source="Mathlib.Tactic.Ring.neg_congr" target="Eq.symm"/>
+<edge source="Mathlib.Meta.NormNum.isInt_add" target="Int.cast_add"/>
+<edge source="Mathlib.Meta.NormNum.isInt_add" target="Eq.symm"/>
+<edge source="Even.pow_abs" target="abs_eq_self"/>
+<edge source="Even.pow_abs" target="Eq.symm"/>
+<edge source="Even.pow_abs" target="abs_pow"/>
+<edge source="Even.pow_abs" target="Even.pow_nonneg"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="add_pos"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Mathlib.Data.Nat.Cast.Defs._auxLemma.3"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Ne.lt_or_lt"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Odd.pow_neg"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="congr"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="congrFun"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="add_div"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="pow_pos"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Mathlib.Algebra.GroupPower.Lemmas._auxLemma.10"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="List.tfae_of_cycle"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Int.cast_injective"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Mathlib.Meta.Positivity.lt_of_le_of_ne'"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Mathlib.NumberTheory.FLT.Basic._auxLemma.4"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Int.cast_pow"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="_private.Mathlib.Tactic.Positivity.Basic.0.Mathlib.Meta.Positivity.int_natAbs_pos"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="add_neg"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Int.cast_add"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Mathlib.NumberTheory.FLT.Basic._auxLemma.3"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Int.cast_mul"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="zero_le"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Eq.trans"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Int.cast_ofNat"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="of_eq_true"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Rat.den_pos"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="mul_one"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="mul_pos"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="ne_of_gt"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="eq_self"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Eq.trans_lt"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="abs_of_neg"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="mul_div_mul_comm"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Int.coe_nat_inj'"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Even.pow_abs"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="LT.lt.ne'"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Nat.cast_pos"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Rat.num_div_den"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Mathlib.NumberTheory.FLT.Basic._auxLemma.1"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="neg_pow"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Rat.num_ne_zero"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Nat.cast_zero"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Mathlib.Meta.Positivity.nonneg_of_isNat"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Nat.cast_add"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="eq_true"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="div_left_inj'"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Mathlib.Algebra.CharZero.Defs._auxLemma.2"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Nat.cast_pow"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="LT.lt.not_lt"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="_private.Mathlib.Tactic.Positivity.Basic.0.Mathlib.Meta.Positivity.mul_ne_zero_of_pos_of_ne_zero"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Odd.neg_pow"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Nat.even_or_odd"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Int.coe_natAbs"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Int.natAbs_pos"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="implies_congr"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Mathlib.NumberTheory.FLT.Basic._auxLemma.6"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="_private.Mathlib.Tactic.Positivity.Basic.0.Mathlib.Meta.Positivity.mul_ne_zero_of_ne_zero_of_pos"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="congrArg"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Mathlib.NumberTheory.FLT.Basic._auxLemma.2"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="one_mul"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Mathlib.NumberTheory.FLT.Basic._auxLemma.5"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="div_self"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Eq.symm"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="lt_of_le_of_lt"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="Mathlib.Meta.NormNum.isNat_ofNat"/>
+<edge source="fermatLastTheoremWith_nat_int_rat_tfae" target="abs_of_pos"/>
+<edge source="eq_self" target="eq_true"/>
+<edge source="Int.cast_inj" target="Iff.rfl"/>
+<edge source="Int.cast_inj" target="Eq.symm"/>
+<edge source="Int.cast_inj" target="sub_eq_zero"/>
+<edge source="Mathlib.Tactic.PushNeg.not_ne_eq" target="Eq.symm"/>
+<edge source="Finset.prod_const" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.cast_zero" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.cast_zero" target="Nat.cast_zero"/>
+<edge source="Mathlib.Tactic.Ring.cast_zero" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.cast_zero" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.cast_zero" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.cast_zero" target="congrFun"/>
+<edge source="lt_of_le_of_ne" target="lt_of_le_not_le"/>
+<edge source="lt_of_le_of_ne" target="le_antisymm"/>
+<edge source="lt_of_le_of_ne" target="mt"/>
+<edge source="Int.cast_zero" target="Nat.cast_zero"/>
+<edge source="Int.cast_zero" target="Eq.trans"/>
+<edge source="IsCoprime.of_mul_left_left" target="mul_assoc"/>
+<edge source="IsCoprime.of_mul_left_left" target="mul_right_comm"/>
+<edge source="Mathlib.NumberTheory.FLT.Basic._auxLemma.3" target="eq_neg_add_iff_add_eq"/>
+<edge source="List.ilast'_mem" target="eq_self"/>
+<edge source="List.ilast'_mem" target="of_eq_true"/>
+<edge source="List.ilast'_mem" target="Eq.trans"/>
+<edge source="Int.cast_pow" target="Int.cast_one"/>
+<edge source="Int.cast_pow" target="Int.cast_mul"/>
+<edge source="Int.cast_pow" target="pow_zero"/>
+<edge source="Int.cast_pow" target="pow_succ"/>
+<edge source="Mathlib.Tactic.Ring.mul_pow" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.mul_pow" target="mul_pow"/>
+<edge source="Mathlib.Tactic.Ring.mul_pow" target="pow_mul"/>
+<edge source="Mathlib.Tactic.Ring.mul_pow" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.mul_pow" target="congr"/>
+<edge source="Mathlib.Tactic.Ring.mul_pow" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.mul_pow" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.mul_pow" target="congrFun"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.one_pow"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Meta.NormNum.IsNat.of_raw"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.pow_zero"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Meta.NormNum.isInt_add"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.add_pf_add_gt"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.neg_congr"/>
+<edge source="PythagoreanTriple.coprime_classification" target="sq"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.pow_add"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Meta.NormNum.IsNat.to_raw_eq"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.add_pf_add_overlap"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Int.gcd_comm"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Meta.NormNum.IsNat.to_isInt"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.neg_zero"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.mul_pf_right"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.add_pf_zero_add"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Meta.NormNum.isInt_mul"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.sub_congr"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.sub_pf"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.mul_pf_left"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.neg_one_mul"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.mul_pow"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.cast_pos"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.mul_add"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.neg_add"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Meta.NormNum.isNat_mul"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.zero_mul"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.one_mul"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.add_mul"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.atom_pf"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.mul_congr"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Meta.NormNum.IsInt.to_isNat"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.mul_pp_pf_overlap"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.add_congr"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.neg_mul"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.mul_zero"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.of_eq"/>
+<edge source="PythagoreanTriple.coprime_classification" target="congrArg"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.mul_one"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Meta.NormNum.IsInt.to_raw_eq"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Meta.NormNum.isNat_add"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.add_pf_add_lt"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.pow_congr"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Eq.symm"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Meta.NormNum.IsInt.of_raw"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.single_pow"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Meta.NormNum.isNat_ofNat"/>
+<edge source="PythagoreanTriple.coprime_classification" target="Mathlib.Tactic.Ring.add_pf_add_zero"/>
+<edge source="PythagoreanTriple.coprime_classification" target="neg_add_rev"/>
+<edge source="Int.exists_unit_of_abs" target="isUnit_one"/>
+<edge source="Int.exists_unit_of_abs" target="one_mul"/>
+<edge source="Int.exists_unit_of_abs" target="neg_mul"/>
+<edge source="Int.exists_unit_of_abs" target="Eq.symm"/>
+<edge source="Int.exists_unit_of_abs" target="Eq.trans"/>
+<edge source="Int.exists_unit_of_abs" target="eq_self"/>
+<edge source="Int.exists_unit_of_abs" target="of_eq_true"/>
+<edge source="Int.exists_unit_of_abs" target="congrArg"/>
+<edge source="lt_asymm" target="lt_irrefl"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.one_pow"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.LinearCombination.eq_of_add"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.mul_congr"/>
+<edge source="Fermat42.mul" target="Mathlib.Meta.NormNum.IsNat.of_raw"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.pow_zero"/>
+<edge source="Fermat42.mul" target="Mathlib.Meta.NormNum.isInt_add"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.add_pf_add_overlap_zero"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.LinearCombination.c_mul_pf"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.pow_add"/>
+<edge source="Fermat42.mul" target="Mathlib.Meta.NormNum.IsInt.to_isNat"/>
+<edge source="Fermat42.mul" target="Mathlib.Meta.NormNum.IsNat.to_raw_eq"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.add_overlap_pf_zero"/>
+<edge source="Fermat42.mul" target="mul_right_inj'"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.add_congr"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.neg_mul"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.neg_zero"/>
+<edge source="Fermat42.mul" target="Mathlib.Meta.NormNum.IsNat.to_isInt"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.cast_zero"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.mul_zero"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.of_eq"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.mul_pf_right"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.add_pf_zero_add"/>
+<edge source="Fermat42.mul" target="Mathlib.Meta.NormNum.IsInt.to_raw_eq"/>
+<edge source="Fermat42.mul" target="Mathlib.Meta.NormNum.isInt_mul"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.add_pf_add_lt"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.sub_congr"/>
+<edge source="Fermat42.mul" target="right_ne_zero_of_mul"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.sub_pf"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.pow_congr"/>
+<edge source="Fermat42.mul" target="Mathlib.Meta.NormNum.IsInt.of_raw"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.mul_pf_left"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.neg_one_mul"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.mul_pow"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.cast_pos"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.mul_add"/>
+<edge source="Fermat42.mul" target="mul_ne_zero"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.single_pow"/>
+<edge source="Fermat42.mul" target="Mathlib.Meta.NormNum.isNat_ofNat"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.neg_add"/>
+<edge source="Fermat42.mul" target="pow_ne_zero"/>
+<edge source="Fermat42.mul" target="Mathlib.Meta.NormNum.isNat_mul"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.add_pf_add_zero"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.zero_mul"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.one_mul"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.add_mul"/>
+<edge source="Fermat42.mul" target="Mathlib.Tactic.Ring.atom_pf"/>
+<edge source="pow_mul" target="Nat.mul_succ"/>
+<edge source="pow_mul" target="pow_succ'"/>
+<edge source="pow_mul" target="pow_zero"/>
+<edge source="pow_mul" target="Nat.mul_zero"/>
+<edge source="pow_mul" target="pow_add"/>
+<edge source="Mathlib.Tactic.Ring.pow_zero" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.pow_zero" target="Nat.cast_one"/>
+<edge source="Mathlib.Tactic.Ring.pow_zero" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.pow_zero" target="pow_zero"/>
+<edge source="Mathlib.Tactic.Ring.pow_zero" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.pow_zero" target="congr"/>
+<edge source="Mathlib.Tactic.Ring.pow_zero" target="add_zero"/>
+<edge source="Mathlib.Tactic.Ring.pow_zero" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.pow_zero" target="congrFun"/>
+<edge source="Mathlib.Tactic.LinearCombination.eq_of_add" target="sub_eq_zero"/>
+<edge source="Mathlib.Tactic.LinearCombination.eq_of_add" target="Eq.symm"/>
+<edge source="abs_of_pos" target="LT.lt.le"/>
+<edge source="abs_of_pos" target="abs_of_nonneg"/>
+<edge source="le_iff_exists_add" target="Eq.symm"/>
+<edge source="add_lt_of_neg_of_le" target="zero_add"/>
+<edge source="Int.eq_natAbs_of_zero_le" target="Int.eq_ofNat_of_zero_le"/>
+<edge source="Int.cast_subNatNat" target="le_of_lt"/>
+<edge source="Int.cast_subNatNat" target="Int.cast_negSucc"/>
+<edge source="Int.cast_subNatNat" target="Eq.symm"/>
+<edge source="Int.cast_subNatNat" target="Eq.trans"/>
+<edge source="Int.cast_subNatNat" target="eq_self"/>
+<edge source="Int.cast_subNatNat" target="Int.cast_ofNat"/>
+<edge source="Int.cast_subNatNat" target="eq_true"/>
+<edge source="Int.cast_subNatNat" target="of_eq_true"/>
+<edge source="Int.cast_subNatNat" target="congrArg"/>
+<edge source="Int.cast_subNatNat" target="congrFun"/>
+<edge source="Mathlib.Meta.NormNum.IsInt.to_isNat" target="eq_self"/>
+<edge source="Mathlib.Meta.NormNum.IsInt.to_isNat" target="Int.cast_ofNat"/>
+<edge source="Mathlib.Meta.NormNum.IsInt.to_isNat" target="of_eq_true"/>
+<edge source="Mathlib.Meta.NormNum.IsInt.to_isNat" target="congrArg"/>
+<edge source="Mathlib.Meta.NormNum.IsInt.to_isNat" target="Eq.trans"/>
+<edge source="Mathlib.Meta.NormNum.IsInt.to_isNat" target="congrFun"/>
+<edge source="Left.neg_nonpos_iff" target="Eq.symm"/>
+<edge source="Left.neg_nonpos_iff" target="Eq.trans"/>
+<edge source="Left.neg_nonpos_iff" target="of_eq_true"/>
+<edge source="Left.neg_nonpos_iff" target="congr"/>
+<edge source="Left.neg_nonpos_iff" target="add_zero"/>
+<edge source="Left.neg_nonpos_iff" target="congrArg"/>
+<edge source="Left.neg_nonpos_iff" target="congrFun"/>
+<edge source="Odd.neg_pow" target="mul_neg"/>
+<edge source="Odd.neg_pow" target="pow_one"/>
+<edge source="Odd.neg_pow" target="Odd.proof_1"/>
+<edge source="Odd.neg_pow" target="pow_mul"/>
+<edge source="Odd.neg_pow" target="Eq.symm"/>
+<edge source="Odd.neg_pow" target="Eq.trans"/>
+<edge source="Odd.neg_pow" target="neg_sq"/>
+<edge source="Odd.neg_pow" target="eq_self"/>
+<edge source="Odd.neg_pow" target="pow_add"/>
+<edge source="Odd.neg_pow" target="of_eq_true"/>
+<edge source="Odd.neg_pow" target="congr"/>
+<edge source="Odd.neg_pow" target="congrArg"/>
+<edge source="Odd.neg_pow" target="congrFun"/>
+<edge source="Int.ofNat_lt" target="Int.ofNat_succ"/>
+<edge source="Int.ofNat_lt" target="Iff.rfl"/>
+<edge source="Int.ofNat_lt" target="Int.lt_iff_add_one_le"/>
+<edge source="Int.ofNat_lt" target="Int.ofNat_le"/>
+<edge source="Int.ofNat_lt" target="Eq.symm"/>
+<edge source="Mathlib.Tactic.Ring.neg_zero" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.neg_zero" target="neg_zero"/>
+<edge source="Mathlib.Tactic.Ring.neg_zero" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.neg_zero" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.neg_zero" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.neg_zero" target="congrFun"/>
+<edge source="Nat.Prime.not_coprime_iff_dvd" target="Nat.Prime.one_lt"/>
+<edge source="Rat.num_ne_zero" target="Iff.not"/>
+<edge source="Rat.num_ne_zero" target="Rat.num_eq_zero"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Meta.NormNum.IsNat.of_raw"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="not_lt"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Meta.NormNum.isInt_add"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Tactic.Ring.add_pf_add_gt"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="mul_assoc"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="le_of_not_gt"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Int.natAbs_neg"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Tactic.Ring.neg_congr"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="neg_sq"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Meta.NormNum.IsNat.to_raw_eq"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Tactic.Ring.add_overlap_pf_zero"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Tactic.Ring.add_pf_add_overlap"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Tactic.Ring.neg_zero"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Meta.NormNum.IsNat.to_isInt"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="eq_true"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Tactic.Ring.mul_pf_right"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Tactic.Ring.add_pf_zero_add"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="neg_nonpos"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="PythagoreanTriple.coprime_classification"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Meta.NormNum.isInt_mul"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="zero_ne_one"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Int.add_one_le_iff"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="zero_lt_one"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Tactic.Ring.mul_pf_left"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Tactic.Ring.neg_one_mul"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Tactic.Ring.cast_pos"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Tactic.Ring.mul_add"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Tactic.Ring.neg_add"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Tactic.Ring.zero_mul"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Tactic.Ring.add_mul"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Tactic.Ring.atom_pf"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Tactic.Ring.mul_congr"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="add_nonneg"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Tactic.Ring.add_pf_add_overlap_zero"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Meta.NormNum.IsInt.to_isNat"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="neg_neg_of_pos"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="sq_nonneg"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Tactic.Ring.add_congr"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Tactic.Ring.neg_mul"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Tactic.Ring.cast_zero"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Tactic.Ring.mul_zero"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Tactic.Ring.of_eq"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="of_eq_true"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Tactic.Ring.mul_one"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Linarith.lt_irrefl"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Meta.NormNum.IsInt.to_raw_eq"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="imp_false"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Int.mul_emod_right"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Meta.NormNum.isNat_lt_true"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Linarith.mul_neg"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="add_lt_of_neg_of_le"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Eq.symm"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="le_or_lt"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Meta.NormNum.IsInt.of_raw"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Meta.NormNum.isNat_ofNat"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Mathlib.Tactic.Ring.add_pf_add_zero"/>
+<edge source="PythagoreanTriple.coprime_classification'" target="Int.neg_emod_two"/>
+<edge source="Nat.cast_pos" target="Nat.cast_pos'"/>
+<edge source="LT.lt.ne'" target="Ne.symm"/>
+<edge source="LT.lt.ne'" target="LT.lt.ne"/>
+<edge source="Int.coe_nat_inj'" target="Int.ofNat_inj"/>
+<edge source="IsCoprime.add_mul_left_left" target="mul_neg"/>
+<edge source="IsCoprime.add_mul_left_left" target="Eq.trans"/>
+<edge source="IsCoprime.add_mul_left_left" target="congrArg"/>
+<edge source="IsCoprime.add_mul_left_left" target="congrFun"/>
+<edge source="IsCoprime.mul_right" target="isCoprime_comm"/>
+<edge source="abs_of_neg" target="LT.lt.le"/>
+<edge source="abs_of_neg" target="abs_of_nonpos"/>
+<edge source="Int.mul_emod" target="Int.add_mul_emod_self_left"/>
+<edge source="Int.mul_emod" target="Int.mul_add"/>
+<edge source="Int.mul_emod" target="Int.add_mul_emod_self"/>
+<edge source="Int.mul_emod" target="Int.add_mul"/>
+<edge source="Int.mul_emod" target="Int.mul_assoc"/>
+<edge source="Int.mul_emod" target="Eq.symm"/>
+<edge source="Int.mul_emod" target="Int.emod_add_ediv'"/>
+<edge source="Int.mul_emod" target="Eq.trans"/>
+<edge source="Int.mul_emod" target="Int.emod_add_ediv"/>
+<edge source="ne_of_gt" target="lt_irrefl"/>
+<edge source="Int.gcd_eq_one_iff_coprime" target="mul_assoc"/>
+<edge source="Int.gcd_eq_one_iff_coprime" target="Dvd.dvd.mul_left"/>
+<edge source="Int.gcd_eq_one_iff_coprime" target="Nat.Prime.not_coprime_iff_dvd"/>
+<edge source="Int.gcd_eq_one_iff_coprime" target="dvd_add"/>
+<edge source="Int.gcd_eq_one_iff_coprime" target="Int.exists_unit_of_abs"/>
+<edge source="Int.gcd_eq_one_iff_coprime" target="Int.coe_nat_dvd_left"/>
+<edge source="Int.gcd_eq_one_iff_coprime" target="mul_comm"/>
+<edge source="Int.gcd_eq_one_iff_coprime" target="Nat.gcd_eq_gcd_ab"/>
+<edge source="Int.gcd_eq_one_iff_coprime" target="Int.ofNat_one"/>
+<edge source="Int.gcd_eq_one_iff_coprime" target="Nat.Prime.not_dvd_one"/>
+<edge source="Int.gcd_eq_one_iff_coprime" target="Eq.symm"/>
+<edge source="Int.gcd_eq_one_iff_coprime" target="Decidable.byContradiction"/>
+<edge source="Int.gcd_eq_one_iff_coprime" target="Int.coe_nat_dvd"/>
+<edge source="Int.gcd_eq_one_iff_coprime" target="Int.gcd_eq_natAbs"/>
+<edge source="Int.emod_two_eq_zero_or_one" target="abs_of_nonneg"/>
+<edge source="Int.emod_two_eq_zero_or_one" target="Nat.cast_add"/>
+<edge source="Int.emod_two_eq_zero_or_one" target="of_decide_eq_true"/>
+<edge source="mul_pos" target="Left.mul_pos"/>
+<edge source="Int.cast_mul" target="Int.cast_one"/>
+<edge source="Int.cast_mul" target="neg_zero"/>
+<edge source="Int.cast_mul" target="Int.cast_add"/>
+<edge source="Int.cast_mul" target="Nat.cast_zero"/>
+<edge source="Int.cast_mul" target="Int.eq_nat_or_neg"/>
+<edge source="Int.cast_mul" target="Int.cast_neg"/>
+<edge source="Int.cast_mul" target="Eq.trans"/>
+<edge source="Int.cast_mul" target="Std.Logic._auxLemma.32"/>
+<edge source="Int.cast_mul" target="Int.cast_ofNat"/>
+<edge source="Int.cast_mul" target="Int.cast_zero"/>
+<edge source="Int.cast_mul" target="of_eq_true"/>
+<edge source="Int.cast_mul" target="congr"/>
+<edge source="Int.cast_mul" target="congrArg"/>
+<edge source="Int.cast_mul" target="congrFun"/>
+<edge source="Int.cast_mul" target="add_mul"/>
+<edge source="Int.cast_mul" target="one_mul"/>
+<edge source="Int.cast_mul" target="forall_congr"/>
+<edge source="Int.cast_mul" target="Nat.cast_succ"/>
+<edge source="Int.cast_mul" target="neg_mul"/>
+<edge source="Int.cast_mul" target="Eq.symm"/>
+<edge source="Int.cast_mul" target="eq_self"/>
+<edge source="Int.cast_mul" target="Mathlib.Algebra.Group.Basic._auxLemma.14"/>
+<edge source="Int.cast_mul" target="neg_add_rev"/>
+<edge source="sub_eq_iff_eq_add" target="Iff.rfl"/>
+<edge source="sub_eq_iff_eq_add" target="sub_eq_add_neg"/>
+<edge source="sub_eq_iff_eq_add" target="add_neg_eq_iff_eq_add"/>
+<edge source="Left.neg_pos_iff" target="Iff.rfl"/>
+<edge source="Left.neg_pos_iff" target="Eq.symm"/>
+<edge source="Left.neg_pos_iff" target="add_zero"/>
+<edge source="Int.cast_injective" target="Int.cast_inj"/>
+<edge source="List.tfae_of_cycle" target="List.ilast'_mem"/>
+<edge source="List.tfae_of_cycle" target="Mathlib.Data.List.TFAE._auxLemma.2"/>
+<edge source="List.tfae_of_cycle" target="implies_congr"/>
+<edge source="List.tfae_of_cycle" target="Mathlib.Data.List.TFAE._auxLemma.6"/>
+<edge source="List.tfae_of_cycle" target="forall_congr"/>
+<edge source="List.tfae_of_cycle" target="Mathlib.Data.List.TFAE._auxLemma.1"/>
+<edge source="List.tfae_of_cycle" target="Mathlib.Data.List.TFAE._auxLemma.4"/>
+<edge source="List.tfae_of_cycle" target="congrArg"/>
+<edge source="List.tfae_of_cycle" target="Eq.trans"/>
+<edge source="List.tfae_of_cycle" target="Mathlib.Data.List.TFAE._auxLemma.5"/>
+<edge source="Mathlib.Meta.NormNum.isNat_mul" target="Nat.cast_mul"/>
+<edge source="Mathlib.Meta.NormNum.isNat_mul" target="Eq.symm"/>
+<edge source="pow_add" target="Nat.add_assoc"/>
+<edge source="pow_add" target="mul_assoc"/>
+<edge source="pow_add" target="Nat.add_zero"/>
+<edge source="pow_add" target="Eq.symm"/>
+<edge source="pow_add" target="pow_succ'"/>
+<edge source="pow_add" target="pow_zero"/>
+<edge source="pow_add" target="mul_one"/>
+<edge source="Mathlib.Logic.IsEmpty._auxLemma.1" target="IsEmpty.forall_iff"/>
+<edge source="Int.mul_add" target="Eq.symm"/>
+<edge source="Int.mul_add" target="Eq.trans"/>
+<edge source="Int.mul_add" target="eq_self"/>
+<edge source="Int.mul_add" target="of_eq_true"/>
+<edge source="Int.mul_add" target="congr"/>
+<edge source="Int.mul_add" target="congrArg"/>
+<edge source="Int.mul_add" target="congrFun"/>
+<edge source="Int.Prime.dvd_pow" target="Int.coe_nat_dvd_left"/>
+<edge source="Int.Prime.dvd_pow" target="Int.natAbs_pow"/>
+<edge source="mul_add" target="left_distrib"/>
+<edge source="pow_two" target="pow_one"/>
+<edge source="pow_two" target="pow_succ"/>
+<edge source="Fermat42.coprime_of_minimal" target="Mathlib.Tactic.Ring.one_pow"/>
+<edge source="Fermat42.coprime_of_minimal" target="Mathlib.Meta.NormNum.IsNat.of_raw"/>
+<edge source="Fermat42.coprime_of_minimal" target="Mathlib.Tactic.Ring.pow_zero"/>
+<edge source="Fermat42.coprime_of_minimal" target="Int.pow_dvd_pow_iff"/>
+<edge source="Fermat42.coprime_of_minimal" target="Nat.one_lt_pow"/>
+<edge source="Fermat42.coprime_of_minimal" target="Int.coe_nat_ne_zero"/>
+<edge source="Fermat42.coprime_of_minimal" target="Mathlib.Tactic.Ring.pow_add"/>
+<edge source="Fermat42.coprime_of_minimal" target="Mathlib.Meta.NormNum.IsNat.to_raw_eq"/>
+<edge source="Fermat42.coprime_of_minimal" target="Nat.pos_of_ne_zero"/>
+<edge source="Fermat42.coprime_of_minimal" target="Nat.Prime.not_coprime_iff_dvd"/>
+<edge source="Fermat42.coprime_of_minimal" target="Fermat42.mul"/>
+<edge source="Fermat42.coprime_of_minimal" target="Mathlib.Tactic.Ring.mul_pf_right"/>
+<edge source="Fermat42.coprime_of_minimal" target="Mathlib.Tactic.Ring.add_pf_zero_add"/>
+<edge source="Fermat42.coprime_of_minimal" target="Dvd.intro"/>
+<edge source="Fermat42.coprime_of_minimal" target="Decidable.byContradiction"/>
+<edge source="Fermat42.coprime_of_minimal" target="Mathlib.Tactic.Ring.mul_pf_left"/>
+<edge source="Fermat42.coprime_of_minimal" target="Mathlib.Tactic.Ring.mul_pow"/>
+<edge source="Fermat42.coprime_of_minimal" target="lt_mul_iff_one_lt_left"/>
+<edge source="Fermat42.coprime_of_minimal" target="Mathlib.Tactic.Ring.cast_pos"/>
+<edge source="Fermat42.coprime_of_minimal" target="Mathlib.Tactic.Ring.mul_add"/>
+<edge source="Fermat42.coprime_of_minimal" target="Mathlib.Meta.NormNum.isNat_mul"/>
+<edge source="Fermat42.coprime_of_minimal" target="Int.natAbs_ne_zero"/>
+<edge source="Fermat42.coprime_of_minimal" target="Mathlib.Tactic.Ring.zero_mul"/>
+<edge source="Fermat42.coprime_of_minimal" target="Mathlib.Tactic.Ring.one_mul"/>
+<edge source="Fermat42.coprime_of_minimal" target="Mathlib.Tactic.Ring.add_mul"/>
+<edge source="Fermat42.coprime_of_minimal" target="Mathlib.Tactic.Ring.atom_pf"/>
+<edge source="Fermat42.coprime_of_minimal" target="Fermat42.ne_zero"/>
+<edge source="Fermat42.coprime_of_minimal" target="Mathlib.Tactic.Ring.mul_congr"/>
+<edge source="Fermat42.coprime_of_minimal" target="zero_lt_two"/>
+<edge source="Fermat42.coprime_of_minimal" target="Nat.Prime.ne_zero"/>
+<edge source="Fermat42.coprime_of_minimal" target="Mathlib.Tactic.Ring.add_congr"/>
+<edge source="Fermat42.coprime_of_minimal" target="Mathlib.Tactic.Ring.mul_zero"/>
+<edge source="Fermat42.coprime_of_minimal" target="Mathlib.Tactic.Ring.of_eq"/>
+<edge source="Fermat42.coprime_of_minimal" target="Nat.le_lt_asymm"/>
+<edge source="Fermat42.coprime_of_minimal" target="Int.coe_nat_dvd_left"/>
+<edge source="Fermat42.coprime_of_minimal" target="Mathlib.Tactic.Ring.add_pf_add_lt"/>
+<edge source="Fermat42.coprime_of_minimal" target="Int.gcd_eq_one_iff_coprime"/>
+<edge source="Fermat42.coprime_of_minimal" target="Mathlib.Tactic.Ring.pow_congr"/>
+<edge source="Fermat42.coprime_of_minimal" target="Eq.symm"/>
+<edge source="Fermat42.coprime_of_minimal" target="Int.natAbs_ofNat"/>
+<edge source="Fermat42.coprime_of_minimal" target="Nat.Prime.one_lt"/>
+<edge source="Fermat42.coprime_of_minimal" target="Mathlib.Tactic.Ring.single_pow"/>
+<edge source="Fermat42.coprime_of_minimal" target="Mathlib.Meta.NormNum.isNat_ofNat"/>
+<edge source="Fermat42.coprime_of_minimal" target="Mathlib.Tactic.Ring.add_pf_add_zero"/>
+<edge source="Fermat42.coprime_of_minimal" target="Int.natAbs_pow"/>
+<edge source="Fermat42.coprime_of_minimal" target="Int.natAbs_mul"/>
+<edge source="Int.le_natAbs" target="Int.eq_natAbs_of_zero_le"/>
+<edge source="Int.add_one_le_iff" target="Iff.rfl"/>
+<edge source="Nat.gcd_eq_gcd_ab" target="zero_add"/>
+<edge source="Nat.gcd_eq_gcd_ab" target="Eq.trans"/>
+<edge source="Nat.gcd_eq_gcd_ab" target="eq_self"/>
+<edge source="Nat.gcd_eq_gcd_ab" target="of_eq_true"/>
+<edge source="Nat.gcd_eq_gcd_ab" target="congr"/>
+<edge source="Nat.gcd_eq_gcd_ab" target="mul_one"/>
+<edge source="Nat.gcd_eq_gcd_ab" target="add_zero"/>
+<edge source="Nat.gcd_eq_gcd_ab" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.sub_pf" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.sub_pf" target="sub_eq_add_neg"/>
+<edge source="Mathlib.Tactic.Ring.sub_pf" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.sub_pf" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.sub_pf" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.sub_pf" target="congrFun"/>
+<edge source="neg_add_eq_iff_eq_add" target="Eq.symm"/>
+<edge source="or_true" target="eq_true"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_overlap" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_overlap" target="add_assoc"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_overlap" target="add_left_comm"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_overlap" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_overlap" target="congr"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_overlap" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_overlap" target="Eq.trans"/>
+<edge source="Or.resolve_right" target="Or.elim"/>
+<edge source="one_le_two" target="add_zero"/>
+<edge source="one_le_two" target="Eq.symm"/>
+<edge source="_private.Mathlib.Tactic.Positivity.Basic.0.Mathlib.Meta.Positivity.mul_ne_zero_of_ne_zero_of_pos" target="mul_ne_zero"/>
+<edge source="_private.Mathlib.Tactic.Positivity.Basic.0.Mathlib.Meta.Positivity.mul_ne_zero_of_ne_zero_of_pos" target="ne_of_gt"/>
+<edge source="Int.le_self_sq" target="Int.natAbs_le_self_sq"/>
+<edge source="Int.le_self_sq" target="le_trans"/>
+<edge source="Int.le_self_sq" target="Int.le_natAbs"/>
+<edge source="Mathlib.Tactic.Ring.neg_one_mul" target="zero_add"/>
+<edge source="Mathlib.Tactic.Ring.neg_one_mul" target="one_mul"/>
+<edge source="Mathlib.Tactic.Ring.neg_one_mul" target="Int.cast_negSucc"/>
+<edge source="Mathlib.Tactic.Ring.neg_one_mul" target="neg_mul"/>
+<edge source="Mathlib.Tactic.Ring.neg_one_mul" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.neg_one_mul" target="Nat.cast_one"/>
+<edge source="Mathlib.Tactic.Ring.neg_one_mul" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.neg_one_mul" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.neg_one_mul" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.neg_one_mul" target="congrFun"/>
+<edge source="add_left_comm" target="add_assoc"/>
+<edge source="add_left_comm" target="add_comm"/>
+<edge source="Dvd.intro" target="Eq.symm"/>
+<edge source="div_left_inj'" target="Ne.isUnit"/>
+<edge source="div_left_inj'" target="IsUnit.div_left_inj"/>
+<edge source="Int.cast_neg" target="neg_zero"/>
+<edge source="Int.cast_neg" target="Int.cast_negSucc"/>
+<edge source="Int.cast_neg" target="Int.cast_ofNat"/>
+<edge source="Int.cast_neg" target="Int.cast_zero"/>
+<edge source="Int.pow_dvd_pow_iff" target="Int.natAbs_pow"/>
+<edge source="Int.pow_dvd_pow_iff" target="Eq.symm"/>
+<edge source="eq_neg_add_iff_add_eq" target="Eq.symm"/>
+<edge source="Rat.num_div_den" target="Rat.divInt_eq_div"/>
+<edge source="Rat.num_div_den" target="Int.cast_ofNat"/>
+<edge source="Rat.num_div_den" target="Rat.num_den"/>
+<edge source="Rat.num_div_den" target="Eq.symm"/>
+<edge source="not_lt" target="not_lt_of_ge"/>
+<edge source="not_lt" target="le_of_not_gt"/>
+<edge source="add_mul" target="right_distrib"/>
+<edge source="imp_false" target="Iff.rfl"/>
+<edge source="Mathlib.Tactic.Ring.mul_one" target="eq_self"/>
+<edge source="Mathlib.Tactic.Ring.mul_one" target="of_eq_true"/>
+<edge source="Mathlib.Tactic.Ring.mul_one" target="mul_one"/>
+<edge source="Mathlib.Tactic.Ring.mul_one" target="congrArg"/>
+<edge source="Mathlib.Tactic.Ring.mul_one" target="Eq.trans"/>
+<edge source="Mathlib.Tactic.Ring.mul_one" target="Nat.cast_one"/>
+<edge source="Mathlib.Tactic.Ring.mul_one" target="congrFun"/>
+<edge source="IsUnit.div_self" target="div_eq_mul_inv"/>
+<edge source="mul_left_comm" target="mul_comm"/>
+<edge source="mul_left_comm" target="mul_assoc"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_overlap_zero" target="Nat.cast_zero"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_overlap_zero" target="Mathlib.Tactic.Ring.add_pf_zero_add"/>
+<edge source="Mathlib.Tactic.Ring.add_pf_add_overlap_zero" target="add_add_add_comm"/>
+<edge source="gt_of_gt_of_ge" target="lt_of_le_of_lt"/>
+<edge source="Mathlib.Algebra.GroupPower.Lemmas._auxLemma.10" target="Nat.cast_pow"/>
+<edge source="Mathlib.Algebra.GroupPower.Lemmas._auxLemma.10" target="Eq.symm"/>
+<edge source="lt_mul_iff_one_lt_left" target="Iff.rfl"/>
+<edge source="lt_mul_iff_one_lt_left" target="one_mul"/>
+<edge source="Int.natAbs_eq_zero" target="congrArg"/>
+<edge source="Int.natAbs_eq_zero" target="Eq.symm"/>
+<edge source="Int.Prime.dvd_pow'" target="Int.coe_nat_dvd_left"/>
+<edge source="Int.Prime.dvd_pow'" target="Int.Prime.dvd_pow"/>
+</graph></graphml>
