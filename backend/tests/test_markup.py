@@ -85,3 +85,20 @@ def test_history_text_drops_past_reasoning():
         "<thought>Legacy.</thought>Final."
     )
     assert markup.history_text(stored) == "Laid out.\n\nFinal."
+
+
+def test_tool_report_is_visible_when_thought_tags_touch_the_answer():
+    marker = markup.tool_execution_marker(0)
+    answer = "所属が異なるメンバー間の辺は11本です。"
+    raw = marker + "\n\n<thought>Plan.</thought>" + answer
+    stored = markup.sanitize_model_output(raw)
+    assert markup.visible_text(stored) == answer
+    assert markup.history_text(stored) == answer
+    assert marker in stored
+
+
+def test_adjacent_text_and_escaped_thought_blocks_keep_both_answers():
+    raw = "先頭&lt;thought&gt;A&lt;/thought&gt;<thought>B</thought>末尾"
+    stored = markup.sanitize_model_output(raw)
+    assert markup.history_text(stored) == "先頭\n\n末尾"
+    assert markup.visible_text(stored).split() == ["先頭", "末尾"]
