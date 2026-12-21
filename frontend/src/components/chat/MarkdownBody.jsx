@@ -1,9 +1,10 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkBreaks from 'remark-breaks';
+import remarkChatStrong from '../../utils/remarkChatStrong';
 import remarkColorPreview from '../../utils/remarkColorPreview';
 
-const PLUGINS = [remarkGfm, remarkBreaks, remarkColorPreview];
+const PLUGINS = [remarkGfm, remarkChatStrong, remarkBreaks, remarkColorPreview];
 /**
  * Renders a hex colour as a swatch followed by its code.
  *
