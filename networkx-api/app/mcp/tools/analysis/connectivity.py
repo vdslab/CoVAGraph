@@ -1,13 +1,13 @@
 """Connectivity queries; they save ids and flags as attributes but never extract or switch."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field
 
 from app.core.database import get_db_context
 from app.core.decorators import handle_tool_errors
 from app.core.mcp import READ_ONLY, mcp
-from app.logic import connectivity
+from app.logic import connectivity, dependencies
 
 NetworkId = Annotated[int, Field(description="ID of the network to analyze.")]
 ComponentLimit = Annotated[
@@ -140,3 +140,38 @@ def analysis_transitivity(network_id: NetworkId) -> dict:
     """
     with get_db_context() as db:
         return connectivity.transitivity(network_id, db)
+
+
+@mcp.tool()
+@handle_tool_errors
+def analysis_dag(network_id: NetworkId, limit: ListLimit = 50) -> dict:
+    """Check for a directed acyclic graph. On a nonempty DAG save dag_layer
+    (zero-based topological generations, increasing along edges) for layout_multipartite.
+    Return the layer count and one longest unweighted path by hop count. Only
+    the first limit node IDs are listed. A cycle or undirected graph saves nothing.
+    """
+    with get_db_context() as db:
+        return dependencies.dag_summary(network_id, db, limit)
+
+
+@mcp.tool()
+@handle_tool_errors
+def analysis_reachability(
+    network_id: NetworkId,
+    node_id: Annotated[
+        str, Field(description="Exact starting node ID, excluded from results.")
+    ],
+    direction: Annotated[
+        Literal["incoming", "outgoing"],
+        Field(
+            description="incoming finds all nodes that can reach this node. outgoing follows arrows from it. Both include indirect connections."
+        ),
+    ],
+    limit: ListLimit = 50,
+) -> dict:
+    """Find directed ancestors or descendants, even in cycles. Save a true/false
+    category on all nodes for filtering, replacing the previous result for this
+    direction. List up to limit matches in node ID order.
+    """
+    with get_db_context() as db:
+        return dependencies.reachability(network_id, db, node_id, direction, limit)

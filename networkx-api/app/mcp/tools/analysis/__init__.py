@@ -36,6 +36,8 @@ from .connectivity import (
     analysis_bridges,
     analysis_articulation_points,
     analysis_transitivity,
+    analysis_dag,
+    analysis_reachability,
 )
 from .structure import (
     analysis_core_number,
@@ -73,6 +75,8 @@ __all__ = [
     "analysis_bridges",
     "analysis_articulation_points",
     "analysis_transitivity",
+    "analysis_dag",
+    "analysis_reachability",
     "analysis_core_number",
     "analysis_triangles",
     "analysis_edge_betweenness",

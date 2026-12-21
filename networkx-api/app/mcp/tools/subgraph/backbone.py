@@ -8,6 +8,7 @@ from app.core.database import get_db_context
 from app.core.decorators import handle_tool_errors
 from app.core.mcp import mcp
 from app.logic.backbone import extract_backbone
+from app.logic.dependencies import reduce_dag
 
 
 @mcp.tool()
@@ -89,3 +90,17 @@ def subgraph_edge_backbone(
             max_weight=max_weight,
             isolated=isolated,
         )
+
+
+@mcp.tool()
+@handle_tool_errors
+def subgraph_transitive_reduction(
+    network_id: Annotated[int, Field(description="Source DAG network ID.")],
+) -> dict:
+    """Create a separate DAG removing edges implied by longer paths.
+    Preserves directed reachability and all nodes, not direct counts or shortest
+    distances. Ignores weights when selecting edges. Returns no child if already
+    reduced. Use visualization_switch_network to show a created child.
+    """
+    with get_db_context() as db:
+        return reduce_dag(network_id, db)

@@ -102,3 +102,38 @@ def test_results_are_bounded_but_totals_cover_everything(db, graph):
     ]
     points = analysis_articulation_points(graph.id, limit=1)
     assert points["count"] == 1 and points["pieces_added"] == {"c": 1}
+
+
+def test_dependency_tools_on_cycles_and_redundant_edges(db, graph):
+    from app.logic import dependencies
+    from app.logic.utils.graph_builder import build_graph_from_db
+    from app.mcp.tools.analysis.connectivity import analysis_dag, analysis_reachability
+    from app.mcp.tools.subgraph.backbone import subgraph_transitive_reduction
+
+    assert analysis_dag(graph.id) == {"is_dag": False, "is_directed": False}
+    graph.is_directed = True
+    db.commit()
+    assert analysis_dag(graph.id) == {"is_dag": False, "is_directed": True}
+    with pytest.raises(ValueError):
+        dependencies.reduce_dag(graph.id, db)
+    assert analysis_reachability(graph.id, "a", "incoming")["node_ids"] == ["b", "c"]
+    reach = analysis_reachability(graph.id, "a", "outgoing", limit=1)
+    assert reach["node_ids"] == ["b"] and reach["omitted"] == 2
+    assert reach["saved_attribute"] == "reachable_outgoing"
+    edge = db.query(models.Edge).filter_by(edge_id="ca").one()
+    edge.source_node_id, edge.target_node_id = edge.target_node_id, edge.source_node_id
+    db.query(models.Edge).filter_by(edge_id="ab").one().weight = 3.0
+    db.commit()
+    summary = analysis_dag(graph.id, limit=2)
+    assert summary["saved_attribute"] == "dag_layer"
+    assert summary["layer_count"] == 4
+    assert summary["longest_path_edges"] == 3
+    assert summary["path_prefix"] == ["a", "b"] and summary["omitted"] == 2
+    child = subgraph_transitive_reduction(graph.id)
+    assert child["removed"] == 1
+    reduced = build_graph_from_db(child["created_network_id"], db, "weight")
+    assert set(reduced) == set("abcde")
+    assert set(reduced.edges) == {("a", "b"), ("b", "c"), ("c", "d")}
+    assert reduced["a"]["b"]["weight"] == 3.0
+    assert build_graph_from_db(graph.id, db).has_edge("a", "c")
+    assert subgraph_transitive_reduction(child["created_network_id"])["removed"] == 0
