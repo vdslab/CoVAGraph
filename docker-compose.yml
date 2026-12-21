@@ -74,6 +74,8 @@ services:
       - KEEP_ALIVE_TIMEOUT=${KEEP_ALIVE_TIMEOUT:-86400}
       - VERTEX_PROJECT_ID=${VERTEX_PROJECT_ID}
       - VERTEX_LOCATION=${VERTEX_LOCATION:-}
+      # Managed open models on the same project (ADR 0080).
+      - VERTEX_OPEN_MODEL=${VERTEX_OPEN_MODEL:-}
       - GOOGLE_APPLICATION_CREDENTIALS=/app/application_default_credentials.json
       - COOKIE_SECURE=${COOKIE_SECURE:-}
       - LOG_LEVEL=${LOG_LEVEL:-}

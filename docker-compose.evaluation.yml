@@ -64,7 +64,10 @@ services:
       POSTGRES_PASSWORD: evaluation
       POSTGRES_DB: graphvis_evaluation
       NETWORKX_API_URL: http://evaluation-networkx:8001
-      LLM_PROVIDER: lmstudio
+      LLM_PROVIDER: ${GRAPHVIS_EVAL_PROVIDER:-lmstudio}
+      # Vertex AI models (vertex-open, google, anthropic); empty for LM Studio.
+      VERTEX_PROJECT_ID: ${VERTEX_PROJECT_ID:-}
+      GOOGLE_APPLICATION_CREDENTIALS: /run/vertex-adc.json
       LM_STUDIO_BASE_URL: http://host.docker.internal:1234/v1
       LM_STUDIO_MODEL: google/gemma-4-e4b
       LM_STUDIO_API_KEY: ${LM_STUDIO_API_KEY:-}
@@ -92,6 +95,7 @@ services:
       # The parent mount is read-only, so Docker cannot create /app/common in
       # it: the tracked backend/common/.gitkeep keeps that mountpoint in a fresh clone.
       - ./backend:/app:ro
+      - ${GOOGLE_APPLICATION_CREDENTIALS:-/dev/null}:/run/vertex-adc.json:ro
       - ./common:/app/common:ro
 
   evaluation-frontend:

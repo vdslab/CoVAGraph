@@ -13,7 +13,7 @@ Each attribute in `[Current Network Context]` reads `name (storage type, measure
 |---|---|---|
 | `categorical` | Color with `scale_type='CATEGORICAL'` | Size, width, `LINEAR`/`RANKING` (they imply an order the data lacks) |
 | `quantitative` | Size, edge width, color with `LINEAR` or `RANKING` | `CATEGORICAL` (every value gets its own unrelated colour) |
-| `discrete` | Codes (`group`, `type_id`): as `categorical`. Counts or ordered numbers (`papers`, `year`): as `quantitative` | Guessing: decide from the name and description, and say which reading you used |
+| `discrete` | Codes (a group or type number): as `categorical`. Counts or ordered numbers (a tally, a rank, a year): as `quantitative` | Guessing: decide from the name and description, and say which reading you used |
 | `identifier` | Labels only | Any colour or size mapping |
 | `text` | Reading and quoting | Any encoding |
 
@@ -21,7 +21,7 @@ Measurements of imported attributes are inferred from the values; when the name 
 
 ## Channel Mapping Rules
 
-- **Color (Categorical)**: `categorical` attributes (`club`, `country`, `louvain_community`).
+- **Color (Categorical)**: `categorical` attributes (a recorded group, or a computed one such as `louvain_community`).
   Use `scale_type='CATEGORICAL'`. Palette is auto-assigned (`tableau10` for <=10, `paired` for 11-12, `extended20` for >12). Supply `mapping` only for explicit user colors.
 - **Color (Sequential)**: `quantitative` attributes (`degree_centrality`, `pagerank`).
   Use `scale_type='LINEAR'`. Optional `gradient` as hex list low-to-high.
@@ -51,7 +51,7 @@ When the user's intent involves multiple aspects (e.g. affiliation + importance)
 
 | User Goal | Color Channel | Size Channel | Reading Supported |
 |---|---|---|---|
-| Group affiliation & broker | Categorical (`club`, `genre`) | `betweenness_centrality` | Groups and who bridges them |
+| Group affiliation & broker | Recorded `categorical` attribute | `betweenness_centrality` | Groups and who bridges them |
 | Community structure & hub | `{algorithm}_community` | `degree_centrality` or `pagerank` | Clusters and their key nodes |
 | Classification vs topology | Recorded category | Label with community | Agreement between data and structure |
 | Top-N highlight & distribution | `scale_type='RANKING'` | Metric (e.g. `degree_centrality`) | Outliers against general spread |
@@ -68,7 +68,7 @@ When the user's intent involves multiple aspects (e.g. affiliation + importance)
 
 ## Legend Reporting
 
-- **Exact Hex Codes**: Report exact hex codes from the tool result `legend` (e.g. `Mr. Hi: #4e79a7`). Do not substitute subjective color names ("blue and red"), as the chat UI renders an inline color swatch for hex codes.
+- **Exact Hex Codes**: Report exact hex codes from the tool result `legend` (e.g. `<category>: #4e79a7`). Do not substitute subjective color names ("blue and red"), as the chat UI renders an inline color swatch for hex codes.
 - **Sequential**: Report attribute name and value range: `pagerank from 0.003 (light) to 0.101 (dark)`.
 - **Summary**: State each assigned channel and its combined analytical reading.
 

@@ -16,6 +16,15 @@ for the activated tool schemas and multi-turn history. The verified configuratio
 uses a context length of 32768 and one parallel prediction. An 8192-token context
 failed after the first Skill activated more tools.
 
+To run the same scenarios on another model, name a provider and model the
+application offers. Vertex AI models need `VERTEX_PROJECT_ID` and
+`GOOGLE_APPLICATION_CREDENTIALS` exported before the stack starts, and are billed:
+
+```bash
+export GRAPHVIS_EVAL_PROVIDER=vertex-open
+export GRAPHVIS_EVAL_MODEL=google/gemma-4-26b-a4b-it-maas
+```
+
 `--case degree` selects a case (repeat the flag for several), and `--run-id NAME`
 names the artifact directory. The driver saves expectations and dataset hashes
 before sending any messages. It checks the uploaded drawing and each requested

@@ -35,11 +35,11 @@ class EvaluationBridge:
         self.sessions: dict[str, EvaluationSession] = {}
 
     async def start(self, dataset: str) -> dict[str, Any]:
-        model = await self.api.lm_studio_model()
+        model = await self.api.target_model()
         if not model["available"]:
             requested = self.config.model_id
             raise RuntimeError(
-                f"LM Studio does not report the required model {requested!r}."
+                f"{self.config.provider} does not offer the model {requested!r}."
             )
         started = await self.api.start_chat(dataset)
         session_id = f"session-{secrets.token_hex(5)}"
@@ -57,9 +57,9 @@ class EvaluationBridge:
             "chat_id": session.chat_id,
             "network_id": session.network_id,
             "dataset": session.dataset,
-            "graphvis_provider": "lmstudio",
+            "graphvis_provider": self.config.provider,
             "graphvis_model": self.config.model_id,
-            "lm_studio_preflight": model,
+            "model_preflight": model,
             "instruction": (
                 "Before each send_message call, state your hypothesis, "
                 "expected behavior, "
@@ -106,7 +106,7 @@ class EvaluationBridge:
                 "visualization_diff": diff_visualizations(
                     session.current_state, session.current_state
                 ),
-                "provider": "lmstudio",
+                "provider": self.config.provider,
                 "model": self.config.model_id,
                 "turn_error": f"{type(exc).__name__}: {exc}",
             }

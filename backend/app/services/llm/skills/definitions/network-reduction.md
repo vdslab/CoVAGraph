@@ -60,8 +60,8 @@ conversation unless they ask.
    say for each, in the user's words: how many nodes and edges remain, what is
    dropped, what it costs (from `impact`: pieces cut apart, groups dropped or
    kept unevenly) and what that means for this data (e.g. dropping isolated
-   courses, keeping only hub teachers). A recorded categorical attribute that
-   matches the question (one department, one year) is often the most
+   nodes, keeping only hubs). A recorded categorical attribute that
+   matches the question (one group, one period) is often the most
    meaningful cut.
 3. Always offer keeping the whole network as one of the choices. A degree,
    weight or category cut can also be only **looked at**: `visualization_set_filter`

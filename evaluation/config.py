@@ -20,6 +20,7 @@ class EvaluationConfig:
     networkx_mcp_url: str
     lm_studio_url: str
     model_id: str
+    provider: str
     artifact_root: Path
     run_id: str
     request_timeout: float
@@ -45,6 +46,7 @@ class EvaluationConfig:
                 "GRAPHVIS_LM_STUDIO_URL", "http://127.0.0.1:1234"
             ).rstrip("/"),
             model_id=os.getenv("GRAPHVIS_EVAL_MODEL", "google/gemma-4-e4b"),
+            provider=os.getenv("GRAPHVIS_EVAL_PROVIDER", "lmstudio"),
             artifact_root=artifact_root.resolve(),
             run_id=os.getenv("GRAPHVIS_EVAL_RUN_ID", "manual"),
             request_timeout=float(os.getenv("GRAPHVIS_EVAL_REQUEST_TIMEOUT", "30")),

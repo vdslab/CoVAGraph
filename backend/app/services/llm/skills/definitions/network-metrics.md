@@ -24,8 +24,8 @@ For hubs, brokers and prestige use `analysis_degree_centrality`,
 
 ## Counts and visual encodings
 
-For attendance or distinct people, rank by degree within the requested group.
-Read the winner's count from node_get_neighbors on an undirected simple graph.
+When the user asks how many distinct neighbours a node has, rank by degree within
+the requested group. Read the top node's count from node_get_neighbors on an undirected simple graph.
 A normalized score is a fraction, and summed edge weights measure something else.
 To scale all nodes use visualization_set_node_size with the saved attribute.
 Highlight only for a requested focus on particular nodes.

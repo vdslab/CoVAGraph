@@ -135,6 +135,22 @@ SCENARIOS = SCENARIOS + tuple(
     for persona, prompt in prompts.items()
 )
 
+# The same goals on networks no prompt was written against, so that a pass does
+# not depend on one dataset (ADR 0080).
+SCENARIOS = SCENARIOS + tuple(
+    replace(
+        _BASE[goal],
+        name=f"{goal}-{Path(dataset).stem}",
+        dataset=dataset,
+        judge=goal,
+    )
+    for goal in ("degree", "communities")
+    for dataset in (
+        "sample_data/florentine_families.graphml",
+        "sample_data/les_miserables.graphml",
+    )
+)
+
 # Words a beginner may not know. Counted in replies to persona scenarios to
 # see whether the agent explained or avoided them (ADR 0056); not a pass/fail.
 TECHNICAL_TERMS = (
@@ -347,6 +363,7 @@ async def run(
 ) -> int:
     bridge = EvaluationBridge(config)
     manifest = {
+        "provider": config.provider,
         "model": config.model_id,
         "scenarios": [
             {
@@ -376,7 +393,7 @@ async def run(
             }
             results.append(entry)
             started = await bridge.start(scenario.dataset)
-            entry["model_preflight"] = started["lm_studio_preflight"]
+            entry["model_preflight"] = started["model_preflight"]
             session = bridge.sessions[started["session_id"]]
             original = fixture(config.repo_root / scenario.dataset)
             initial = session.network_id

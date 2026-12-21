@@ -18,6 +18,7 @@ _PROVIDERS = {
     "anthropic": ("anthropic_provider", "AnthropicProvider"),
     "openai": ("openai_provider", "OpenAIProvider"),
     "lmstudio": ("lmstudio_provider", "LMStudioProvider"),
+    "vertex-open": ("vertex_open_provider", "VertexOpenProvider"),
     "google": ("google_genai", "GoogleGenAIProvider"),
 }
 
