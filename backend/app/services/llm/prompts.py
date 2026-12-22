@@ -58,6 +58,8 @@ _TOOL_EXECUTION_RULE = """
 - You act exclusively by calling environment tools. NEVER output Python code, scripts, or raw function call text.
 - To compute layout, metrics, or community structure, call the dedicated tool. Load relevant skills or search tools first.
 - **Never announce an action without taking it in the same turn.** If you state an intent ("I will now..."), call the tool in that same response. Asking a question and stopping is a complete turn; stating an intention and stopping is not.
+- Check each part of a compound request before finishing. For counts across groups, use analysis_group_connectivity with the grouping attribute. Report edges_between, never infer counts from the picture. Reuse successful measurements while their inputs remain unchanged.
+- Style setters already draw the result. Do not add visualization_generate after them unless a later operation requires a redraw.
 - Visualizations render automatically upon successful visualization tool calls. Never output XML/HTML tags like `<visualization_output>` or control directives like `::tool-execution`.
 """
 

@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 from app.core.logging import get_logger
 
 from . import emitters, hooks, inputs, local_tools, markup, mcp_client
+from .hooks.builtin.intent import missing_count_message, missing_group_count
 from .observations import truncate_tool_result
 from .prompts import build_system_instruction
 from .providers import factory as provider_factory
@@ -105,6 +106,8 @@ class CoVAGraphAgent:
         self,
         stream: AsyncIterator[StreamChunk],
         queue: Any,
+        *,
+        stream_text: bool = True,
     ) -> Tuple[str, str, List[FunctionCallData], UsageData, List[LLMThinkingPart]]:
         """Consume a provider stream, emit SSE events, and collect results.
 
@@ -123,7 +126,8 @@ class CoVAGraphAgent:
                 await self._emit_thinking_chunk(queue, chunk.thought)
             if chunk.text:
                 text_content += chunk.text
-                await self._emit_message_chunk(queue, chunk.text)
+                if stream_text:
+                    await self._emit_message_chunk(queue, chunk.text)
             if chunk.function_calls:
                 function_calls.extend(chunk.function_calls)
             if chunk.thinking_part:
@@ -343,6 +347,8 @@ class CoVAGraphAgent:
             iteration += 1
             turn_state["iteration"] = iteration
 
+            # Do not stream or persist a guessed count before its measurement.
+            pending_count = missing_group_count(turn_state)
             # Step A: Consume Stream
             (
                 chunk_text,
@@ -350,7 +356,9 @@ class CoVAGraphAgent:
                 function_calls,
                 iter_usage,
                 thinking_parts,
-            ) = await self._consume_stream(current_stream, queue)
+            ) = await self._consume_stream(
+                current_stream, queue, stream_text=not pending_count
+            )
             # Calls written as text never run; nudge_textual_tool_calls reads this.
             _, textual_calls = markup.split_textual_tool_calls(chunk_text)
             turn_state["textual_tool_calls"] = textual_calls
@@ -382,7 +390,7 @@ class CoVAGraphAgent:
                 full_transcript = markup.append_block(
                     full_transcript, markup.thought_block(chunk_thought)
                 )
-            if chunk_text:
+            if chunk_text and not pending_count:
                 full_transcript += chunk_text
 
             # Step B: Check for Completion or Tool Calls
@@ -446,6 +454,10 @@ class CoVAGraphAgent:
                     )
                     continue
 
+                if pending_count:
+                    note = missing_count_message(turn_state)
+                    await self._emit_message_chunk(queue, note)
+                    full_transcript = markup.append_block(full_transcript, note)
                 result_text = markup.sanitize_model_output(full_transcript)
                 if not result_text.strip():
                     return "I have processed your request.", execution_log, total_usage
@@ -511,6 +523,17 @@ class CoVAGraphAgent:
             )
             current_stream = self.provider.generate(
                 history, tools, self.system_instruction
+            )
+
+        if missing_group_count(turn_state):
+            note = missing_count_message(turn_state)
+            await self._emit_message_chunk(queue, note)
+            return (
+                markup.sanitize_model_output(
+                    markup.append_block(full_transcript, note)
+                ),
+                execution_log,
+                total_usage,
             )
 
         # Step G: Budget exhausted with the last round's results still unread.

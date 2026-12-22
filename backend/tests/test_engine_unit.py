@@ -922,3 +922,68 @@ async def test_a_continuation_thought_does_not_glue_onto_the_previous_text(
         session=None,
     )
     assert "now.\n\n:::thought\nNow act.\n:::\n\nDone." in final_text
+
+
+@pytest.mark.asyncio
+async def test_missing_group_count_retries_once_without_streaming_estimates(
+    mock_agent, mock_queue
+):
+    state = new_turn_state(10)
+    state.update(network_id=1, user_text="分類が異なる頂点間の辺は全体の何本中何本？")
+    state["executed_calls"] = [
+        {"name": "analysis_group_connectivity", "status": "failed", "args": {}}
+    ]
+    mock_agent.provider.generate = MagicMock(
+        return_value=_async_iter([StreamChunk(text="約999本です。")])
+    )
+    text, _, _ = await mock_agent._execute_tool_loop(
+        initial_stream=_async_iter([StreamChunk(text="約888本です。")]),
+        history=[],
+        all_tools=[ToolDefinition("analysis_group_connectivity", "", {})],
+        queue=mock_queue,
+        chat_id=1,
+        network_id=1,
+        session=None,
+        turn_state=state,
+    )
+    assert mock_agent.provider.generate.call_count == 1
+    assert "集計" in text
+    for guess in ("888", "999"):
+        assert guess not in text
+        assert guess not in str(mock_queue.put.call_args_list)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "request_text, calls",
+    [
+        ("分類が異なる点間の辺を数える方法は？", []),
+        (
+            "分類が異なる点間の辺は何本？",
+            [
+                {
+                    "name": "analysis_group_connectivity",
+                    "status": "completed",
+                    "args": {"network_id": 1, "attribute": "category"},
+                }
+            ],
+        ),
+    ],
+)
+async def test_group_count_allows_explanations_and_measured_reports(
+    mock_agent, mock_queue, request_text, calls
+):
+    state = new_turn_state(10)
+    state.update(network_id=1, user_text=request_text, executed_calls=calls)
+    text, _, _ = await mock_agent._execute_tool_loop(
+        initial_stream=_async_iter([StreamChunk(text="結果の読み方です。")]),
+        history=[],
+        all_tools=[ToolDefinition("analysis_group_connectivity", "", {})],
+        queue=mock_queue,
+        chat_id=1,
+        network_id=1,
+        session=None,
+        turn_state=state,
+    )
+    assert text == "結果の読み方です。"
+    mock_agent.provider.generate.assert_not_called()

@@ -356,3 +356,19 @@ def test_combined_visual_requests_start_with_relevant_tools(
     catalog = ToolCatalog(tool(name) for name in names)
     catalog.initialize_turn(state)
     assert set(catalog.active_names(state)) == expected
+
+
+def test_compound_count_does_not_require_literal_group_or_node_names():
+    names = {
+        "visualization_set_node_color",
+        "visualization_set_node_size",
+        "analysis_degree_centrality",
+        "analysis_group_connectivity",
+    }
+    catalog = ToolCatalog([tool(name) for name in names])
+    state = {
+        "user_text": "分類で点を色分けし、重みなしの次数でノードのサイズを変えて。"
+        "分類が異なる点間の辺は何本？"
+    }
+    catalog.initialize_turn(state)
+    assert set(catalog.active_names(state)) == names
