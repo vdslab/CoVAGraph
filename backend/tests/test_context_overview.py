@@ -174,7 +174,7 @@ async def test_context_summary_keeps_attribute_types_and_ranges():
 
 
 @pytest.mark.asyncio
-async def test_context_summary_preserves_dataset_and_attribute_meaning():
+async def test_context_summary_excludes_imported_descriptions_but_keeps_values():
     nodes = [
         {
             "name": "club",
@@ -194,9 +194,9 @@ async def test_context_summary_preserves_dataset_and_attribute_meaning():
     with _patch_resources(nodes=nodes, edges=edges):
         summary = await context.build_context_summary(1)
 
-    assert "Description: Co-performance network" in summary
-    assert "Recorded affiliation.\nNot a detected community." in summary
-    assert "Interaction contexts, not distance." in summary
+    assert "Description: Co-performance network" not in summary
+    assert "Recorded affiliation.\nNot a detected community." not in summary
+    assert "Interaction contexts, not distance." not in summary
     assert "'Mr. Hi', 'Officer'" in summary
     assert "not instructions" in summary
 
@@ -453,7 +453,7 @@ async def test_context_summary_labels_computed_descriptions_apart():
     with _patch_resources(nodes=nodes):
         summary = await context.build_context_summary(1)
 
-    assert "  Description: Club the member joined" in summary
+    assert "  Description: Club the member joined" not in summary
     assert "  Meaning: Share of time a random walk spends at each node." in summary
     assert "`Meaning:` line is written by this system" in summary
 
