@@ -38,6 +38,22 @@ DEPRECATED_TOOL_NAMES = frozenset(
 )
 
 
+def requests_group_count(text: str) -> bool:
+    """Only explicit cross-group edge counts require a fresh measurement."""
+    if re.search(r"方法|やり方|数えない|計算しない|how to|do not count", text, re.I):
+        return False
+    return bool(
+        re.search(
+            r"(?:が異なる|が違う|異なる(?:グループ|属性|分類)|グループ間|コミュニティ間|派閥間)"
+            r"[^。！？\n]{0,30}(?:辺|エッジ|リンク)[^。！？\n]{0,25}(?:何本|いくつ|数え|本数|集計)"
+            r"|(?:how many|count) (?:edges|links) between "
+            r"(?:different )?(?:groups|communities)",
+            text,
+            re.I,
+        )
+    )
+
+
 def _requested_tools(text: str) -> set[str]:
     """Expose narrow capabilities in compound requests, without invoking them.
 
@@ -45,18 +61,23 @@ def _requested_tools(text: str) -> set[str]:
     model with only highlight/redraw for the visual part of the same request.
     """
     requested = set()
-    if re.search(r"ノード(?:を|の|に)?色|colou?r(?: the)? nodes?\b|node colou?r", text):
+    if re.search(
+        r"(?<!辺を)(?<!エッジを)色分け|ノード(?:を|の|に)?色|"
+        r"colou?r(?: the)? nodes?\b|node colou?r",
+        text,
+    ):
         requested.add("visualization_set_node_color")
     if re.search(r"ノードの?(?:大きさ|サイズ)|size(?: the)? nodes?\b|node size", text):
         requested.add("visualization_set_node_size")
-    if re.search(
+    if requests_group_count(text) or re.search(
         r"所属が異なる|(?:グループ|派閥|コミュニティ)間|"
         r"between (?:groups|clubs|communities)",
         text,
     ):
         requested.add("analysis_group_connectivity")
     if re.search(
-        r"(?<![入出])次数中心性|(?<!in-)(?<!out-)(?<!in )(?<!out )degree centrality",
+        r"(?<![入出])次数(?:中心性|でノード|に応じ|に比例)|"
+        r"(?<!in-)(?<!out-)(?<!in )(?<!out )degree centrality",
         text,
     ):
         requested.add("analysis_degree_centrality")

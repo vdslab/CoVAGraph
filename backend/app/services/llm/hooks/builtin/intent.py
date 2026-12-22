@@ -24,6 +24,7 @@ import re
 from app.core.logging import get_logger
 
 from ... import markup
+from ...tool_catalog import requests_group_count
 from ..registry import hook
 from ..types import HookContext, HookEvent
 
@@ -287,3 +288,36 @@ def retry_empty_response(ctx: HookContext) -> None:
         ),
         model_text="I need to respond to the user's latest instruction.",
     )
+
+
+def missing_group_count(state: dict) -> bool:
+    """A style change or a failed call cannot substantiate a count."""
+    if not requests_group_count(state.get("user_text") or ""):
+        return False
+    return not any(
+        call["name"] == "analysis_group_connectivity"
+        and call["status"] == "completed"
+        and call["args"].get("network_id", state.get("network_id"))
+        == state.get("network_id")
+        for call in state.get("executed_calls", [])
+    )
+
+
+@hook(HookEvent.NO_TOOL_CALLS, priority=1, name="nudge_group_count")
+def nudge_group_count(ctx: HookContext) -> None:
+    if _continuations_spent(ctx) or not missing_group_count(ctx.turn_state):
+        return
+    catalog = ctx.turn_state.get("tool_catalog")
+    if catalog and catalog.get("analysis_group_connectivity"):
+        ctx.request_continuation(
+            "The requested edge count is missing. Call analysis_group_connectivity "
+            "on the grouping attribute. Report edges_between out of edges_within "
+            "+ edges_between + edges_without_group. Do not estimate.",
+            model_text="I still need to verify the edge count.",
+        )
+
+
+def missing_count_message(state: dict) -> str:
+    if re.search(r"[ぁ-んァ-ン一-龥]", state.get("user_text") or ""):
+        return "グループ間の辺を集計できなかったため、本数は未確認です。"
+    return "I could not verify the number of edges between groups."
