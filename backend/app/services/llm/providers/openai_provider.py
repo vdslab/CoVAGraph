@@ -129,6 +129,10 @@ class OpenAIProvider(LLMProvider):
             for tool in tools
         ]
 
+    def _request_options(self, has_tools: bool) -> dict:
+        """Extra `create()` arguments; compatible servers override this."""
+        return {}
+
     def generate(
         self,
         history: List[LLMMessage],
@@ -153,6 +157,7 @@ class OpenAIProvider(LLMProvider):
             tools=openai_tools or None,
             stream=True,
             stream_options={"include_usage": True},
+            **self._request_options(bool(openai_tools)),
         )
 
         async for chunk in stream:
@@ -178,6 +183,9 @@ class OpenAIProvider(LLMProvider):
             choices = getattr(chunk, "choices", None) or []
             for choice in choices:
                 delta = choice.delta
+                # Compatible servers stream reasoning beside the answer.
+                if getattr(delta, "reasoning_content", None):
+                    yield StreamChunk(thought=delta.reasoning_content)
                 if getattr(delta, "content", None):
                     yield StreamChunk(text=delta.content)
 

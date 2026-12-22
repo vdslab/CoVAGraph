@@ -109,7 +109,7 @@ def subgraph_create_by_filter(
     it handles large result sets server-side without hitting context window limits.
 
     Condition schema:
-    - "attribute": attribute name (e.g., "country", "community", "degree_centrality")
+    - "attribute": attribute name (e.g., "louvain_community", "degree_centrality")
     - "categories": list of exact string/numeric matches (OR within condition)
     - "ranges": list of {"min": float, "max": float} numeric ranges (OR within condition)
     Multiple conditions are combined with AND.

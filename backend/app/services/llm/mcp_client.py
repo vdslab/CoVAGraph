@@ -391,12 +391,12 @@ async def _call_server_tool(
     session: ClientSession, tool_name: str, arguments: dict
 ) -> dict:
     result = await session.call_tool(tool_name, arguments)
-    if result.is_error:
-        raise RuntimeError(f"Tool execution failed: {result.content}")
     # Tools answer in text content, normally one JSON document.
     output_text = "".join(
         content.text for content in result.content if content.type == "text"
     )
+    if result.is_error:
+        raise RuntimeError(f"Tool execution failed: {output_text}")
     try:
         return _parse_json_text(output_text)
     except json.JSONDecodeError:

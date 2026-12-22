@@ -48,8 +48,8 @@ def analysis_degree_centrality(
     """
     Calculates degree centrality for all nodes and saves as 'degree_centrality' attribute.
 
-    Use normalized=False for raw counts such as attendance in a simple
-    bipartite graph. The default divides the count by (number of nodes - 1).
+    Use normalized=False for raw counts of distinct neighbours in a simple
+    graph. The default divides the count by (number of nodes - 1).
     Simple but effective: high-degree nodes are direct hubs.
     Saved attribute name: 'degree_centrality'
 
@@ -63,7 +63,7 @@ def analysis_degree_centrality(
         units = "normalized score" if normalized else "raw degree count"
         return (
             f"Saved 'degree_centrality' ({units}). Rank with node_filter. "
-            "For a headcount on a simple undirected graph read the selected "
+            "To count neighbours on a simple undirected graph read the selected "
             "node's degree with node_get_neighbors."
         )
 

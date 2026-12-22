@@ -1,3 +1,4 @@
+import difflib
 from typing import Any, Dict, Iterable, List, Optional, Set
 
 from sqlalchemy import and_, or_
@@ -10,6 +11,9 @@ from app.schemas.filter import AttributeCondition
 from common import models
 
 logger = get_logger(__name__)
+
+# How many existing values an empty result lists.
+NO_MATCH_VALUES_SHOWN = 10
 
 
 def create_subgraph_by_filter(
@@ -89,6 +93,60 @@ def _generate_filter_description(conditions: List[AttributeCondition]) -> str:
     return "Filtered by: " + " AND ".join(desc_parts)
 
 
+def _unknown_attribute_message(network_id: int, name: str, db: Session) -> str:
+    """Why a condition cannot run, with the names it could have used (ADR 0080)."""
+    known = sorted(
+        row[0]
+        for row in db.query(models.NodeAttribute.attribute_name).filter(
+            models.NodeAttribute.network_id == network_id
+        )
+    )
+    by_lower = {candidate.lower(): candidate for candidate in known}
+    close = difflib.get_close_matches(name.lower(), list(by_lower), n=1)
+    hint = f" Did you mean '{by_lower[close[0]]}'?" if close else ""
+    return (
+        f"Node attribute '{name}' does not exist in network {network_id}.{hint} "
+        f"Available: {', '.join(known) or '(none)'}."
+    )
+
+
+def _no_match_note(
+    network_id: int, conditions: List[AttributeCondition], db: Session
+) -> Optional[str]:
+    """For an empty result, the requested values that the data does not hold.
+
+    "Nobody matches" and "that value does not exist" look alike as a count of 0,
+    and only the second is a mistake to correct.
+    """
+    notes = []
+    for condition in conditions:
+        if not condition.categories:
+            continue
+        values = load_node_attribute_values(network_id, condition.attribute_name, db)
+        held = sorted({str(value) for value in values.values()})
+        numbers = {
+            float(value) for value in values.values() if isinstance(value, (int, float))
+        }
+
+        def exists(category) -> bool:
+            if str(category) in held:
+                return True
+            try:
+                return float(category) in numbers
+            except ValueError:
+                return False
+
+        missing = [str(c) for c in condition.categories if not exists(c)]
+        if missing:
+            shown = ", ".join(held[:NO_MATCH_VALUES_SHOWN])
+            more = len(held) - NO_MATCH_VALUES_SHOWN
+            notes.append(
+                f"'{condition.attribute_name}' has no value {', '.join(missing)}. "
+                f"Its values are: {shown}{f' and {more} more' if more > 0 else ''}."
+            )
+    return " ".join(notes) or None
+
+
 def _get_nodes_matching_condition(
     network_id: int, condition: AttributeCondition, db: Session
 ) -> Set[str]:
@@ -106,11 +164,7 @@ def _get_nodes_matching_condition(
     )
 
     if not attr_record:
-        logger.warning(
-            f"Attribute '{attr_name}' not found in network {network_id}. Treating as "
-            "no match."
-        )
-        return set()
+        raise ValueError(_unknown_attribute_message(network_id, attr_name, db))
 
     attr_id = attr_record.id
 
@@ -174,12 +228,8 @@ def _get_nodes_matching_condition(
                     models.NodeAttributeValue.float_value.has(and_(*range_filter))
                 )
 
-    # A condition with no categories or ranges matches every node that has
-    # the attribute.
-    if filters:
-        query = query.filter(or_(*filters))
-
-    results = query.all()
+    # AttributeCondition guarantees at least one category or range.
+    results = query.filter(or_(*filters)).all()
     return set([res[0] for res in results])
 
 
@@ -297,4 +347,6 @@ def list_nodes(
         shown = [{"id": node, "label": labels[node]} for node in sorted(labels)[:limit]]
     result["nodes"] = shown
     result["omitted"] = len(matches) - len(shown)
+    if not matches and (note := _no_match_note(network_id, conditions, db)):
+        result["note"] = note
     return result

@@ -19,7 +19,7 @@ cp .env.sample .env
 `.env.sample` documents every variable. At minimum, set:
 
 - `SECRET_KEY` — generate one with `openssl rand -hex 32`
-- `LLM_PROVIDER` — `google`, `anthropic`, `openai`, or `lmstudio`
+- `LLM_PROVIDER` — `google`, `anthropic`, `openai`, `lmstudio`, or `vertex-open`
 - the API key for the provider you chose (`GOOGLE_API_KEY`, `ANTHROPIC_API_KEY`,
   `OPENAI_API_KEY`), or `LM_STUDIO_BASE_URL` for a local model
 

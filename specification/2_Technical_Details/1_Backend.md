@@ -344,6 +344,9 @@ fail-open の例外として扱う。
 引数名を間違えた呼び出しは別の問いに答えて成功してしまう（条件を捨てた `node_filter` が
 全ノードを返した例がある）。このガードは実行前に拒否し、正しい引数名を返す
 （ADR [0067](../4_Decisions/0067-reject-unknown-tool-arguments.md)）。
+型だけが違う引数は、スキーマから読み方が一つに決まるときに正規化帯で直し、直した内容をモデルに返す。
+名前は推測しない。条件の中の知らないキーは networkx-api 側が拒否する
+（ADR [0080](../4_Decisions/0080-tool-calls-for-any-model.md)）。
 
 **`guard_scope_is_shown_network` の意義**: 分析の対象は、いつも画面に表示している
 ネットワークとする（ADR [0053](../4_Decisions/0053-create-and-show-are-separate-tools.md)）。

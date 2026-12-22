@@ -17,6 +17,7 @@ from .providers.defaults import (
     DEFAULT_CLAUDE_MODEL,
     DEFAULT_GEMINI_MODEL,
     DEFAULT_OPENAI_MODEL,
+    DEFAULT_VERTEX_OPEN_MODEL,
 )
 from .providers.lmstudio_provider import list_lmstudio_model_ids
 
@@ -61,6 +62,16 @@ PROVIDER_CATALOG: List[Dict[str, Any]] = [
             {"id": "gpt-5.6-luna", "label": "GPT-5.6 Luna"},
         ],
     },
+    {
+        # Shown whenever Vertex AI is configured, like Claude (ADR 0080).
+        "id": "vertex-open",
+        "label": "Open models (Vertex AI)",
+        "models": [
+            {"id": "google/gemma-4-26b-a4b-it-maas", "label": "Gemma 4 26B"},
+            {"id": "openai/gpt-oss-120b-maas", "label": "gpt-oss 120B"},
+            {"id": "zai-org/glm-5.2-maas", "label": "GLM 5.2"},
+        ],
+    },
 ]
 
 DEFAULT_PROVIDER = "google"
@@ -69,6 +80,7 @@ PROVIDER_MODEL_DEFAULTS = {
     "google": ("GEMINI_MODEL", DEFAULT_GEMINI_MODEL),
     "anthropic": ("CLAUDE_MODEL", DEFAULT_CLAUDE_MODEL),
     "openai": ("OPENAI_MODEL", DEFAULT_OPENAI_MODEL),
+    "vertex-open": ("VERTEX_OPEN_MODEL", DEFAULT_VERTEX_OPEN_MODEL),
 }
 
 
@@ -95,6 +107,8 @@ def is_provider_available(provider_id: str) -> bool:
     """Return whether the provider has the credentials required to be used."""
     if provider_id == "openai":
         return bool((os.getenv("OPENAI_API_KEY") or "").strip())
+    if provider_id == "vertex-open":
+        return bool((os.getenv("VERTEX_PROJECT_ID") or "").strip())
     if provider_id == "lmstudio":
         return bool(list_lmstudio_model_ids())
     return True

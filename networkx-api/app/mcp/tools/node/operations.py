@@ -121,7 +121,7 @@ def node_filter(
     conditions: Annotated[
         list[AttributeCondition],
         Field(
-            description="AND between attribute conditions; OR between categories and numeric ranges within each condition, exactly as in subgraph_extract_filter. Empty lists every node (useful with rank_by)."
+            description='AND between attribute conditions; OR between categories and numeric ranges within each condition, exactly as in subgraph_extract_filter. For example [{"attribute_name": "degree_centrality", "ranges": [{"min": 0.5}]}] or [{"attribute_name": "louvain_community", "categories": ["0"]}]. There is no operator field. Empty lists every node (useful with rank_by).'
         ),
     ] = [],
     rank_by: Annotated[

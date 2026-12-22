@@ -76,7 +76,7 @@ def visualization_set_node_color(
     attribute: Annotated[
         str,
         Field(
-            description="Node attribute name to use for coloring (e.g., 'louvain_community', 'degree_centrality', 'country'). For a computed attribute, use the exact saved name from the analysis tool's result."
+            description="Node attribute name to use for coloring (e.g., 'louvain_community', 'degree_centrality', or an imported attribute). For a computed attribute, use the exact saved name from the analysis tool's result."
         ),
     ],
     scale_type: Annotated[
@@ -280,7 +280,7 @@ def visualization_set_node_labels(
     attribute: Annotated[
         Optional[str],
         Field(
-            description="Node attribute whose value becomes the label text (e.g. 'country', 'score'). None keeps each node's own label (its name, else its ID)."
+            description="Node attribute whose value becomes the label text (any stored node attribute). None keeps each node's own label (its name, else its ID)."
         ),
     ] = None,
     visibility: Annotated[

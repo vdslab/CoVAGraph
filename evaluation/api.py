@@ -170,7 +170,7 @@ class GraphVisApiClient:
             "/chat",
             json={
                 "name": f"Evaluation {self.config.run_id}",
-                "provider": "lmstudio",
+                "provider": self.config.provider,
                 "model": self.config.model_id,
             },
         )
@@ -250,7 +250,7 @@ class GraphVisApiClient:
             "visualization": summarize_visualization(after_state),
             "visualization_diff": diff_visualizations(before_state, after_state),
             "visualization_state": after_state,
-            "provider": usage.get("provider") or chat.get("provider") or "lmstudio",
+            "provider": usage.get("provider") or chat.get("provider"),
             "model": usage.get("model") or chat.get("model") or self.config.model_id,
         }
 
@@ -268,6 +268,24 @@ class GraphVisApiClient:
             "messages": _compact(messages),
             "visualization": summarize_visualization(state),
             "visualization_state": state,
+        }
+
+    async def target_model(self) -> dict[str, Any]:
+        """Whether the application can run the configured provider and model."""
+        if self.config.provider == "lmstudio":
+            return await self.lm_studio_model()
+        await self.authenticate()
+        response = await self.client.get("/chat/providers")
+        response.raise_for_status()
+        offered = any(
+            provider["id"] == self.config.provider
+            and any(m["id"] == self.config.model_id for m in provider["models"])
+            for provider in response.json()
+        )
+        return {
+            "requested_model": self.config.model_id,
+            "available": offered,
+            "model": {"provider": self.config.provider} if offered else None,
         }
 
     async def lm_studio_model(self) -> dict[str, Any]:

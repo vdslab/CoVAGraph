@@ -19,7 +19,7 @@ def analysis_attribute_distribution(
     attribute: Annotated[
         str,
         Field(
-            description="Node attribute to describe, imported or computed (e.g. 'pagerank', 'country')."
+            description="Node attribute to describe, imported or computed (computed ones by their saved name, e.g. 'pagerank')."
         ),
     ],
     group_by: Annotated[
@@ -61,7 +61,7 @@ def analysis_group_connectivity(
     attribute: Annotated[
         str,
         Field(
-            description="Categorical node attribute that defines the groups, e.g. 'louvain_community' or 'country'."
+            description="Categorical node attribute that defines the groups, imported or computed (e.g. 'louvain_community')."
         ),
     ],
     top: Annotated[
