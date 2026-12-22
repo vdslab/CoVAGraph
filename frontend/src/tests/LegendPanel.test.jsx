@@ -58,3 +58,16 @@ describe('LegendPanel', () => {
     expect(useNetworkStore.getState().layoutQuality).toBeNull();
   });
 });
+
+it('lets the user uncover the graph and reopen the legend', () => {
+  useNetworkStore.setState({ legend: { layout: 'spring' } });
+  render(<LegendPanel />);
+  const toggle = screen.getByText('Legend');
+  const panel = toggle.closest('details');
+  expect(panel.open).toBe(true);
+  fireEvent.click(toggle);
+  expect(panel.open).toBe(false);
+  fireEvent.click(toggle);
+  expect(panel.open).toBe(true);
+  expect(screen.getByText('spring')).toBeVisible();
+});

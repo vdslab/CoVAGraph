@@ -64,8 +64,8 @@ const LegendPanel = () => {
   const filter = legend.filter;
 
   return (
-    <div
-      className="fade-in"
+    <details open
+      className="fade-in graph-legend"
       style={{
         position: 'absolute',
         bottom: '16px',
@@ -75,14 +75,15 @@ const LegendPanel = () => {
         backdropFilter: 'blur(16px)',
         border: '1px solid var(--md-sys-color-outline-subtle)',
         borderRadius: 'var(--md-sys-shape-lg)',
-        padding: '12px 16px',
+        padding: '0 12px',
         boxShadow: 'var(--md-sys-elevation-2)',
-        maxWidth: '240px',
-        maxHeight: '55vh',
+        maxWidth: 'min(240px, calc(100% - 32px))',
+        maxHeight: 'min(55vh, calc(100% - 32px))',
         overflowY: 'auto',
         fontFamily: 'inherit',
       }}
     >
+      <summary>Legend</summary>
       {nodeColor &&
         nodeColor.type?.toLowerCase() === 'categorical' &&
         nodeColor.mapping && (
@@ -212,7 +213,7 @@ const LegendPanel = () => {
           )}
         </div>
       )}
-    </div>
+    </details>
   );
 };
 

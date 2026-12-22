@@ -43,3 +43,31 @@
 .layout-quality p {
   margin: 0.5rem 0 0;
 }
+
+.graph-legend {
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+
+.graph-legend > summary {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 10px 0;
+  background: var(--md-sys-color-surface, white);
+  color: var(--md-sys-color-on-surface);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.graph-legend[open] > summary {
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--md-sys-color-outline-subtle);
+}
+
+.graph-legend > summary:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: -2px;
+}
