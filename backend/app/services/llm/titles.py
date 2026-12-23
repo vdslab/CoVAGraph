@@ -15,7 +15,7 @@ from typing import Optional
 
 from app.core.logging import get_logger
 
-from .providers.factory import create_provider
+from .providers.factory import build, create_provider
 from .providers.types import LLMMessage, LLMTextPart, UsageData
 
 logger = get_logger(__name__)
@@ -103,6 +103,7 @@ async def generate_chat_title(
     model_name: Optional[str] = None,
     current_name: Optional[str] = None,
     usage: Optional[UsageData] = None,
+    policy=None,
 ) -> Optional[str]:
     """Ask the LLM for a title for this chat, or return None if it can't.
 
@@ -129,7 +130,12 @@ async def generate_chat_title(
     ]
 
     try:
-        provider = create_provider(provider_name, model_name)
+        if policy:
+            if not provider_name:
+                provider_name, model_name = policy.provider, policy.model
+            provider = build(provider_name, model_name, policy=policy)
+        else:
+            provider = create_provider(provider_name, model_name)
         text = ""
         async for chunk in provider.generate(history, [], TITLE_SYSTEM_INSTRUCTION):
             if chunk.text:

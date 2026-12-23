@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 from app.core.logging import get_logger
 
 from . import emitters, hooks, inputs, local_tools, markup, mcp_client
+from .catalog import read_policy
 from .hooks.builtin.intent import missing_count_message, missing_group_count
 from .observations import truncate_tool_result
 from .prompts import build_system_instruction
@@ -84,8 +85,13 @@ class CoVAGraphAgent:
         self.db = db
         # provider_name/model_name let a chat pin its own provider/model, overriding
         # the process-wide provider-specific model environment variable defaults.
+        policy = read_policy(db)
+        if policy and not provider_name:
+            provider_name, model_name = policy.provider, policy.model
         self.provider_name = provider_factory.resolve_provider_name(provider_name)
-        self.provider = provider_factory.build(self.provider_name, model_name)
+        self.provider = provider_factory.build(
+            self.provider_name, model_name, policy=policy
+        )
         self.tools = ToolExecutor(db)
         self.turn_usage = TurnUsage()
         self.execution_log: List[Dict[str, Any]] = []

@@ -582,3 +582,14 @@ class AgentTurn(Base):
     events = Column(JSON, nullable=False, default=list)
     started_at = Column(DateTime(timezone=True), nullable=False)
     ended_at = Column(DateTime(timezone=True), nullable=False)
+
+
+class ModelPolicy(Base):
+    """One server-wide row (id=1). Absence delegates to the environment."""
+
+    __tablename__ = "model_policy"
+
+    id = Column(Integer, primary_key=True, autoincrement=False)
+    allowed = Column(JSON, nullable=False)
+    provider = Column(String, nullable=False)
+    model = Column(String, nullable=False)

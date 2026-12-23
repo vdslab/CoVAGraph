@@ -9,7 +9,7 @@ from app import schemas
 from app.api.v1.endpoints.auth import get_current_user
 from app.core import database
 from app.services import usage_export, usage_report
-from app.services.llm.catalog import get_available_provider_catalog
+from app.services.llm.catalog import get_available_provider_catalog, read_policy
 from common import models
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -48,7 +48,7 @@ def update_settings(
     if provider is not None:
         offered = {
             (p["id"], m["id"])
-            for p in get_available_provider_catalog()
+            for p in get_available_provider_catalog(read_policy(db))
             for m in p["models"]
         }
         if (provider, model) not in offered:
@@ -83,7 +83,7 @@ def export_usage(
     current_user: models.User = Depends(get_current_user),
     db: Session = Depends(database.get_db),
 ):
-    """Detailed usage of every chat of the current user as a JSON download (ADR 0065)."""
+    """Download usage for all of the current user's chats as JSON (ADR 0065)."""
     return JSONResponse(
         usage_export.export(db, current_user.id),
         headers={"Content-Disposition": 'attachment; filename="usage-all.json"'},

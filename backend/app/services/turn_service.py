@@ -17,6 +17,7 @@ from app.services import agent_turns, view_versions
 from app.services import llm as llm_service
 from app.services.llm import emitters, service, titles
 from app.services.llm import usage as llm_usage
+from app.services.llm.catalog import read_policy
 from app.services.llm.providers.types import UsageData
 from app.services.llm.trace import TurnTrace
 from common import models
@@ -79,6 +80,8 @@ async def _maybe_autoname_chat(
     dropped here, since the turn itself has already succeeded.
     """
     try:
+        if not provider_name:
+            return  # No agent was built, e.g. the pinned model was disabled.
         chat = db.query(models.Chat).filter(models.Chat.id == chat_id).first()
         if not chat or chat.name_is_custom or not _is_first_exchange(db, chat_id):
             return
@@ -91,6 +94,7 @@ async def _maybe_autoname_chat(
             model_name=model_name or None,
             current_name=chat.name,
             usage=title_usage,
+            policy=read_policy(db),
         )
         _record_usage(
             db,

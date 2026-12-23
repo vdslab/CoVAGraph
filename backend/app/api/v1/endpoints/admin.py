@@ -1,12 +1,18 @@
-"""Read-only access to every chat for administrators (ADR 0075)."""
+"""Administrator chat review and model policy (ADR 0075, 0082)."""
+
+import asyncio
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.api.v1.endpoints.auth import get_current_user
 from app.core import admin, database
 from app.services import admin_view, study_export
+from app.services.llm import model_admin
+from app.services.llm.catalog import get_available_provider_catalog, read_policy
 from common import models
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -58,3 +64,72 @@ def export_chat(
         study_export.chat_record(db, chat_id),
         headers={"Content-Disposition": f'attachment; filename="chat-{chat_id}.json"'},
     )
+
+
+class PolicyUpdate(BaseModel):
+    allowed: list[tuple[str, str]]
+    default: tuple[str, str]
+
+
+@router.get("/models")
+def model_settings(
+    _: models.User = Depends(get_admin_user),
+    db: Session = Depends(database.get_db),
+):
+    policy = read_policy(db)
+    return {
+        "source": "database" if policy else "environment",
+        "providers": get_available_provider_catalog(policy, include_disabled=True),
+    }
+
+
+def _candidates():
+    return {
+        (p["id"], m["id"])
+        for p in get_available_provider_catalog(include_disabled=True)
+        for m in p["models"]
+    }
+
+
+@router.put("/models")
+def save_models(
+    body: PolicyUpdate,
+    _: models.User = Depends(get_admin_user),
+    db: Session = Depends(database.get_db),
+):
+    allowed = set(body.allowed)
+    if body.default not in allowed or not allowed <= _candidates():
+        raise HTTPException(422, "Choose supported models and an enabled default.")
+    provider, model = body.default
+    db.merge(
+        models.ModelPolicy(
+            id=1, allowed=sorted(allowed), provider=provider, model=model
+        )
+    )
+    db.commit()
+    return {"saved": True}
+
+
+class ModelRequest(BaseModel):
+    provider: str
+    model: str
+
+
+@router.post("/models/{action}")
+async def diagnose_model(
+    action: Literal["discover", "test"],
+    body: ModelRequest,
+    _: models.User = Depends(get_admin_user),
+):
+    if (body.provider, body.model) not in await asyncio.to_thread(_candidates):
+        raise HTTPException(422, "Unsupported model")
+    try:
+        async with asyncio.timeout(30):
+            if action == "discover":
+                return await model_admin.discover(body.provider, body.model)
+            await model_admin.probe(body.provider, body.model)
+            return {"ok": True}
+    except Exception as exc:
+        raise HTTPException(
+            502, "Provider request failed. Check credentials and model access."
+        ) from exc

@@ -4,12 +4,7 @@ import importlib
 import os
 from typing import Any, Optional, Tuple
 
-from ..catalog import (
-    DEFAULT_PROVIDER,
-    allowed_models,
-    get_available_provider_catalog,
-    resolve_default_model,
-)
+from ..catalog import DEFAULT_PROVIDER, check_model
 from .base import LLMProvider
 
 # Imported only when chosen: each provider pulls in its own SDK, and a
@@ -31,7 +26,7 @@ def resolve_provider_name(provider_name: Optional[str] = None) -> str:
 def resolve_chat_model(chat: Any) -> Tuple[Optional[str], Optional[str]]:
     """The (provider, model) a chat runs on: its own pin, else its owner's default.
 
-    None parts fall through to the environment defaults in `build`. A model is
+    Unpinned chats follow the server default chosen in the engine. A model is
     only taken together with the provider it was chosen under.
     """
     if getattr(chat, "provider", None):
@@ -42,20 +37,19 @@ def resolve_chat_model(chat: Any) -> Tuple[Optional[str], Optional[str]]:
     return None, None
 
 
-def build(provider_name: str, model_name: Optional[str] = None) -> LLMProvider:
+def build(
+    provider_name: str, model_name: Optional[str] = None, *, policy=None
+) -> LLMProvider:
     """Instantiate a provider by resolved name, optionally pinned to a model."""
-    try:
-        module_name, class_name = _PROVIDERS[provider_name]
-    except KeyError:
+    if provider_name not in _PROVIDERS:
         raise ValueError(f"Unsupported LLM provider: {provider_name}") from None
-    if allowed_models() is not None:
-        model_name = model_name or resolve_default_model(provider_name, [])
-        if not any(
-            provider["id"] == provider_name and model["id"] == model_name
-            for provider in get_available_provider_catalog()
-            for model in provider["models"]
-        ):
-            raise ValueError("Model is unavailable on this server")
+    model_name = check_model(provider_name, model_name, policy)
+    return instantiate(provider_name, model_name)
+
+
+def instantiate(provider_name, model_name):
+    """Construct a validated model or an explicit administrator probe."""
+    module_name, class_name = _PROVIDERS[provider_name]
     module = importlib.import_module(f"{__package__}.{module_name}")
     return getattr(module, class_name)(model_name=model_name)
 
