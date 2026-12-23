@@ -41,6 +41,7 @@ PROVIDER_CATALOG: List[Dict[str, Any]] = [
         "id": "anthropic",
         "label": "Anthropic Claude",
         "models": [
+            {"id": "claude-opus-5-6", "label": "Claude Opus 5.6"},
             {"id": "claude-opus-5-5", "label": "Claude Opus 5.5"},
             {"id": "claude-sonnet-5-5", "label": "Claude Sonnet 5.5"},
             {"id": "claude-haiku-5-5", "label": "Claude Haiku 5.5"},

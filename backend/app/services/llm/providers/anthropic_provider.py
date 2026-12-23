@@ -36,9 +36,19 @@ SUPPORTED_EFFORTS = {"low", "medium", "high", "xhigh", "max"}
 # models are assumed to be adaptive, so only the older generation is listed.
 BUDGET_THINKING_MODELS = ("claude-haiku-4-5", "claude-sonnet-4-5", "claude-opus-4-5")
 
+# Models that reject a replayed thinking block when the tools, system prompt or
+# messages before it have changed. skill_load adds tools inside a turn, so for
+# these the API is asked to drop such blocks instead (ADR 0082).
+PREFIX_CHECKED_MODELS = ("claude-opus-5-6",)
+THINKING_BINDING_BETA = "thinking-binding-controls-2026-08-01"
+
 
 def _uses_budget_thinking(model_name: str) -> bool:
     return model_name.startswith(BUDGET_THINKING_MODELS)
+
+
+def _checks_thinking_prefix(model_name: str) -> bool:
+    return model_name.startswith(PREFIX_CHECKED_MODELS)
 
 
 class ClaudeRefusalError(RuntimeError):
@@ -74,7 +84,10 @@ class AnthropicProvider(LLMProvider):
         if _uses_budget_thinking(self.model_name):
             budget = min(DEFAULT_THINKING_BUDGET, self.max_tokens - 1)
             return {"type": "enabled", "budget_tokens": budget}
-        return {"type": "adaptive", "display": "summarized"}
+        config: dict = {"type": "adaptive", "display": "summarized"}
+        if _checks_thinking_prefix(self.model_name):
+            config["block_binding"] = {"prefix_mismatch_behavior": "drop_block"}
+        return config
 
     def _initialize_client(self):
         import anthropic
@@ -252,6 +265,9 @@ class AnthropicProvider(LLMProvider):
         }
         if self.effort and not _uses_budget_thinking(self.model_name):
             request["output_config"] = {"effort": self.effort}
+        if _checks_thinking_prefix(self.model_name):
+            # `block_binding` is accepted only with this beta header.
+            request["extra_headers"] = {"anthropic-beta": THINKING_BINDING_BETA}
 
         async with self.client.messages.stream(**request) as stream:
             async for event in stream:
