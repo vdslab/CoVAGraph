@@ -6,6 +6,7 @@ const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const NetworkChatPage = lazy(() => import('./pages/NetworkChatPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const ModelAdminPage = lazy(() => import('./pages/ModelAdminPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
 const AdminChatPage = lazy(() => import('./pages/AdminChatPage'));
 import Layout from './components/Layout';
@@ -128,6 +129,10 @@ function App() {
         <Route
           path="/admin"
           element={<ProtectedRoute adminOnly><Layout><AdminPage /></Layout></ProtectedRoute>}
+        />
+        <Route
+          path="/admin/models"
+          element={<ProtectedRoute adminOnly><Layout><ModelAdminPage /></Layout></ProtectedRoute>}
         />
         <Route
           path="/admin/chats/:id"

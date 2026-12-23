@@ -39,7 +39,7 @@ describe('ChatInterface', () => {
             uploadNetwork: vi.fn(),
             chatId: 1,
             llmProviders: [],
-            fetchLlmProviders: vi.fn(),
+            fetchLlmProviders: vi.fn().mockResolvedValue([]),
             updateChatSettings: vi.fn(),
             chatUsage: { inputTokens: 0, outputTokens: 0, estimatedCostUsd: 0 },
             currentTurnUsage: { inputTokens: 0, outputTokens: 0, estimatedCostUsd: 0 },

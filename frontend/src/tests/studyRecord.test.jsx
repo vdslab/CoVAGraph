@@ -16,7 +16,7 @@ const FORM = 'https://docs.google.com/forms/d/e/XXX/viewform?usp=pp_url&entry.12
 const renderChat = (chatPresentation) => {
   const state = {
     chatId: 392, chatPresentation, isLoading: false, progressSteps: [], llmProviders: [],
-    fetchLlmProviders: vi.fn(), sendMessage: vi.fn(),
+    fetchLlmProviders: vi.fn().mockResolvedValue([]), sendMessage: vi.fn(),
     chatUsage: { inputTokens: 0, outputTokens: 0, estimatedCostUsd: 0 },
     currentTurnUsage: { inputTokens: 0, outputTokens: 0, estimatedCostUsd: 0 },
     messages: [

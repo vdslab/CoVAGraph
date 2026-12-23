@@ -225,3 +225,8 @@ export const uploadGraphML = async (chatId, file) => {
 };
 
 export default api;
+
+export const getModelPolicy = () => api.get('/admin/models');
+export const saveModelPolicy = (body) => api.put('/admin/models', body);
+export const diagnoseModel = (action, provider, model) =>
+  api.post(`/admin/models/${action}`, { provider, model }, { retryCount: RETRY_COUNT });
