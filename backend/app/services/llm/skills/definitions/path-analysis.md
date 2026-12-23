@@ -15,7 +15,7 @@ related_tools: [node_search, analysis_has_path, analysis_shortest_path, analysis
   all reachable ones; pass `target_node_ids` when specific distances matter.
 - What connects A and B directly? Use `node_common_neighbors`.
 
-Resolve labels using `node_search`. Ambiguous matches require the user's choice.
+Resolve labels using `node_search`. Ambiguous matches require the user's choice: call `ask_user` with the concrete candidates instead of asking only in plain text.
 Paths follow outgoing edges (source -> target) when the network is directed;
 reverse reachability is not implied unless an explicit return edge exists.
 Undirected networks allow traversal in both directions.
@@ -29,7 +29,9 @@ interpreted as a **cost or distance**: larger values make an edge less
 desirable (longer). This is the **opposite** of layout or community algorithms,
 where weights represent connection strength (larger = closer/stronger).
 Never pass a connection-strength attribute as a path weight. If the edge
-semantics are ambiguous, ask the user which attribute represents distance or cost.
+semantics are ambiguous, call `ask_user` with the concrete candidate attributes
+to confirm which represents distance or cost (and offer unweighted hops) instead
+of asking only in plain text.
 Missing values in a selected numeric edge attribute default to 1.0; mention this
 if it affects interpretation.
 

@@ -1,7 +1,7 @@
 ---
 name: analysis-planning
 description: How to propose analysis and visualization goals from the imported data meaning, descriptions, and existing attributes before considering computed metrics. Load this for "analyze this network" style requests, or before computing a metric or community structure.
-triggers: [visualization, possibilities, 分布, distribution, 比較, compare, 違い, 偏り, つながり方, 可視化, 何ができる, analyze, analyse, 特徴, 傾向, 構造, structure, important, influential, 中心, community, コミュニティ, クラスタ, cluster, group, centrality, 中心性, metric, 指標, attribute, 属性, 影響力, influence, 人気, popular, まとめ役, リーダー, leader, key player, 重要人物, 何がわか, 何が分か, 全体像, overview, どこから, where to start, 主要]
+triggers: [visualization, possibilities, 分布, distribution, 比較, compare, 違い, 偏り, つながり方, 可視化, 何ができる, analyze, analyse, 特徴, 傾向, 構造, structure, important, influential, 重要, 目立つ, 目立たせ, 強調, グループ分け, まとまり, 中心, community, コミュニティ, クラスタ, cluster, group, centrality, 中心性, metric, 指標, attribute, 属性, 影響力, influence, 人気, popular, まとめ役, リーダー, leader, key player, 重要人物, 何がわか, 何が分か, 全体像, overview, どこから, where to start, 主要]
 related_tools: [network_list_node_attributes, visualization_set_node_color, visualization_set_node_size, visualization_set_node_labels, network_list_edge_attributes, analysis_louvain_communities, analysis_greedy_modularity_communities, analysis_label_propagation_communities, ask_user, analysis_degree_centrality, analysis_pagerank, analysis_betweenness_centrality, analysis_core_number, analysis_triangles, analysis_transitivity, analysis_edge_betweenness, analysis_modularity, analysis_attribute_distribution, analysis_group_connectivity, node_compare, node_get_details, node_filter, offer_parameter_tuning, analysis_connected_components]
 ---
 
@@ -29,17 +29,26 @@ For open-ended analysis requests ("analyze this network", "what can you tell me?
    - Keep `allow_other=true` (free-text is added automatically). Do not add a separate text input field.
    - Match the user's conversation language.
 
-## Plain Questions Are Specific Requests
+## Ambiguous Goals Require a Choice
 
-A question without metric names ("who is most influential?", "who connects the groups?", "is anyone isolated?") is a specific request, not an open-ended one. Pick the matching metric, compute it, and answer on the canvas in the same turn:
+Requests for "important", "key", "central", or "stand-out" nodes ("find important nodes", "highlight key items", "重要なノードを目立たせて", "中心的なものはどれ") have multiple valid structural meanings. Do not silently compute one metric:
+
+1. Inspect `[Current Network Context]` and explain 2–3 concrete options in plain language (for example, most direct ties via degree centrality, bridging between groups via betweenness centrality, or ties to well-connected nodes via PageRank), describing what each would show on screen.
+2. Call `ask_user` in the same response with a single `select` field (`allow_other=true`) and wait.
+3. For requests to "group" or "split into groups" ("グループ分けしたい", "まとまりを見たい") when the network has both recorded categorical attribute(s) and graph links, propose with `ask_user` whether to colour by a recorded categorical attribute or detect link-based communities, unless the user already specified one (for example, "communities based on links" or a named attribute).
+4. Once the user chooses — or explicitly delegates ("おまかせ" / "you choose") — execute immediately and offer at most one concrete next step to keep the conversational analysis flowing.
+
+## Unambiguous Plain Questions
+
+Only when a plain-language request maps unambiguously to one definition (no competing interpretation exists), pick the matching metric, compute it, and answer on the canvas in the same turn:
 
 | The user asks | Metric |
 |---|---|
-| Who is popular / has the most ties | `analysis_degree_centrality` |
-| Who is influential / connected to important others | `analysis_pagerank` |
-| Who bridges or mediates between groups | `analysis_betweenness_centrality` |
-| Which groups form | a recorded categorical attribute first, else `analysis_louvain_communities` |
-| Who is isolated or cut off | `analysis_connected_components` (see `network-metrics`) |
+| Who has the most direct ties ("つながりが一番多い") | `analysis_degree_centrality` |
+| Who is connected to other well-connected nodes ("影響力の高い相手とつながる") | `analysis_pagerank` |
+| Who bridges or mediates between groups ("グループ間を橋渡しする") | `analysis_betweenness_centrality` |
+| Communities detected from links explicitly requested ("つながりの近いまとまり") | `analysis_louvain_communities` |
+| Who is isolated or cut off ("孤立している") | `analysis_connected_components` (see `network-metrics`) |
 
 Then show the answer: size by the saved metric (`visualization_set_node_size`), label the top nodes (`visualization_set_node_labels(visibility='top_n', rank_by=<metric>)`), and say in one sentence what the metric measures on this data. Add colour only for a second part of the question.
 
