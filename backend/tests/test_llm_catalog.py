@@ -27,6 +27,7 @@ def test_openai_is_available_with_api_key(monkeypatch):
 
 
 def test_other_providers_are_not_affected(monkeypatch):
+    monkeypatch.delenv("VERTEX_PROJECT_ID", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("LM_STUDIO_MODEL", raising=False)
 

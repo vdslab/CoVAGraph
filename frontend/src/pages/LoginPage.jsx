@@ -110,6 +110,7 @@ const LoginPage = () => {
             Don&apos;t have an account?{' '}
             <Link
               to="/register"
+              state={state}
               style={{
                 color: 'var(--md-sys-color-primary)',
                 fontWeight: 600,

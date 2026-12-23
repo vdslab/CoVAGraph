@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useShallow } from 'zustand/react/shallow';
 import { useChatStore } from '../stores/chatStore';
 import { useNetworkStore } from '../stores/networkStore';
@@ -25,9 +25,13 @@ import ResizeHandle from '../components/workspace/ResizeHandle';
  */
 const NetworkChatPage = () => {
   const { id: routeId } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const chatId = useChatRoute(routeId, isAuthenticated);
-  const { sseError } = useChatConnection(routeId, isAuthenticated);
+  const { chatId, isChatReady } = useChatRoute(routeId, isAuthenticated);
+  const { isConnected, sseError } = useChatConnection(routeId, isAuthenticated);
+  const initialSample = location.state?.initialSample;
+  const autoSampleForChat = useRef(null);
 
   // Selected fields only: the page must not re-render on every streamed chunk.
   const { isLoading, sampleNetworks, sampleNetworksStatus, sampleNetworksError } = useChatStore(
@@ -50,6 +54,16 @@ const NetworkChatPage = () => {
   const {
     fileInputRef, isUploading, loadingSampleId, handleFileUpload, handleSampleSelect,
   } = useNetworkImport(chatId, isLoading);
+
+  useEffect(() => {
+    if (!initialSample || !isChatReady || !isConnected || chatId === null) return;
+    if (autoSampleForChat.current === chatId) return;
+    autoSampleForChat.current = chatId;
+    navigate(`/chat/${chatId}`, { replace: true, state: null });
+    if (useNetworkStore.getState().nodes.length === 0) {
+      handleSampleSelect(initialSample);
+    }
+  }, [initialSample, isChatReady, isConnected, chatId, navigate, handleSampleSelect]);
   const {
     selectedNode,
     contextNode,
@@ -132,8 +146,8 @@ const NetworkChatPage = () => {
                 samples={sampleNetworks}
                 catalogStatus={sampleNetworksStatus}
                 catalogError={sampleNetworksError}
-                busy={isUploading || isLoading}
-                loadingSampleId={loadingSampleId}
+                busy={isUploading || isLoading || Boolean(initialSample)}
+                loadingSampleId={loadingSampleId || initialSample || null}
                 onUpload={handleFileUpload}
                 onSelectSample={handleSampleSelect}
                 fileInputRef={fileInputRef}

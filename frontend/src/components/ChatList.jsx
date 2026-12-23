@@ -8,6 +8,7 @@ import { Plus, Edit2, MessageSquare } from 'lucide-react';
 const ChatList = ({ currentChatId, onClose, showHeader = true }) => {
   const navigate = useNavigate();
   const fetchChats = useChatStore((state) => state.fetchChats);
+  const chatPresentation = useChatStore((state) => state.chatPresentation);
   // The open chat can be renamed while this list is mounted (auto-naming arrives
   // over SSE), so track the store's copy of its name rather than only the fetch.
   const chatName = useChatStore((state) => state.chatName);
@@ -43,7 +44,7 @@ const ChatList = ({ currentChatId, onClose, showHeader = true }) => {
   };
 
   const handleNewChat = () => {
-    navigate('/chat/new');
+    navigate(chatPresentation === 'text' ? '/chat/new?presentation=text' : '/chat/new');
     if (onClose) onClose();
   };
 

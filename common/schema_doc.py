@@ -49,6 +49,7 @@ DOMAINS: List[Tuple[str, str, Tuple[str, ...]]] = [
         "利用者・チャット・メッセージと、エージェントの実行記録・ターンのトレース・トークン使用量。",
         (
             "users",
+            "model_policy",
             "chats",
             "chat_messages",
             "tool_executions",

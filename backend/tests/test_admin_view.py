@@ -79,3 +79,94 @@ async def test_an_admin_reads_another_users_chat(async_client, people):
 
     missing = await async_client.get("/admin/chats/999999")
     assert missing.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_model_policy(async_client, people, monkeypatch, db):
+    from app.services.llm import catalog, engine
+    from app.services.llm.providers import factory
+
+    monkeypatch.setattr(catalog, "list_lmstudio_model_ids", lambda: [])
+    monkeypatch.setenv("LLM_ALLOWED_MODELS", "gemini-helium")
+    researcher, participant, chat = people
+    app.dependency_overrides[get_current_user] = lambda: participant
+    opus = ["anthropic", "claude-opus-5-5"]
+    body = {"allowed": [opus], "default": opus}
+    assert (await async_client.put("/admin/models", json=body)).status_code == 403
+    assert (await async_client.get("/admin/models")).status_code == 403
+    app.dependency_overrides[get_current_user] = lambda: researcher
+    assert (await async_client.get("/admin/models")).json()["source"] == "environment"
+    for bad in (dict(body, allowed=[]), dict(body, allowed=[opus, ["x", "y"]])):
+        assert (await async_client.put("/admin/models", json=bad)).status_code == 422
+    assert (await async_client.put("/admin/models", json=body)).status_code == 200
+    assert (await async_client.get("/admin/models")).json()["source"] == "database"
+    app.dependency_overrides[get_current_user] = lambda: participant
+    (provider,) = (await async_client.get("/chat/providers")).json()
+    (model,) = provider["models"]
+    assert model["id"] == opus[1] and model["default"]
+    blocked = {"provider": "google", "model": "gemini-helium"}
+    assert (
+        await async_client.patch(f"/chat/{chat.id}", json=blocked)
+    ).status_code == 422
+    from unittest.mock import Mock
+
+    constructor = Mock()
+    monkeypatch.setattr(factory, "instantiate", constructor)
+    engine.CoVAGraphAgent(db)
+    constructor.assert_called_once_with(*opus)
+    with pytest.raises(ValueError, match="unavailable"):
+        engine.CoVAGraphAgent(db, "google", "gemini-helium")
+
+
+@pytest.mark.asyncio
+async def test_diagnostics_require_admin_and_never_enable_models(
+    async_client, people, monkeypatch
+):
+    from unittest.mock import AsyncMock
+
+    from app.services.llm import model_admin
+
+    researcher, participant, _ = people
+    monkeypatch.setenv("LLM_ALLOWED_MODELS", "")
+    probe = AsyncMock()
+    monkeypatch.setattr(model_admin, "probe", probe)
+    monkeypatch.setattr(model_admin, "discover", AsyncMock(return_value=["new"]))
+    body = {"provider": "anthropic", "model": "claude-opus-5-5"}
+    app.dependency_overrides[get_current_user] = lambda: participant
+    url = "/admin/models/test"
+    assert (await async_client.post(url, json=body)).status_code == 403
+    app.dependency_overrides[get_current_user] = lambda: researcher
+    unknown = dict(body, model="new")
+    assert (await async_client.post(url, json=unknown)).status_code == 422
+    probe.assert_not_called()
+    response = await async_client.post("/admin/models/discover", json=body)
+    assert response.json() == ["new"]
+    assert (await async_client.post(url, json=body)).status_code == 200
+    probe.assert_awaited_once_with("anthropic", "claude-opus-5-5")
+    assert (await async_client.get("/chat/providers")).json() == []
+
+
+def test_vertex_catalog_paging_and_quota_project(monkeypatch):
+    from unittest.mock import Mock, patch
+
+    from app.services.llm.model_admin import _vertex_models
+
+    monkeypatch.setenv("VERTEX_PROJECT_ID", "project")
+    with (
+        patch("google.auth.default", return_value=(Mock(), None)) as auth,
+        patch("google.auth.transport.requests.AuthorizedSession") as session,
+    ):
+        get = session.return_value.__enter__.return_value.get
+        response = get.return_value
+        response.status_code = 200
+        response.json.side_effect = [
+            {"nextPageToken": "page2"},
+            {"publisherModels": [{"name": "publishers/anthropic/models/opus"}]},
+        ]
+        assert _vertex_models("anthropic") == ["opus"]
+        assert auth.call_args.kwargs["quota_project_id"] == "project"
+        assert "/v1beta1/publishers/anthropic/models" in get.call_args.args[0]
+        assert get.call_args.kwargs["params"]["pageToken"] == "page2"
+        response.status_code = 403
+        with pytest.raises(PermissionError):
+            _vertex_models("anthropic")

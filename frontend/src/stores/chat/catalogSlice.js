@@ -7,7 +7,7 @@ import {
 /**
  * Server-side catalogs the UI offers but never hardcodes: the provider/model
  * options a chat can be pinned to, and the bundled sample networks.
- * Both are fetched once per session.
+ * Refresh model permissions whenever the selector opens.
  */
 export const createCatalogSlice = (set, get) => ({
   llmProviders: [],
@@ -17,7 +17,6 @@ export const createCatalogSlice = (set, get) => ({
   sampleNetworksError: null,
 
   fetchLlmProviders: async () => {
-    if (get().llmProviders.length > 0) return get().llmProviders;
     const res = await getLlmProviders();
     set({ llmProviders: res.data });
     return res.data;

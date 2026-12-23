@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import Logo from '../components/Logo';
 import { AlertCircle, ArrowRight } from 'lucide-react';
@@ -10,13 +10,14 @@ const RegisterPage = () => {
   const [error, setError] = useState('');
   const register = useAuthStore((state) => state.register);
   const navigate = useNavigate();
+  const { state } = useLocation();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     try {
       await register(username, password);
-      navigate('/');
+      navigate(state?.from ?? '/', { replace: true });
     } catch {
       setError('Registration failed. Username might be taken.');
     }
@@ -107,6 +108,7 @@ const RegisterPage = () => {
           Already have an account?{' '}
           <Link
             to="/login"
+            state={state}
             style={{
               color: 'var(--md-sys-color-primary)',
               fontWeight: 600,

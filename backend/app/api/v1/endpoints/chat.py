@@ -30,7 +30,7 @@ from app.services import (
 )
 from app.services import llm as llm_service
 from app.services.llm import inputs, tuning
-from app.services.llm.catalog import get_available_provider_catalog
+from app.services.llm.catalog import get_available_provider_catalog, read_policy
 from app.services.llm.tool_summaries import tool_summaries
 from common import models
 
@@ -49,10 +49,11 @@ def verify_chat_ownership(chat_id: int, user_id: int, db: Session) -> models.Cha
 
 @router.get("/providers", response_model=List[schemas.LlmProviderOption])
 def list_llm_providers(
+    db: Session = Depends(database.get_db),
     current_user: models.User = Depends(get_current_user),
 ):
     """List the LLM providers/models a chat can be pinned to."""
-    return get_available_provider_catalog()
+    return get_available_provider_catalog(read_policy(db))
 
 
 @router.get("/tools", response_model=List[schemas.ToolSummary])
@@ -159,6 +160,17 @@ async def export_network(
     )
 
 
+def _validate_pin(db, provider, model):
+    if not provider and not model:
+        return
+    from app.services.llm.catalog import check_model
+
+    try:
+        check_model(provider, model, read_policy(db))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
 @router.post("", response_model=schemas.Chat)
 def create_chat(
     chat: schemas.ChatCreate,
@@ -166,6 +178,7 @@ def create_chat(
     db: Session = Depends(database.get_db),
 ):
     logger.info(f"Creating new chat: {chat.name} for user {current_user.id}")
+    _validate_pin(db, chat.provider, chat.model)
     return chat_service.create_chat(
         db,
         current_user.id,
@@ -321,6 +334,11 @@ def update_chat(
     logger.info(f"Updating chat {chat_id} with data: {chat_update}")
     chat = verify_chat_ownership(chat_id, current_user.id, db)
 
+    if chat_update.model_fields_set & {"provider", "model"}:
+        changes = chat_update.model_dump(exclude_unset=True)
+        _validate_pin(
+            db, changes.get("provider", chat.provider), changes.get("model", chat.model)
+        )
     return chat_service.update_chat(
         db, chat, chat_update.model_dump(exclude_unset=True)
     )

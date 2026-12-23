@@ -18,7 +18,7 @@ const ModelSelector = () => {
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    fetchLlmProviders();
+    fetchLlmProviders().catch(() => {});
     fetchSettings().catch(() => {});
   }, [fetchLlmProviders, fetchSettings]);
 
@@ -47,6 +47,7 @@ const ModelSelector = () => {
   return (
     <select
       value={value}
+      onFocus={() => fetchLlmProviders().catch(() => {})}
       onChange={handleChange}
       disabled={isSaving}
       title="LLM provider/model used for this chat. Default follows your settings."
@@ -68,6 +69,10 @@ const ModelSelector = () => {
       }}
     >
       <option value={DEFAULT_VALUE}>{defaultLabel}</option>
+      {value !== DEFAULT_VALUE && !llmProviders.some((p) => p.id === chatProvider
+        && p.models.some((m) => m.id === chatModel)) && (
+        <option disabled value={value}>{chatModel} unavailable — choose another</option>
+      )}
       {llmProviders.map((provider) => (
         <optgroup key={provider.id} label={provider.label}>
           {provider.models.map((model) => (

@@ -219,3 +219,12 @@
 .admin-events li[data-event='tool'] .admin-events__kind {
   color: var(--md-sys-color-primary);
 }
+
+.model-admin .admin-card { min-width: 0; }
+.model-admin p { margin: 0.4rem 0; font-size: 0.9rem; }
+.model-admin pre { max-height: 12rem; overflow: auto; }
+.model-admin .admin-table td { vertical-align: middle; }
+.model-admin .admin-table td:first-child { width: 45%; }
+.model-admin .admin-table td:last-child { width: 26%; white-space: nowrap; }
+.model-admin input { width: 1.1rem; height: 1.1rem; accent-color: var(--md-sys-color-primary); }
+.model-admin td .btn { font-size: 0.8rem; padding: 0.25rem 0.75rem; }

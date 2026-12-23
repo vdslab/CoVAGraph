@@ -91,6 +91,7 @@ def _openai(input: float, output: float, cached: float, long_output: float) -> P
 # Prices of each model in date order.
 MODEL_PRICING: Dict[str, Tuple[Price, ...]] = {
     # Anthropic
+    "claude-opus-5-6": (_claude(4.00, 20.00, 0.20, 5.00),),
     "claude-opus-5-5": (_claude(4.00, 20.00, 0.20, 5.00),),
     "claude-opus-5": (_OPUS_5,),
     "claude-opus-4-8": (_OPUS_5,),

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useChatStore } from '../stores/chatStore';
 
 /**
@@ -30,14 +30,14 @@ export const useNetworkImport = (chatId, isLoading) => {
     }
   };
 
-  const handleSampleSelect = async (sampleId) => {
+  const handleSampleSelect = useCallback(async (sampleId) => {
     setLoadingSampleId(sampleId);
     try {
       await useChatStore.getState().loadSampleNetwork(chatId, sampleId);
     } catch {
       setLoadingSampleId(null);
     }
-  };
+  }, [chatId]);
 
   return { fileInputRef, isUploading, loadingSampleId, handleFileUpload, handleSampleSelect };
 };

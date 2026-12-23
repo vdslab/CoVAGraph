@@ -1,6 +1,6 @@
 # CoVAGraph の配備と更新
 
-Linux 1 台で運用する。既存のサーバーでは、[CoVAGraph](https://github.com/vdslab/CoVAGraph) の開発用の作業コピーを ~/develop/LLMGraphvis に、本番環境を ~/cova に置く。公開先は https://cova.shirashoji.com 。Tunnel を通ると誰でもログイン画面に到達する。アカウントは運用者が作成する。
+Linux 1 台で運用する。既存のサーバーでは、[CoVAGraph](https://github.com/vdslab/CoVAGraph) の開発用の作業コピーを ~/develop/CoVAGraph に、本番環境を ~/cova に置く。公開先は https://cova.shirashoji.com 。Tunnel を通ると誰でもログイン画面に到達する。アカウントは運用者が作成する。
 
 ## 初回の準備
 
@@ -9,7 +9,7 @@ Linux 1 台で運用する。既存のサーバーでは、[CoVAGraph](https://g
 ```bash
 umask 077
 mkdir -p ~/cova/{app,backups,secrets/tunnel}
-cd ~/develop/LLMGraphvis
+cd ~/develop/CoVAGraph
 git fetch origin main
 git archive origin/main | tar -x -C ~/cova/app
 cd ~/cova
@@ -18,12 +18,12 @@ test ! -e .env && {
   echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"
   echo "TUNNEL_UID=$(id -u)"
   echo 'GOOGLE_APPLICATION_CREDENTIALS=../secrets/vertex.json'
-  echo 'LLM_ALLOWED_MODELS=gemini-helium,gemini-4-hydrogen,gemini-3.8-flash'
+  echo 'ADMIN_USERNAMES='
   echo 'VERTEX_PROJECT_ID=REPLACE_ME'
 } > .env
 ```
 
-.env の REPLACE_ME を Google Cloud のプロジェクト ID に置き換え、Vertex AI にアクセスできる本番用 ADC を ~/cova/secrets/vertex.json に置く。ファイルは所有者のみ読み取り可能にする。API と対象モデルをプロジェクトで有効にする。既定は Gemini Helium。既存の LLM_ALLOWED_MODELS を使う場合は gemini-helium を追加する。Claude の利用確認後は許可リストに claude-haiku-5-5 と claude-sonnet-5-5 を追加できる。既定モデルも許可リストに含める。コンテナからの IPv6 通信がタイムアウトする環境では DISABLE_CONTAINER_IPV6=1 を設定する。
+.env の REPLACE_ME を Google Cloud のプロジェクト ID に置き換え、Vertex AI にアクセスできる本番用 ADC を ~/cova/secrets/vertex.json に置く。ファイルは所有者のみ読み取り可能にする。API と対象モデルをプロジェクトで有効にする。既定は Gemini Helium。コンテナからの IPv6 通信がタイムアウトする環境では DISABLE_CONTAINER_IPV6=1 を設定する。
 
 Cloudflare にログイン済みの端末で初回のみ `cloudflared tunnel create cova` を実行する。生成された Tunnel 専用 JSON を ~/cova/secrets/tunnel/credentials.json に転送し、同じディレクトリに config.yml を置く。ファイルとディレクトリは TUNNEL_UID が読めるようにする。
 
@@ -35,6 +35,12 @@ ingress:
     service: http://web:80
   - service: http_status:404
 ```
+
+## 管理者とモデル設定
+
+`~/cova/.env` の `ADMIN_USERNAMES` に発行済みのユーザー名をカンマ区切りで設定する。管理者は全員の会話を閲覧できる。変更後は下記の cova 関数で `cova up -d --no-build backend` を実行し、コンテナを再作成する。
+
+初回保存までは `LLM_ALLOWED_MODELS` と環境の既定モデルを使う。未指定時の本番用許可リストには Claude Opus 5.5 と 5.6 も含む。既存の環境変数はそのまま優先される。管理者でログインし、`/admin/models` で Allow と Default を選び Save changes を押すと、以後は DB の設定が優先される。List provider models は提供元の一覧を取得する。Test は短い推論を実行し、料金が発生する場合がある。
 
 ## 起動とアカウント発行
 
@@ -90,7 +96,7 @@ main の CI 成功を確認し、利用者と停止時間を調整する。新�
 ```bash
 set -eo pipefail
 umask 077
-cd ~/develop/LLMGraphvis
+cd ~/develop/CoVAGraph
 git fetch origin main
 release=$(git rev-parse origin/main)
 stamp=$(date +%Y%m%d-%H%M%S)

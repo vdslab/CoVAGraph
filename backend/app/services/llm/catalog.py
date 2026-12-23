@@ -13,6 +13,10 @@ rather than by this application.
 import os
 from typing import Any, Dict, List
 
+from sqlalchemy.orm import Session
+
+from common.models import ModelPolicy
+
 from .providers.defaults import (
     DEFAULT_CLAUDE_MODEL,
     DEFAULT_GEMINI_MODEL,
@@ -41,6 +45,7 @@ PROVIDER_CATALOG: List[Dict[str, Any]] = [
         "id": "anthropic",
         "label": "Anthropic Claude",
         "models": [
+            {"id": "claude-opus-5-6", "label": "Claude Opus 5.6"},
             {"id": "claude-opus-5-5", "label": "Claude Opus 5.5"},
             {"id": "claude-sonnet-5-5", "label": "Claude Sonnet 5.5"},
             {"id": "claude-haiku-5-5", "label": "Claude Haiku 5.5"},
@@ -122,7 +127,15 @@ def allowed_models() -> set[str] | None:
     return {item.strip() for item in value.split(",") if item.strip()}
 
 
-def get_available_provider_catalog() -> List[Dict[str, Any]]:
+def read_policy(db):
+    if isinstance(db, Session):
+        return db.get(ModelPolicy, 1, populate_existing=True)
+    return None
+
+
+def get_available_provider_catalog(
+    policy=None, *, include_disabled=False
+) -> List[Dict[str, Any]]:
     """Return only providers that are usable in the current environment."""
     lmstudio_models = list_lmstudio_model_ids()
     providers = [
@@ -142,29 +155,53 @@ def get_available_provider_catalog() -> List[Dict[str, Any]]:
         )
 
     allowed = allowed_models()
-    if allowed is not None:
-        filtered = []
-        for provider in providers:
-            models = [model for model in provider["models"] if model["id"] in allowed]
-            if models:
-                filtered.append({**provider, "models": models})
-        providers = filtered
-
     default_provider = resolve_default_provider()
     default_model = resolve_default_model(default_provider, lmstudio_models)
-    return [
-        {
-            **provider,
-            "models": [
-                {
-                    **model,
-                    "default": (
-                        provider["id"] == default_provider
-                        and model["id"] == default_model
-                    ),
+    if policy:
+        default_provider, default_model = policy.provider, policy.model
+
+    result = []
+    for provider in providers:
+        pid = provider["id"]
+        entries = []
+        for item in provider["models"]:
+            mid = item["id"]
+            enabled = (
+                [pid, mid] in policy.allowed
+                if policy
+                else allowed is None or mid in allowed
+            )
+            if enabled or include_disabled:
+                entry = {
+                    **item,
+                    "default": (pid, mid) == (default_provider, default_model),
                 }
-                for model in provider["models"]
-            ],
-        }
-        for provider in providers
-    ]
+                if include_disabled:
+                    entry["enabled"] = enabled
+                entries.append(entry)
+        if entries:
+            result.append({**provider, "models": entries})
+    return result
+
+
+def check_model(provider, model, policy=None):
+    """Validate the effective pair at execution, including old chat pins."""
+    if policy is None and allowed_models() is None:
+        return model
+    model = model or resolve_default_model(provider, [])
+    permitted = (
+        [provider, model] in policy.allowed if policy else model in allowed_models()
+    )
+    if provider == "lmstudio":
+        supported = model in list_lmstudio_model_ids()
+    else:
+        supported = is_provider_available(provider) and any(
+            p["id"] == provider and m["id"] == model
+            for p in PROVIDER_CATALOG
+            for m in p["models"]
+        )
+    if not permitted or not supported:
+        raise ValueError(
+            "Model is unavailable. Select another model in this chat or Settings."
+        )
+    return model

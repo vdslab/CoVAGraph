@@ -159,6 +159,12 @@ erDiagram
         DATETIME created_at "nullable"
         DATETIME updated_at "nullable"
     }
+    model_policy {
+        INTEGER id PK
+        JSON allowed
+        STRING provider
+        STRING model
+    }
     chats {
         INTEGER id PK
         STRING name
