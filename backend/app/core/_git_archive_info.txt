@@ -1,0 +1,3 @@
+commit=$Format:%h$
+describe=$Format:%(describe:tags=true,always=true)$
+decorations=$Format:%D$

@@ -121,3 +121,39 @@ def test_current_falls_back_to_baked_file(tmp_path, monkeypatch):
     assert app_version.current() == expected
     app_version.clear_cache()
 
+
+def test_read_archive_info_unexpanded_and_expanded(tmp_path):
+    raw = tmp_path / "_git_archive_info.txt"
+    raw.write_text(
+        "commit=$Format:%h$\n"
+        "describe=$Format:%(describe:tags=true,always=true)$\n"
+        "decorations=$Format:%D$\n",
+        encoding="utf-8",
+    )
+    assert app_version._read_archive_info(raw) is None
+
+    raw.write_text(
+        "commit=ca76e5f\n"
+        "describe=v1.0.0-2-gca76e5f\n"
+        "decorations=HEAD -> main, tag: v1.0.0, origin/main\n",
+        encoding="utf-8",
+    )
+    assert app_version._read_archive_info(raw) == {
+        "commit": "ca76e5f",
+        "tag": "v1.0.0",
+        "describe": "v1.0.0-2-gca76e5f",
+    }
+
+    raw.write_text(
+        "commit=ca76e5f\n"
+        "describe=%(describe:tags=true,always=true)\n"
+        "decorations=HEAD -> main\n",
+        encoding="utf-8",
+    )
+    assert app_version._read_archive_info(raw) == {
+        "commit": "ca76e5f",
+        "tag": None,
+        "describe": "ca76e5f",
+    }
+
+

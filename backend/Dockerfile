@@ -20,8 +20,8 @@ RUN pip install --no-cache-dir --require-hashes -r requirements.lock
 
 COPY common common
 COPY backend .
-COPY .git /tmp/.git-meta
-RUN python -c "import json; from pathlib import Path; from app.core import app_version; info = app_version.current() or app_version._read_git_dir(Path('/tmp/.git-meta')); Path('/app/.app_version.json').write_text(json.dumps(info), encoding='utf-8') if info else None" \
+COPY .git* /tmp/.git-meta/
+RUN python -c "import json; from pathlib import Path; from app.core import app_version; info = app_version.current() or app_version._read_git_dir(Path('/tmp/.git-meta')) or app_version._read_archive_info(); Path('/app/.app_version.json').write_text(json.dumps(info), encoding='utf-8') if info else None" \
     && rm -rf /tmp/.git-meta
 
 CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --timeout-keep-alive ${KEEP_ALIVE_TIMEOUT:-300}"]

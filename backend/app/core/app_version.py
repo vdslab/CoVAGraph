@@ -8,6 +8,7 @@ import subprocess
 from typing import Dict, Optional
 
 _BAKED_PATH = Path(__file__).resolve().parents[2] / ".app_version.json"
+_ARCHIVE_INFO_PATH = Path(__file__).resolve().with_name("_git_archive_info.txt")
 
 
 def _clean(value: Optional[str]) -> Optional[str]:
@@ -57,7 +58,6 @@ def _read_packed_refs(git_dir: Path) -> tuple[Dict[str, str], Dict[str, str]]:
         if not line or line.startswith("#"):
             continue
         if line.startswith("^") and last_tag_name:
-            # Peeled commit SHA for an annotated tag.
             peeled_sha = line[1:].strip()
             tags_by_commit.setdefault(peeled_sha, last_tag_name)
             last_tag_name = None
@@ -152,6 +152,44 @@ def _read_baked_file(path: Optional[Path] = None) -> Optional[Dict[str, Optional
     return {"commit": commit, "tag": tag, "describe": describe}
 
 
+def _read_archive_info(
+    path: Optional[Path] = None,
+) -> Optional[Dict[str, Optional[str]]]:
+    """Read version metadata expanded by ``git archive`` (``export-subst``)."""
+    target = _ARCHIVE_INFO_PATH if path is None else path
+    if not target.is_file():
+        return None
+    try:
+        lines = target.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return None
+    values: Dict[str, str] = {}
+    for line in lines:
+        if "=" not in line:
+            continue
+        key, raw = line.split("=", 1)
+        val = raw.strip()
+        if not val or "$Format:" in val or "%(" in val:
+            continue
+        values[key.strip()] = val
+
+    commit = _clean(values.get("commit"))
+    if not commit:
+        return None
+
+    tag: Optional[str] = None
+    decorations = values.get("decorations", "")
+    for item in decorations.split(","):
+        item = item.strip()
+        if item.startswith("tag:"):
+            tag = _clean(item[len("tag:") :])
+            if tag:
+                break
+
+    describe = _clean(values.get("describe")) or tag or commit
+    return {"commit": commit, "tag": tag, "describe": describe}
+
+
 @lru_cache(maxsize=1)
 def current() -> Optional[Dict[str, Optional[str]]]:
     """Return ``{"commit", "tag", "describe"}`` or ``None`` if unavailable."""
@@ -174,7 +212,7 @@ def current() -> Optional[Dict[str, Optional[str]]]:
                     return parsed
 
     if commit is None and tag is None and describe is None:
-        return _read_baked_file()
+        return _read_baked_file() or _read_archive_info()
     return {"commit": commit, "tag": tag, "describe": describe}
 
 
