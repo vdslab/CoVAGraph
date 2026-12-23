@@ -338,3 +338,62 @@
   margin: 0;
   font-size: 0.8125rem;
 }
+
+.admin-page__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.admin-user-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 34rem;
+}
+
+.admin-user-form__row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.admin-user-form__row label {
+  font-size: 0.8125rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.admin-user-form__row input {
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-size: 0.875rem;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 8px;
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+}
+
+.admin-user-form__password {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.admin-user-form__password input {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-user-form__error {
+  color: var(--md-sys-color-error);
+  font-size: 0.875rem;
+}
+
+.admin-user-list__head {
+  padding: 1rem 1.25rem 0.25rem;
+}
+
+.admin-user-list__head h3 {
+  margin: 0;
+}

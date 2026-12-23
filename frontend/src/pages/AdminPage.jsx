@@ -30,7 +30,10 @@ const AdminPage = () => {
     <div className="admin-page">
       <div className="admin-page__head">
         <h2>All chats</h2>
-        <Link className="btn btn-outline" to="/admin/models">Manage models</Link>
+        <div className="admin-page__actions">
+          <Link className="btn btn-outline" to="/admin/users">Manage users</Link>
+          <Link className="btn btn-outline" to="/admin/models">Manage models</Link>
+        </div>
         <input
           type="search"
           className="admin-search"

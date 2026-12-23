@@ -6,10 +6,13 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
+from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app import schemas
 from app.api.v1.endpoints.auth import get_current_user
-from app.core import admin, database
+from app.core import admin, database, security
 from app.services import admin_view, study_export, view_versions
 from app.services.llm import model_admin
 from app.services.llm.catalog import get_available_provider_catalog, read_policy
@@ -100,6 +103,70 @@ def read_chat_view_version_image(
         media_type=version.image_type,
         headers={"Cache-Control": "private, max-age=31536000, immutable"},
     )
+
+
+@router.get("/users")
+def list_users(
+    _: models.User = Depends(get_admin_user),
+    db: Session = Depends(database.get_db),
+):
+    """List every registered user with role and chat count."""
+    chat_counts = (
+        db.query(
+            models.Chat.user_id,
+            func.count(models.Chat.id).label("chat_count"),
+        )
+        .group_by(models.Chat.user_id)
+        .subquery()
+    )
+    rows = (
+        db.query(models.User, chat_counts.c.chat_count)
+        .outerjoin(chat_counts, chat_counts.c.user_id == models.User.id)
+        .order_by(models.User.id.desc())
+        .all()
+    )
+    return [
+        {
+            "id": user.id,
+            "username": user.username,
+            "is_admin": admin.is_admin(user.username),
+            "chat_count": int(chat_count or 0),
+        }
+        for user, chat_count in rows
+    ]
+
+
+@router.post("/users", status_code=status.HTTP_201_CREATED)
+def create_user(
+    body: schemas.UserCreate,
+    _: models.User = Depends(get_admin_user),
+    db: Session = Depends(database.get_db),
+):
+    """Register a user regardless of ALLOW_REGISTRATION (no auth cookie issued)."""
+    existing = (
+        db.query(models.User).filter(models.User.username == body.username).first()
+    )
+    if existing:
+        raise HTTPException(status_code=409, detail="Username already registered")
+    db_user = models.User(
+        username=body.username,
+        hashed_password=security.get_password_hash(body.password),
+    )
+    db.add(db_user)
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=409, detail="Username already registered"
+        ) from exc
+    db.refresh(db_user)
+    return {
+        "id": db_user.id,
+        "username": db_user.username,
+        "is_admin": admin.is_admin(db_user.username),
+        "chat_count": 0,
+    }
 
 
 class PolicyUpdate(BaseModel):
