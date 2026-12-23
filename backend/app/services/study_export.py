@@ -15,6 +15,7 @@ from typing import Any, Dict, Iterable, List, Optional
 from sqlalchemy.orm import Session, undefer
 
 from app.core.timeutil import as_utc
+from app.services import view_versions
 from app.services.llm.usage import PURPOSE_TITLE
 from common import models
 
@@ -369,6 +370,7 @@ def chat_record(db: Session, chat_id: int) -> Dict[str, Any]:
             for row in tunings
         ],
         "tuning_changes": _tuning_changes(tunings, turns),
+        "view_versions": view_versions.list_versions(db, chat_id),
         # Chat titles, and turns that spent tokens without storing a reply.
         "other_usage": [_usage(row) for row in other_usage],
         "turns_without_reply": [

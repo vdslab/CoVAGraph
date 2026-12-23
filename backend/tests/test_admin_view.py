@@ -49,7 +49,14 @@ def test_admins_come_from_the_environment(people):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    "path", ["/admin/chats", "/admin/chats/{id}", "/admin/chats/{id}/export"]
+    "path",
+    [
+        "/admin/chats",
+        "/admin/chats/{id}",
+        "/admin/chats/{id}/export",
+        "/admin/chats/{id}/view-versions/1/image",
+        "/admin/chats/{id}/view-versions/1/thumbnail",
+    ],
 )
 async def test_a_participant_is_refused(async_client, people, path):
     _, participant, chat = people
@@ -79,6 +86,47 @@ async def test_an_admin_reads_another_users_chat(async_client, people):
 
     missing = await async_client.get("/admin/chats/999999")
     assert missing.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_an_admin_reads_view_version_images_and_thumbnails(async_client, people, db):
+    researcher, _, chat = people
+    png_bytes = b"\x89PNG\r\n\x1a\nfake-image"
+    db.add(
+        models.ViewVersion(
+            chat_id=chat.id,
+            network_id=chat.network_id,
+            number=1,
+            source="initial",
+            snapshot={"layout_name": "forceatlas2", "styles": {"node_color": {"a": 1}}},
+            thumbnail={"nodes": [[0, 0, "#123456", False]], "edges": [], "total_nodes": 1},
+            image=png_bytes,
+            image_type="image/png",
+            content_hash="hash-1",
+        )
+    )
+    db.commit()
+
+    app.dependency_overrides[get_current_user] = lambda: researcher
+    detail = (await async_client.get(f"/admin/chats/{chat.id}")).json()
+    assert len(detail["record"]["view_versions"]) == 1
+    assert detail["record"]["view_versions"][0]["has_image"] is True
+
+    export = (await async_client.get(f"/admin/chats/{chat.id}/export")).json()
+    assert len(export["view_versions"]) == 1
+
+    image = await async_client.get(f"/admin/chats/{chat.id}/view-versions/1/image")
+    assert image.status_code == 200
+    assert image.headers["content-type"] == "image/png"
+    assert image.content == png_bytes
+
+    thumb = await async_client.get(f"/admin/chats/{chat.id}/view-versions/1/thumbnail")
+    assert thumb.status_code == 200
+    assert thumb.json()["thumbnail"]["total_nodes"] == 1
+    assert thumb.json()["layout"] == "forceatlas2"
+
+    missing_img = await async_client.get(f"/admin/chats/{chat.id}/view-versions/9/image")
+    assert missing_img.status_code == 404
 
 
 @pytest.mark.asyncio

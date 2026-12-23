@@ -22,7 +22,7 @@ const AdminPage = () => {
     const words = query.trim().toLowerCase();
     if (!chats || !words) return chats;
     return chats.filter((chat) =>
-      [chat.id, chat.name, chat.username, chat.network]
+      [chat.id, chat.name, chat.username, chat.presentation_mode, chat.network]
         .some((value) => String(value ?? '').toLowerCase().includes(words)));
   }, [chats, query]);
 
@@ -34,7 +34,7 @@ const AdminPage = () => {
         <input
           type="search"
           className="admin-search"
-          placeholder="Filter by ID, chat, user or network"
+          placeholder="Filter by ID, chat, user, mode or network"
           aria-label="Filter chats"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
