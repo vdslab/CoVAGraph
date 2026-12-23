@@ -129,6 +129,10 @@ async def diagnose_model(
                 return await model_admin.discover(body.provider, body.model)
             await model_admin.probe(body.provider, body.model)
             return {"ok": True}
+    except PermissionError as exc:
+        raise HTTPException(
+            403, "Catalog access denied. Check Vertex AI serviceusage.services.use."
+        ) from exc
     except Exception as exc:
         raise HTTPException(
             502, "Provider request failed. Check credentials and model access."

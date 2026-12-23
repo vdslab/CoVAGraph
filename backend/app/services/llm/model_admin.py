@@ -12,14 +12,18 @@ def _vertex_models(publisher):
     from google.auth.transport.requests import AuthorizedSession
 
     credentials, _ = google.auth.default(
-        scopes=["https://www.googleapis.com/auth/cloud-platform"]
+        scopes=["https://www.googleapis.com/auth/cloud-platform"],
+        quota_project_id=os.environ["VERTEX_PROJECT_ID"],
     )
-    url = f"https://us-central1-aiplatform.googleapis.com/v1/publishers/{publisher}/models"
+    base = "https://us-central1-aiplatform.googleapis.com/v1beta1"
+    url = f"{base}/publishers/{publisher}/models"
     names = set()
     params = {"pageSize": 100}
     with AuthorizedSession(credentials) as session:
         while True:
             response = session.get(url, params=params, timeout=10)
+            if response.status_code == 403:
+                raise PermissionError("Vertex AI denied access to the model catalog.")
             response.raise_for_status()
             data = response.json()
             for item in data.get("publisherModels", []):

@@ -144,3 +144,29 @@ async def test_diagnostics_require_admin_and_never_enable_models(
     assert (await async_client.post(url, json=body)).status_code == 200
     probe.assert_awaited_once_with("anthropic", "claude-opus-5-5")
     assert (await async_client.get("/chat/providers")).json() == []
+
+
+def test_vertex_catalog_paging_and_quota_project(monkeypatch):
+    from unittest.mock import Mock, patch
+
+    from app.services.llm.model_admin import _vertex_models
+
+    monkeypatch.setenv("VERTEX_PROJECT_ID", "project")
+    with (
+        patch("google.auth.default", return_value=(Mock(), None)) as auth,
+        patch("google.auth.transport.requests.AuthorizedSession") as session,
+    ):
+        get = session.return_value.__enter__.return_value.get
+        response = get.return_value
+        response.status_code = 200
+        response.json.side_effect = [
+            {"nextPageToken": "page2"},
+            {"publisherModels": [{"name": "publishers/anthropic/models/opus"}]},
+        ]
+        assert _vertex_models("anthropic") == ["opus"]
+        assert auth.call_args.kwargs["quota_project_id"] == "project"
+        assert "/v1beta1/publishers/anthropic/models" in get.call_args.args[0]
+        assert get.call_args.kwargs["params"]["pageToken"] == "page2"
+        response.status_code = 403
+        with pytest.raises(PermissionError):
+            _vertex_models("anthropic")
