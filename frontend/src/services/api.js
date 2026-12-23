@@ -189,6 +189,13 @@ export const getAdminChats = () => api.get('/admin/chats');
 export const getAdminChat = (chatId) => api.get(`/admin/chats/${chatId}`);
 export const exportAdminChat = (chatId) =>
   api.get(`/admin/chats/${chatId}/export`, { responseType: 'blob' });
+export const adminViewVersionImageUrl = (chatId, number) =>
+  `/api/admin/chats/${chatId}/view-versions/${number}/image`;
+export const getAdminViewVersionThumbnail = (chatId, number) =>
+  api.get(`/admin/chats/${chatId}/view-versions/${number}/thumbnail`);
+export const getAdminUsers = () => api.get('/admin/users');
+export const createAdminUser = (username, password) =>
+  api.post('/admin/users', { username, password });
 
 // Current user's settings, usage report and password
 export const getUserSettings = () => api.get('/users/me/settings');

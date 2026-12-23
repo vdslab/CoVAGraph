@@ -38,6 +38,10 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
+      args:
+        APP_GIT_COMMIT: ${APP_GIT_COMMIT:-}
+        APP_GIT_TAG: ${APP_GIT_TAG:-}
+        APP_GIT_DESCRIBE: ${APP_GIT_DESCRIBE:-}
     depends_on:
       networkx-api: {condition: service_healthy}
     environment:
@@ -56,6 +60,9 @@ services:
       VERTEX_LOCATION: global
       GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/vertex
       AGENT_TRACE: "0"
+      APP_GIT_COMMIT: ${APP_GIT_COMMIT:-}
+      APP_GIT_TAG: ${APP_GIT_TAG:-}
+      APP_GIT_DESCRIBE: ${APP_GIT_DESCRIBE:-}
     sysctls:
       net.ipv6.conf.all.disable_ipv6: ${DISABLE_CONTAINER_IPV6:-0}
     secrets: [vertex]

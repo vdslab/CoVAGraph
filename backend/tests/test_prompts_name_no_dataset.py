@@ -15,10 +15,11 @@ from app.services.llm.skills import registry
 # Names, attributes and values of the bundled samples and study data.
 DATASET_WORDS = (
     "karate|zachary|mr. hi|officer|club|florentine|medici|miserables|valjean|"
-    "southern women|theorem|lemma|mathlib|lean|syllabus|course|teacher|"
-    "country|prefectures?|department|genre|papers|attendance|headcount"
+    "southern women|theorem|lemma|mathlib|lean|syllab(?:us|i)|courses?|teacher|"
+    "country|prefectures?|departments?|semesters?|genre|papers|attendance|headcount"
 )
 PATTERN = re.compile(rf"\b(?:{DATASET_WORDS})\b", re.IGNORECASE)
+JAPANESE_DATASET_PATTERN = re.compile(r"シラバス|科目群?|開講学科|専攻|学期")
 
 
 def _surfaces():
@@ -33,3 +34,4 @@ def _surfaces():
 @pytest.mark.parametrize("name, text", list(_surfaces()))
 def test_prompt_surface_names_no_dataset(name, text):
     assert PATTERN.findall(text) == []
+    assert JAPANESE_DATASET_PATTERN.findall(text) == []

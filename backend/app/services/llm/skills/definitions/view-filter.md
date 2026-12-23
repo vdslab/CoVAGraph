@@ -18,6 +18,11 @@ part, then highlight a route inside it.
 
 ## Set the condition
 
+If the user asks to filter by value range or category without naming which
+attribute to filter on, inspect the available node and edge attributes, explain
+2–3 concrete candidate attributes (with their ranges or meanings), and call
+`ask_user` instead of asking only in plain text.
+
 1. Check the attribute exists: `network_list_node_attributes` or
    `network_list_edge_attributes`. The imported edge weight is `weight`; any
    numeric edge attribute can carry an edge condition. Compute a missing metric

@@ -34,6 +34,10 @@ Measurements of imported attributes are inferred from the values; when the name 
 - **Edge Color / Width**: Edge attributes (`weight`). Width needs a `quantitative` attribute; a `categorical` one (`kind`) goes on edge color. Use sparingly to avoid visual clutter.
 - **All edges at once** ("fainter / thinner edges"): omit `attribute`. `visualization_set_edge_color(opacity=...)` changes how strongly edges show; `visualization_set_edge_width(default_width=...)` their width. Restate `attribute` to keep an existing edge mapping.
 
+## When the Attribute or Emphasis Criterion Is Unspecified
+
+If the user asks to color, size, or highlight "important" nodes without naming an attribute or a single unambiguous criterion, and multiple recorded attributes or structural metrics could answer the goal, do not pick one silently. Consult `analysis-planning` if a structural metric may be needed, explain 2–3 concrete options (what each reveals and which visual channel it assigns), and ask with `ask_user`. If only one attribute fits or the user explicitly delegates ("おまかせ"), apply it directly and report the legend.
+
 ## Skewed Values and Outliers
 
 A numeric mapping spreads values linearly by default. When a few nodes have much larger values (typical of centrality), every other node gets nearly the same colour or size. The legend's range and the user's complaint ("all the same colour", "色の違いがわからない") are the signal.

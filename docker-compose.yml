@@ -32,6 +32,9 @@ services:
       dockerfile: backend/Dockerfile
       args:
         PREFER_IPV6: ${PREFER_IPV6_GAI_CONF:+1}
+        APP_GIT_COMMIT: ${APP_GIT_COMMIT:-}
+        APP_GIT_TAG: ${APP_GIT_TAG:-}
+        APP_GIT_DESCRIBE: ${APP_GIT_DESCRIBE:-}
     container_name: graphvis-backend
     logging: *default-logging
     # Set DISABLE_CONTAINER_IPV6=1 in .env on networks where the container's
@@ -79,6 +82,9 @@ services:
       - GOOGLE_APPLICATION_CREDENTIALS=/app/application_default_credentials.json
       - COOKIE_SECURE=${COOKIE_SECURE:-}
       - LOG_LEVEL=${LOG_LEVEL:-}
+      - APP_GIT_COMMIT=${APP_GIT_COMMIT:-}
+      - APP_GIT_TAG=${APP_GIT_TAG:-}
+      - APP_GIT_DESCRIBE=${APP_GIT_DESCRIBE:-}
       - MIGRATE_ON_STARTUP=1
     # Reloads on a saved .py change in app/, common/ or alembic/, and applies
     # any new migration at each start (MIGRATE_ON_STARTUP, ADR 0066).

@@ -9,7 +9,7 @@ related_tools: [subgraph_suggest_reduction, subgraph_edge_backbone, visualizatio
 
 `layout_quality.issues` contains `dense_edges` when the drawn network has so many
 edges per node that they cover the canvas. Similarity and co-occurrence networks
-(documents, courses, co-purchases) are typical: each node links to every item
+(documents, co-purchases, co-citations) are typical: each node links to every item
 that is somewhat alike, with near-uniform weights.
 
 Under `dense_edges` no layout parameter separates the groups: the layout sees an

@@ -7,6 +7,8 @@ related_tools: [analysis_closeness_centrality, analysis_eigenvector_centrality, 
 
 ## Match the question to the metric
 
+Run a metric directly only when the request maps unambiguously to one definition. If the user broadly asks for "centrality" or "important / key nodes" without specifying what kind of importance matters, propose 2–3 concrete candidate metrics in plain language via `ask_user` (following `analysis-planning`) instead of silently choosing one.
+
 | The user asks | Tool | Result |
 |---|---|---|
 | Who reaches everyone quickly? | `analysis_closeness_centrality`, or `analysis_harmonic_centrality` on a disconnected network | saves `closeness_centrality` / `harmonic_centrality` |

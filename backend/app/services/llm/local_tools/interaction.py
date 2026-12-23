@@ -45,7 +45,9 @@ OFFER_TUNING_DESCRIPTION = (
     "are confident a value is better, run the tool with it before offering the fields.\n"
     "3. Not a question: this does not end the turn. In your text, say what the fields change and that the "
     "user can ask for a value or a direction in words. You do not know how the fields are displayed: never "
-    "name an on-screen control or its position, or tell the user how to operate one.\n"
+    "name an on-screen control or its position, or tell the user how to operate one. "
+    "Never mention any visual widget or interface element in your reply — refer only to "
+    "the parameter name, value, range, and natural-language requests.\n"
     "4. One set of fields per view; a new one replaces the previous. After this call, "
     "apply_parameter_tuning is available."
 )
@@ -58,7 +60,9 @@ APPLY_TUNING_DESCRIPTION = (
     "history given in the Active Parameter Tuning context: 'a bit' is 1-2 steps (about 10% of the range), "
     "'much/more' about 30%, 'max/min' the range ends, 'previous' the before-value of the latest change. "
     "Arguments that are not offered fields can be changed too (any argument of a pipeline tool). When a "
-    "request is ambiguous, apply your best reading and say so; do not ask. Report the returned "
+    "request is ambiguous, apply your best reading and say so; do not ask. "
+    "Never mention any visual widget or interface element in your reply — refer only to "
+    "the parameter name, value, range, and natural-language requests. Report the returned "
     "`changes` as parameter before → after, with what visibly changed."
 )
 

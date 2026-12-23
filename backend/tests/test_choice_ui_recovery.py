@@ -75,6 +75,38 @@ def test_explicit_choice_questions_still_request_ui():
         assert ctx.turn_state.get("continuation")
 
 
+def test_bullet_menu_with_erabemasu_triggers_choice_ui():
+    ctx = context(
+        "配置の調整方法について、次の3つから選べます。\n"
+        "- おまかせで調整：自動で再配置します\n"
+        "- 今の値から自分で調整：値を変更できます\n"
+        "- このままでよい：現在の配置を確定します"
+    )
+    nudge_choice_ui(ctx)
+    prompt = ctx.turn_state["continuation"]["prompt"]
+    assert "ask_user" in prompt
+    assert ctx.turn_state.get("choice_ui_nudged") is True
+
+
+def test_layout_choice_prose_menu_gets_one_repair_after_first_continuation():
+    state = {"layout_choice_nudged": True, "continuations_granted": 1}
+    ctx = context(
+        "次の3つの方法から選べます。\n"
+        "- おまかせで調整\n"
+        "- 今の値から自分で調整\n"
+        "- このままでよい",
+        state,
+    )
+    nudge_choice_ui(ctx)
+    assert ctx.turn_state.get("continuation")
+    assert ctx.turn_state.get("choice_ui_nudged") is True
+
+    # Never repair a second time.
+    state["continuation"] = None
+    nudge_choice_ui(context("- A\n- B\n選べます", state))
+    assert not ctx.turn_state.get("continuation")
+
+
 def test_empty_provider_response_retries_once_without_claiming_success():
     ctx = context("")
     retry_empty_response(ctx)

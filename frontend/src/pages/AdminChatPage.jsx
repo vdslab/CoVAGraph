@@ -1,15 +1,63 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Download } from 'lucide-react';
-import { exportAdminChat, getAdminChat } from '../services/api';
+import { Download, X } from 'lucide-react';
+import {
+  adminViewVersionImageUrl,
+  exportAdminChat,
+  getAdminChat,
+  getAdminViewVersionThumbnail,
+} from '../services/api';
 import { downloadBlob } from '../utils/download';
 import { summarizeEvent, traceHighlights } from '../utils/adminTrace';
 import { formatCost, formatTokenCount } from '../utils/usageFormat';
+import ViewThumbnail from '../components/chat/ViewThumbnail';
 import './AdminPage.css';
 
 const when = (iso) => (iso ? new Date(iso).toLocaleString() : '—');
 const seconds = (ms) => (ms == null ? '—' : `${(ms / 1000).toFixed(1)} s`);
 const json = (value) => JSON.stringify(value, null, 2);
+
+const formatVersion = (version) => {
+  if (!version) return '—';
+  const { tag, commit, describe } = version;
+  if (tag && commit) return `${tag} (${commit})`;
+  return tag || commit || describe || '—';
+};
+
+const versionLabel = (version) => {
+  const parts = [`#${version.number}`, version.source];
+  if (version.layout) parts.push(version.layout);
+  return parts.join(' · ');
+};
+
+const groupVersionsByTurn = (versions, turns) => {
+  const byTurn = new Map(turns.map((turn) => [turn.index, []]));
+  const replyToTurn = new Map(
+    turns
+      .filter((turn) => turn.reply_message_id != null)
+      .map((turn) => [turn.reply_message_id, turn.index])
+  );
+
+  for (const version of versions) {
+    if (version.message_id != null && replyToTurn.has(version.message_id)) {
+      byTurn.get(replyToTurn.get(version.message_id)).push(version);
+      continue;
+    }
+    if (!version.created_at || turns.length === 0) continue;
+    const created = Date.parse(version.created_at);
+    let matched = null;
+    for (let i = 0; i < turns.length; i += 1) {
+      const start = Date.parse(turns[i].sent_at);
+      const nextStart = i + 1 < turns.length ? Date.parse(turns[i + 1].sent_at) : Infinity;
+      if (!Number.isNaN(start) && created >= start && created < nextStart) {
+        matched = turns[i].index;
+        break;
+      }
+    }
+    if (matched != null) byTurn.get(matched).push(version);
+  }
+  return byTurn;
+};
 
 const Json = ({ label, value }) => (
   <details className="admin-json">
@@ -17,6 +65,93 @@ const Json = ({ label, value }) => (
     <pre>{json(value)}</pre>
   </details>
 );
+
+const AdminViewPreview = ({ chatId, version, onOpen }) => {
+  const [thumbnail, setThumbnail] = useState(null);
+  const label = `View ${versionLabel(version)}`;
+
+  useEffect(() => {
+    if (version.has_image) return undefined;
+    let active = true;
+    getAdminViewVersionThumbnail(chatId, version.number)
+      .then(({ data }) => {
+        if (active) setThumbnail(data.thumbnail);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [chatId, version.has_image, version.number]);
+
+  return (
+    <button
+      type="button"
+      className="admin-view-card"
+      onClick={() => onOpen(version, thumbnail)}
+      aria-label={`Open ${label}`}
+    >
+      <div className="admin-view-card__media">
+        <ViewThumbnail
+          thumbnail={thumbnail}
+          image={version.has_image ? adminViewVersionImageUrl(chatId, version.number) : null}
+          label={label}
+        />
+      </div>
+      <div className="admin-view-card__meta">
+        <strong>#{version.number} · {version.source}</strong>
+        <span>{version.layout ?? '—'}</span>
+        {version.styles?.length > 0 && <span>{version.styles.join(', ')}</span>}
+        <span className="admin-muted">{when(version.created_at)}</span>
+      </div>
+    </button>
+  );
+};
+
+const ViewLightbox = ({ chatId, item, onClose }) => {
+  if (!item) return null;
+  const { version, thumbnail } = item;
+  const imageUrl = version.has_image ? adminViewVersionImageUrl(chatId, version.number) : null;
+  const label = `View ${versionLabel(version)}`;
+
+  return (
+    <div className="admin-lightbox" role="dialog" aria-modal="true" aria-label={label} onClick={onClose}>
+      <div className="admin-lightbox__panel" onClick={(event) => event.stopPropagation()}>
+        <div className="admin-lightbox__head">
+          <div>
+            <strong>{label}</strong>
+            <span className="admin-muted"> · {when(version.created_at)}</span>
+          </div>
+          <div className="admin-lightbox__actions">
+            {imageUrl && (
+              <a
+                className="btn btn-outline"
+                href={imageUrl}
+                download={`chat-${chatId}-view-${version.number}.png`}
+              >
+                <Download size={14} aria-hidden /> Image
+              </a>
+            )}
+            <button type="button" className="btn btn-outline" onClick={onClose} aria-label="Close preview">
+              <X size={14} aria-hidden /> Close
+            </button>
+          </div>
+        </div>
+        <div className="admin-lightbox__body">
+          {imageUrl ? (
+            <img src={imageUrl} alt={label} className="admin-lightbox__image" />
+          ) : (
+            <ViewThumbnail thumbnail={thumbnail} label={label} />
+          )}
+        </div>
+        <p className="admin-muted admin-lightbox__foot">
+          Network: {version.network_name ?? `#${version.network_id}`}
+          {version.styles?.length > 0 && ` · Styles: ${version.styles.join(', ')}`}
+          {version.made_by && ` · Made by: ${version.made_by}`}
+        </p>
+      </div>
+    </div>
+  );
+};
 
 const Tools = ({ tools }) => (
   <table className="admin-table admin-table--compact">
@@ -73,7 +208,7 @@ const Trace = ({ trace }) => {
   );
 };
 
-const Turn = ({ turn }) => (
+const Turn = ({ chatId, turn, views, onOpenView }) => (
   <section className="admin-card admin-turn" aria-label={`Turn ${turn.index}`}>
     <header className="admin-turn__head">
       <strong>Turn {turn.index}</strong>
@@ -83,6 +218,7 @@ const Turn = ({ turn }) => (
         {turn.reply_time_is_lower_bound ? ' or more' : ''}
       </span>
       {turn.answer_channel && <span>answer: {turn.answer_channel}</span>}
+      {turn.app_version && <span>version: {formatVersion(turn.app_version)}</span>}
       {turn.usage && (
         <span>
           {turn.usage.model} · {formatTokenCount(turn.usage.input_tokens)} in
@@ -96,6 +232,18 @@ const Turn = ({ turn }) => (
     <div className="admin-message admin-message--reply">
       {turn.reply ?? <span className="admin-muted">No reply was stored.</span>}
     </div>
+    {views.length > 0 && (
+      <div className="admin-views-row" aria-label={`Visualizations for Turn ${turn.index}`}>
+        {views.map((version) => (
+          <AdminViewPreview
+            key={version.number}
+            chatId={chatId}
+            version={version}
+            onOpen={(v, thumb) => onOpenView({ version: v, thumbnail: thumb })}
+          />
+        ))}
+      </div>
+    )}
     <Trace trace={turn.trace} />
   </section>
 );
@@ -105,14 +253,22 @@ const AdminChatPage = () => {
   const { id } = useParams();
   const [detail, setDetail] = useState(null);
   const [failed, setFailed] = useState(false);
+  const [preview, setPreview] = useState(null);
 
   useEffect(() => {
     setDetail(null);
     setFailed(false);
+    setPreview(null);
     getAdminChat(id)
       .then(({ data }) => setDetail(data))
       .catch(() => setFailed(true));
   }, [id]);
+
+  const versions = useMemo(() => detail?.record?.view_versions ?? [], [detail]);
+  const versionsByTurn = useMemo(
+    () => groupVersionsByTurn(versions, detail?.record?.turns ?? []),
+    [versions, detail]
+  );
 
   const download = () => exportAdminChat(id)
     .then(({ data }) => downloadBlob(data, `chat-${id}.json`))
@@ -122,6 +278,7 @@ const AdminChatPage = () => {
   if (!detail) return <div className="admin-page"><p role="status">Loading…</p></div>;
 
   const { chat, record } = detail;
+  const appVersions = record.app_versions ?? [];
   return (
     <div className="admin-page">
       <Link to="/admin" className="admin-back">← All chats</Link>
@@ -134,12 +291,38 @@ const AdminChatPage = () => {
       <dl className="admin-facts">
         <dt>User</dt><dd>{chat.username}</dd>
         <dt>Mode</dt><dd>{record.presentation_mode}</dd>
+        <dt>Version</dt>
+        <dd>{appVersions.length > 0 ? appVersions.map(formatVersion).join(', ') : '—'}</dd>
         <dt>Network</dt><dd>{record.network?.root_name ?? '—'}</dd>
         <dt>Created</dt><dd>{when(record.created_at)}</dd>
         <dt>Turns</dt><dd>{record.turns.length}</dd>
       </dl>
 
-      {record.turns.map((turn) => <Turn key={turn.message_id} turn={turn} />)}
+      {versions.length > 0 && (
+        <section className="admin-card" aria-label="Visualizations">
+          <h3>Visualizations ({versions.length})</h3>
+          <div className="admin-views-grid">
+            {versions.map((version) => (
+              <AdminViewPreview
+                key={version.number}
+                chatId={chat.id}
+                version={version}
+                onOpen={(v, thumb) => setPreview({ version: v, thumbnail: thumb })}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {record.turns.map((turn) => (
+        <Turn
+          key={turn.message_id}
+          chatId={chat.id}
+          turn={turn}
+          views={versionsByTurn.get(turn.index) ?? []}
+          onOpenView={setPreview}
+        />
+      ))}
 
       {record.turns_without_reply.length > 0 && (
         <section className="admin-card">
@@ -160,6 +343,8 @@ const AdminChatPage = () => {
           </details>
         ))}
       </section>
+
+      <ViewLightbox chatId={chat.id} item={preview} onClose={() => setPreview(null)} />
     </div>
   );
 };

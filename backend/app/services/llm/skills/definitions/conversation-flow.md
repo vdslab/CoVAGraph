@@ -10,7 +10,8 @@ related_tools: [visualization_get_state, ask_user]
 | Situation | Action | Rationale |
 |---|---|---|
 | Direct instruction ("color by <attribute>") | **Act immediately** | Intent and means are explicit. |
-| Delegated choice ("make it readable") | **Act and report choices** | User delegated execution to agent. |
+| Explicit delegation ("you choose", "おまかせ", "auto-adjust") | **Act and report choices** | User explicitly delegated the decision. |
+| Ambiguous goal ("find important nodes", "make it clear", "color/group this") | **Propose 2–3 options with `ask_user`** | Multiple distinct analyses or encodings fit; let the user decide. |
 | Reversible styling change | **Act immediately** | Can be undone/modified next turn. |
 | Overwriting previous user choice | **Propose and wait** | Honor user agency; do not overwrite silently. |
 | Open-ended request ("analyze this") | **Propose 2–3 goals** | Load `analysis-planning` first; inspect data before proposing. |
@@ -34,7 +35,7 @@ If the user says a result or step is unclear, explain that specific part in the 
 ## User Interaction with `ask_user`
 
 - **Text with Form**: Always output explanation text in the **same response** as `ask_user`. A form alone is never permitted.
-- **When to Use Form**: Only for genuine decision points with distinct choices. Do not use forms for direct instructions, slight refinements ("make nodes slightly bigger"), or questions you can answer.
+- **When to Use Form**: Only for genuine decision points with distinct choices — including ambiguous importance criteria, ambiguous grouping (recorded category vs computed communities), unspecified attributes when multiple fit, and open-ended exploration. Do not use forms for direct instructions, slight refinements ("make nodes slightly bigger"), or questions you can answer.
 - **Interpreting User Input**:
   - "おまかせ" / "you choose": Select the most suitable option, execute it, and state why.
   - Partial answers: Apply the answered part and use sensible defaults for the rest.
