@@ -1,4 +1,4 @@
-"""Shared model permissions and default (ADR 0082)."""
+"""Shared model permissions and default (ADR 0083)."""
 
 import sqlalchemy as sa
 from alembic import op

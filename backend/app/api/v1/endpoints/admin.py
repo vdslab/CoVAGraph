@@ -1,4 +1,4 @@
-"""Administrator chat review and model policy (ADR 0075, 0082)."""
+"""Administrator chat review and model policy (ADR 0075, 0083)."""
 
 import asyncio
 from typing import Literal
