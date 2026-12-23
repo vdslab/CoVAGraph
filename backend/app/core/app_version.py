@@ -1,10 +1,13 @@
 """Build/runtime Git version metadata (commit SHA, tag, describe)."""
 
 from functools import lru_cache
+import json
 import os
 from pathlib import Path
 import subprocess
 from typing import Dict, Optional
+
+_BAKED_PATH = Path(__file__).resolve().parents[2] / ".app_version.json"
 
 
 def _clean(value: Optional[str]) -> Optional[str]:
@@ -37,6 +40,118 @@ def _git(repo_root: Path, *args: str) -> Optional[str]:
     return _clean(completed.stdout)
 
 
+def _read_packed_refs(git_dir: Path) -> tuple[Dict[str, str], Dict[str, str]]:
+    """Return ``(refs_by_name, tags_by_commit)`` from ``packed-refs``."""
+    refs: Dict[str, str] = {}
+    tags_by_commit: Dict[str, str] = {}
+    packed = git_dir / "packed-refs"
+    if not packed.is_file():
+        return refs, tags_by_commit
+    last_tag_name: Optional[str] = None
+    try:
+        lines = packed.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return refs, tags_by_commit
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("^") and last_tag_name:
+            # Peeled commit SHA for an annotated tag.
+            peeled_sha = line[1:].strip()
+            tags_by_commit.setdefault(peeled_sha, last_tag_name)
+            last_tag_name = None
+            continue
+        parts = line.split(maxsplit=1)
+        if len(parts) != 2:
+            last_tag_name = None
+            continue
+        sha, ref_name = parts
+        refs[ref_name] = sha
+        if ref_name.startswith("refs/tags/"):
+            last_tag_name = ref_name[len("refs/tags/") :]
+            tags_by_commit.setdefault(sha, last_tag_name)
+        else:
+            last_tag_name = None
+    return refs, tags_by_commit
+
+
+def _read_git_dir(git_dir: Path) -> Optional[Dict[str, Optional[str]]]:
+    """Read commit SHA and exact tag directly from a ``.git`` directory."""
+    if not git_dir.is_dir():
+        return None
+    head_file = git_dir / "HEAD"
+    if not head_file.is_file():
+        return None
+    try:
+        head = head_file.read_text(encoding="utf-8", errors="replace").strip()
+    except OSError:
+        return None
+    if not head:
+        return None
+
+    packed_refs, packed_tags = _read_packed_refs(git_dir)
+    full_sha: Optional[str] = None
+    if head.startswith("ref:"):
+        ref_name = head[len("ref:") :].strip()
+        ref_path = git_dir / ref_name
+        if ref_path.is_file():
+            try:
+                full_sha = _clean(ref_path.read_text(encoding="utf-8", errors="replace"))
+            except OSError:
+                full_sha = None
+        if full_sha is None:
+            full_sha = packed_refs.get(ref_name)
+    else:
+        full_sha = head
+
+    if not full_sha:
+        return None
+
+    short_sha = full_sha[:7]
+    exact_tag: Optional[str] = None
+
+    tags_dir = git_dir / "refs" / "tags"
+    if tags_dir.is_dir():
+        for tag_file in sorted(tags_dir.rglob("*")):
+            if not tag_file.is_file():
+                continue
+            try:
+                tag_sha = _clean(tag_file.read_text(encoding="utf-8", errors="replace"))
+            except OSError:
+                continue
+            if tag_sha == full_sha:
+                exact_tag = str(tag_file.relative_to(tags_dir))
+                break
+
+    if exact_tag is None:
+        exact_tag = packed_tags.get(full_sha)
+
+    return {
+        "commit": short_sha,
+        "tag": exact_tag,
+        "describe": exact_tag or short_sha,
+    }
+
+
+def _read_baked_file(path: Optional[Path] = None) -> Optional[Dict[str, Optional[str]]]:
+    target = _BAKED_PATH if path is None else path
+    if not target.is_file():
+        return None
+    try:
+        data = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, TypeError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    commit = _clean(data.get("commit"))
+    tag = _clean(data.get("tag"))
+    describe = _clean(data.get("describe"))
+    if commit is None and tag is None and describe is None:
+        return None
+    return {"commit": commit, "tag": tag, "describe": describe}
+
+
 @lru_cache(maxsize=1)
 def current() -> Optional[Dict[str, Optional[str]]]:
     """Return ``{"commit", "tag", "describe"}`` or ``None`` if unavailable."""
@@ -53,9 +168,13 @@ def current() -> Optional[Dict[str, Optional[str]]]:
                 tag = tags.splitlines()[0].strip() if tags else None
             if describe is None:
                 describe = _git(root, "describe", "--tags", "--always")
+            if commit is None:
+                parsed = _read_git_dir(root / ".git")
+                if parsed is not None:
+                    return parsed
 
     if commit is None and tag is None and describe is None:
-        return None
+        return _read_baked_file()
     return {"commit": commit, "tag": tag, "describe": describe}
 
 

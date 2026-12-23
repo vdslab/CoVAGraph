@@ -88,7 +88,8 @@ def nudge_tuning_offer(ctx: HookContext) -> None:
             "conversation language, and a suggested value with a one-sentence "
             "rationale grounded in this data). Do not repeat your explanation; add "
             "at most one sentence saying the values can also be adjusted by just "
-            "telling you. Do not run any other analysis."
+            "telling you. Never name any visual widget or interface element in your "
+            "reply. Do not run any other analysis."
         ),
         model_text=ctx.assistant_text,
     )

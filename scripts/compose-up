@@ -33,4 +33,9 @@ fi
 if [ "$#" -eq 0 ]; then
   set -- -d --build
 fi
+
+export APP_GIT_COMMIT="${APP_GIT_COMMIT:-$(git rev-parse --short HEAD 2>/dev/null || true)}"
+export APP_GIT_TAG="${APP_GIT_TAG:-$(git tag --points-at HEAD 2>/dev/null | head -n1 || true)}"
+export APP_GIT_DESCRIBE="${APP_GIT_DESCRIBE:-$(git describe --tags --always 2>/dev/null || true)}"
+
 exec docker compose "${files[@]}" up "$@"
