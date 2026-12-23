@@ -1,6 +1,6 @@
 # CoVAGraph の配備と更新
 
-Linux 1 台で運用する。既存のサーバーでは、[CoVAGraph](https://github.com/vdslab/CoVAGraph) の開発用の作業コピーを ~/develop/LLMGraphvis に、本番環境を ~/cova に置く。公開先は https://cova.shirashoji.com 。Tunnel を通ると誰でもログイン画面に到達する。アカウントは運用者が作成する。
+Linux 1 台で運用する。既存のサーバーでは、[CoVAGraph](https://github.com/vdslab/CoVAGraph) の開発用の作業コピーを ~/develop/CoVAGraph に、本番環境を ~/cova に置く。公開先は https://cova.shirashoji.com 。Tunnel を通ると誰でもログイン画面に到達する。アカウントは運用者が作成する。
 
 ## 初回の準備
 
@@ -9,7 +9,7 @@ Linux 1 台で運用する。既存のサーバーでは、[CoVAGraph](https://g
 ```bash
 umask 077
 mkdir -p ~/cova/{app,backups,secrets/tunnel}
-cd ~/develop/LLMGraphvis
+cd ~/develop/CoVAGraph
 git fetch origin main
 git archive origin/main | tar -x -C ~/cova/app
 cd ~/cova
@@ -40,7 +40,7 @@ ingress:
 
 `~/cova/.env` の `ADMIN_USERNAMES` に発行済みのユーザー名をカンマ区切りで設定する。管理者は全員の会話を閲覧できる。変更後は下記の cova 関数で `cova up -d --no-build backend` を実行し、コンテナを再作成する。
 
-初回保存までは `LLM_ALLOWED_MODELS` と環境の既定モデルを使う。未指定時の本番用許可リストには Claude Opus 5.5 も含む。既存の環境変数はそのまま優先される。管理者でログインし、`/admin/models` で Allow と Default を選び Save changes を押すと、以後は DB の設定が優先される。List provider models は提供元の一覧を取得する。Test は短い推論を実行し、料金が発生する場合がある。
+初回保存までは `LLM_ALLOWED_MODELS` と環境の既定モデルを使う。未指定時の本番用許可リストには Claude Opus 5.5 と 5.6 も含む。既存の環境変数はそのまま優先される。管理者でログインし、`/admin/models` で Allow と Default を選び Save changes を押すと、以後は DB の設定が優先される。List provider models は提供元の一覧を取得する。Test は短い推論を実行し、料金が発生する場合がある。
 
 ## 起動とアカウント発行
 
@@ -96,7 +96,7 @@ main の CI 成功を確認し、利用者と停止時間を調整する。新�
 ```bash
 set -eo pipefail
 umask 077
-cd ~/develop/LLMGraphvis
+cd ~/develop/CoVAGraph
 git fetch origin main
 release=$(git rev-parse origin/main)
 stamp=$(date +%Y%m%d-%H%M%S)

@@ -79,6 +79,14 @@ def test_converts_tools_with_an_empty_schema_fallback():
 @pytest.mark.parametrize(
     "model, expected",
     [
+        (
+            "claude-opus-5-6",
+            {
+                "type": "adaptive",
+                "display": "summarized",
+                "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+            },
+        ),
         ("claude-opus-5-5", {"type": "adaptive", "display": "summarized"}),
         ("claude-opus-4-8", {"type": "adaptive", "display": "summarized"}),
         ("claude-sonnet-5", {"type": "adaptive", "display": "summarized"}),
@@ -120,6 +128,25 @@ async def test_effort_is_sent_only_to_adaptive_models():
     async for _ in provider._stream([], [], "prompt"):
         pass
     assert "output_config" not in provider.client.messages.stream.call_args.kwargs
+
+
+@pytest.mark.asyncio
+async def test_binding_beta_header_is_sent_only_to_prefix_checked_models():
+    provider = _provider()
+    provider.model_name = "claude-opus-5-6"
+    _mock_stream(provider, [])
+    async for _ in provider._stream([], [], "prompt"):
+        pass
+    kwargs = provider.client.messages.stream.call_args.kwargs
+    assert kwargs["extra_headers"] == {
+        "anthropic-beta": "thinking-binding-controls-2026-08-01"
+    }
+
+    provider.model_name = "claude-opus-5-5"
+    _mock_stream(provider, [])
+    async for _ in provider._stream([], [], "prompt"):
+        pass
+    assert "extra_headers" not in provider.client.messages.stream.call_args.kwargs
 
 
 @pytest.mark.asyncio
