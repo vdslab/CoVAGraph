@@ -135,11 +135,11 @@ def _continuations_spent(ctx: HookContext) -> bool:
     return ctx.turn_state.get("continuations_granted", 0) >= MAX_CONTINUATIONS
 
 
-# A numbered candidate at the start of a line: "1. ", "**2) ", "3．".
-_NUMBERED_CANDIDATE = re.compile(r"(?m)^\s*(?:\*\*)?\d+[.)．、]\s*\S")
+# A numbered or bulleted candidate at the start of a line: "1. ", "- ", "* ", "・".
+_NUMBERED_CANDIDATE = re.compile(r"(?m)^\s*(?:\*\*)?(?:\d+[.)．、]|[-*・])\s*\S")
 # An explicit invitation to pick one of them.
 _CHOICE_INVITATION = re.compile(
-    r"選んで|選択してください|教えてください|"
+    r"選んで|選べます|選択してください|教えてください|"
     r"(?:どれ|どちら)[^。！？\n?]{0,80}(?:[?？]|(?:ます|です|でしょう)か)|"
     r"\bchoose\b|\b(?:would|do)\s+you\s+prefer\b|"
     r"\bwhich\b[^.?!\n]{0,80}\?|\blet\s+me\s+know\s+which\b",
@@ -216,11 +216,18 @@ def nudge_choice_ui(ctx: HookContext) -> None:
     """
     if ctx.turn_state.get("input_request"):
         return
-    if _continuations_spent(ctx):
+    if ctx.turn_state.get("choice_ui_nudged"):
+        return
+    granted = ctx.turn_state.get("continuations_granted", 0)
+    allow_layout_repair = (
+        ctx.turn_state.get("layout_choice_nudged") and granted <= MAX_CONTINUATIONS
+    )
+    if _continuations_spent(ctx) and not allow_layout_repair:
         return
     text = ctx.assistant_text or ""
     if not _offers_a_choice(text):
         return
+    ctx.turn_state["choice_ui_nudged"] = True
     ctx.request_continuation(
         prompt=(
             "You offered alternatives and invited the user to choose, but no question "

@@ -44,6 +44,11 @@ to see the subset or to analyse it alone. It draws the subgraph where its nodes
 were in the parent, and from then on every analysis, layout and style applies
 to it. Do not switch when the user only asked to create or compare.
 
+If the user only asked to create or extract a subgraph without saying whether
+to switch to it, explain the options (switching the view to the created
+subgraph vs highlighting it on the parent network) and call `ask_user` instead
+of asking only in plain text.
+
 After switching, recompute any metric you will report or encode: a metric
 computed on the parent is not a property of the subgraph. Offer a fresh layout
 (`layout_profile`, then `visualization_generate`) when the parent's positions

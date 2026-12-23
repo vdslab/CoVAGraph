@@ -146,17 +146,19 @@ def nudge_layout_choice(ctx: HookContext) -> None:
     state["tuning_nudged"] = True  # this question replaces the panel nudge
     ctx.request_continuation(
         prompt=(
-            f"You drew {layout['name']} with automatic parameters. Before ending, "
-            "keep your explanation and add one or two sentences on how readable the "
-            "drawing is, from `layout_quality` in plain words (if `issues` is empty, "
-            "say there is no obvious problem). Then call ask_user once with a single "
-            "required top-level question string and a fields array containing one "
-            "select field asking how to adjust the layout, with exactly these three "
-            "options in the conversation language: let you tune it automatically "
+            f"You drew {layout['name']} with automatic parameters. Do not repeat "
+            "your earlier explanation. Add only one or two sentences on how readable "
+            "the drawing is, from `layout_quality` in plain words (if `issues` is "
+            "empty, say there is no obvious problem). Then you must call ask_user "
+            "once in this response (do not only write the options as text) with a "
+            "single required top-level question string and a fields array containing "
+            "one select field asking how to adjust the layout, with exactly these "
+            "three options in the conversation language: let you tune it automatically "
             "(おまかせで調整), adjust it themselves from the current values "
             "(今の値から自分で調整), or keep it as it is (このままでよい). Describe "
-            "each option by what will happen. Do not run any tool other than "
-            "ask_user, and do not tune anything yet."
+            "each option briefly by what will happen, without naming any on-screen "
+            "controls. Do not run any tool other than ask_user, and do not tune "
+            "anything yet."
         ),
         model_text=ctx.assistant_text,
     )
