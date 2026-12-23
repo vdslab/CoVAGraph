@@ -7,6 +7,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 # running container does; on networks with broken IPv6 the baked-in file
 # made every build time out on PyPI.
 ARG PREFER_IPV6=
+ARG APP_GIT_COMMIT=
+ARG APP_GIT_TAG=
+ARG APP_GIT_DESCRIBE=
+ENV APP_GIT_COMMIT=${APP_GIT_COMMIT} \
+    APP_GIT_TAG=${APP_GIT_TAG} \
+    APP_GIT_DESCRIBE=${APP_GIT_DESCRIBE}
 COPY backend/gai.conf /tmp/gai.conf
 RUN if [ -n "$PREFER_IPV6" ]; then cp /tmp/gai.conf /etc/gai.conf; fi
 COPY backend/requirements.lock .

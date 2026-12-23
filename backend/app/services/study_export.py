@@ -262,6 +262,7 @@ def _turns(
                 "reply_time": _iso(replied_at),
                 "reply_time_is_lower_bound": lower_bound,
                 "elapsed_ms": _ms(message.created_at, replied_at),
+                "app_version": _meta(reply).get("app_version") if reply else None,
                 **_answer_channel(message, open_question, chat.presentation_mode),
                 "questions_asked": asked,
                 "tunings_offered": [
@@ -325,11 +326,21 @@ def chat_record(db: Session, chat_id: int) -> Dict[str, Any]:
         .order_by(models.LlmUsage.id)
         .all()
     )
+    app_versions: List[Dict[str, Any]] = []
+    seen_versions = set()
+    for turn in turns:
+        version = turn.get("app_version")
+        if version:
+            key = (version.get("commit"), version.get("tag"), version.get("describe"))
+            if key not in seen_versions:
+                seen_versions.add(key)
+                app_versions.append(version)
     return {
         "format_version": FORMAT_VERSION,
         "meaning": _MEANING,
         "chat_id": chat.id,
         "presentation_mode": chat.presentation_mode,
+        "app_versions": app_versions,
         # What the chat is pinned to; null follows the user's default. Each
         # turn's usage names the model that ran.
         "provider": chat.provider,

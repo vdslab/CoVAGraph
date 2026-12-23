@@ -12,6 +12,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core import database
+from app.core import app_version
 from app.core.logging import get_logger
 from app.services import agent_turns, view_versions
 from app.services import llm as llm_service
@@ -178,13 +179,17 @@ def _store_reply(
     chat's only reply to the turn. Returns the reply's id.
     """
     try:
+        meta_data = {"completed_at": datetime.now(timezone.utc).isoformat()}
+        version = app_version.current()
+        if version is not None:
+            meta_data["app_version"] = version
         message = models.ChatMessage(
             chat_id=chat_id,
             role="model",
             content=reply_text,
             # `created_at` is when this transaction began, which is before the
             # model wrote the reply (ADR 0072).
-            meta_data={"completed_at": datetime.now(timezone.utc).isoformat()},
+            meta_data=meta_data,
         )
         db.add(message)
         db.flush()
