@@ -53,7 +53,7 @@ export default function UserAdminPage() {
     }
   };
 
-  const valid = /^[A-Za-z0-9._-]{3,50}$/.test(username.trim()) && password.length >= 8 && password.length <= 128;
+  const valid = /^[A-Za-z0-9._-]{1,50}$/.test(username.trim()) && password.length >= 8 && password.length <= 128;
 
   return (
     <div className="admin-page">
@@ -72,7 +72,7 @@ export default function UserAdminPage() {
               type="text"
               value={username}
               onChange={(event) => setUsername(event.target.value)}
-              minLength={3}
+              minLength={1}
               maxLength={50}
               pattern="[A-Za-z0-9._-]+"
               autoComplete="off"

@@ -45,6 +45,11 @@ def test_accepts_an_excel_csv_and_a_username_only_header(run):
     assert code == 0 and [row["username"] for row in issued] == ["p01"]
 
 
+def test_short_usernames_are_allowed(run):
+    code, issued, _ = run("username\na\nb2\n")
+    assert code == 0 and [row["username"] for row in issued] == ["a", "b2"]
+
+
 def test_one_bad_row_creates_nothing_and_hides_passwords(db, run):
     db.add(User(username="taken", hashed_password="x"))
     db.commit()

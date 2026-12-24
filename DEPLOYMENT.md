@@ -81,7 +81,7 @@ docker build --network host --build-arg REQUIREMENTS_LOCK=requirements-gpu.lock 
 
 ### CSV でまとめて発行する
 
-手元の端末で `users.csv`（UTF-8）を用意する。1 行目は見出しにする。パスワードを空にすると自動で生成する。ユーザー名は 3〜50 文字の半角英数字と `.` `_` `-`、パスワードは 8〜128 文字。
+手元の端末で `users.csv`（UTF-8）を用意する。1 行目は見出しにする。パスワードを空にすると自動で生成する。ユーザー名は 1〜50 文字の半角英数字と `.` `_` `-`、パスワードは 8〜128 文字。
 
 ```csv
 username,password
