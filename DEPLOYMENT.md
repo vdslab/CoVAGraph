@@ -122,6 +122,7 @@ main の CI 成功を確認し、利用者と停止時間を調整する。新�
 ```bash
 set -eo pipefail
 umask 077
+mountpoint /mnt/data
 cd ~/develop/CoVAGraph
 git fetch origin main
 release=$(git rev-parse origin/main)
@@ -142,11 +143,23 @@ curl -fsS http://127.0.0.1:18080/api/health
 cova --profile public up -d --no-build --wait
 ```
 
-起動時に Alembic が DB を移行する。バックアップは別ホストにも保管する。更新後は初回と同じ動作確認を行う。
+起動時に Alembic が DB を移行する。更新後は初回と同じ動作確認を行う。
+
+続けて、同じ Bash セッションでバックアップをサーバーの HDD（`/mnt/data`）にコピーする。`~/cova/backups` は SSD にあるので、SSD が故障しても HDD の控えから復元できる。`cmp` が何も表示せずに終われば、内容は一致している。
+
+```bash
+mountpoint /mnt/data
+mkdir -p /mnt/data/cova-backups
+cp ~/cova/backups/"$stamp.dump" /mnt/data/cova-backups/
+sync -f /mnt/data/cova-backups
+cmp ~/cova/backups/"$stamp.dump" /mnt/data/cova-backups/"$stamp.dump"
+```
+
+`mountpoint` が失敗したときは HDD がマウントされていない。そのままコピーすると SSD に書き込まれるので、マウントしてからやり直す。控えに含まれるのは DB だけで、`~/cova/.env` と `~/cova/secrets` は含まれない。
 
 ## 復元
 
-更新前の stamp を指定する。旧 DB を残し、別の DB に復元して内容を確認してから名前を切り替える。復元時点より後の変更は切り替え先には含まれない。
+更新前の stamp を指定する。`~/cova/backups` にダンプがなければ、`/mnt/data/cova-backups` から同じ名前のファイルをコピーしておく。旧 DB を残し、別の DB に復元して内容を確認してから名前を切り替える。復元時点より後の変更は切り替え先には含まれない。
 
 ```bash
 set -eo pipefail
