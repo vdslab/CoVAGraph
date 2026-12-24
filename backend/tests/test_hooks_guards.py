@@ -440,6 +440,73 @@ class TestGuardRepeatCall:
             == "deny"
         )
 
+    @pytest.mark.parametrize(
+        "receipt",
+        [
+            {"content": "Saved 'louvain_community'."},
+            {"content": "PageRank calculated and saved as 'louvain_community'."},
+            {"saved_attribute": "louvain_community"},
+            {"saved_attributes": ["other", "louvain_community"]},
+        ],
+    )
+    def test_reading_a_recomputed_attribute_is_not_a_repeat(self, receipt):
+        from app.services.llm.hooks.builtin.audit import audit_tool_success
+
+        state = new_turn_state(10)
+        readers = {
+            "visualization_set_node_color": {
+                "network_id": 7,
+                "attribute": "louvain_community",
+            },
+            "node_filter": {
+                "network_id": 7,
+                "conditions": [{"attribute": "louvain_community"}],
+            },
+        }
+        for resolution in (0.4, 1.0, 2.0, 3.0):
+            compute = ctx(
+                "analysis_louvain_communities",
+                {"network_id": 7, "resolution": resolution},
+                turn_state=state,
+                result=receipt,
+            )
+            assert guards.guard_repeat_call(compute) is None
+            audit_tool_success(compute)
+            for tool, args in readers.items():
+                assert (
+                    guards.guard_repeat_call(ctx(tool, args, turn_state=state)) is None
+                )
+
+    @pytest.mark.parametrize(
+        "network_id, receipt",
+        [
+            (7, {"content": "Saved 'pagerank'."}),
+            (8, {"content": "Saved 'louvain_community'."}),
+            (7, {"attribute": "louvain_community", "distinct": 9}),
+        ],
+    )
+    def test_other_results_do_not_reset_the_limit(self, network_id, receipt):
+        from app.services.llm.hooks.builtin.audit import audit_tool_success
+
+        state = new_turn_state(10)
+        args = {"network_id": 7, "attribute": "louvain_community"}
+        for _ in range(guards.MAX_IDENTICAL_CALLS - 1):
+            guards.guard_repeat_call(
+                ctx("visualization_set_node_color", args, turn_state=state)
+            )
+        audit_tool_success(
+            ctx(
+                "analysis_pagerank",
+                {"network_id": network_id},
+                turn_state=state,
+                result=receipt,
+            )
+        )
+        decision = guards.guard_repeat_call(
+            ctx("visualization_set_node_color", args, turn_state=state)
+        )
+        assert decision.action == "deny"
+
     def test_third_identical_call_is_denied(self):
         state = new_turn_state(10)
         for _ in range(guards.MAX_IDENTICAL_CALLS - 1):

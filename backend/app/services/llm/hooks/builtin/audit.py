@@ -6,6 +6,9 @@ also the measurement surface for evaluating the Skills change (see the token
 comparison in the plan), since TURN_END reports iteration count per turn.
 """
 
+import re
+from typing import Any, List
+
 from app.core.logging import get_logger
 
 from .. import dbinfo
@@ -20,6 +23,20 @@ logger = get_logger(__name__)
 _ATTRIBUTE_CREATING_PATTERNS = ("analysis_", "layout_")
 _PREPARATION_TOOLS = frozenset({"skill_load", "tool_search"})
 _READ_ONLY_LAYOUT_TOOLS = frozenset({"layout_profile", "layout_suggest_parameters"})
+_SAVED_ATTRIBUTE = re.compile(r"\bsaved (?:as )?'([^']+)'", re.IGNORECASE)
+
+
+def _saved_attributes(result: Any) -> List[str]:
+    """Names of the attributes an `analysis_*` receipt says it wrote."""
+    if not isinstance(result, dict):
+        return _SAVED_ATTRIBUTE.findall(result) if isinstance(result, str) else []
+    names = list(result.get("saved_attributes") or [])
+    if result.get("saved_attribute"):
+        names.append(result["saved_attribute"])
+    content = result.get("content")
+    if isinstance(content, str):
+        names.extend(_SAVED_ATTRIBUTE.findall(content))
+    return names
 
 
 @hook(HookEvent.POST_TOOL, tools="*", priority=90, name="audit_tool_success")
@@ -42,6 +59,14 @@ def audit_tool_success(ctx: HookContext) -> None:
         network_id = ctx.args.get("network_id", ctx.network_id)
         revisions = ctx.turn_state.setdefault("layout_revisions", {})
         revisions[network_id] = revisions.get(network_id, 0) + 1
+
+    if tool_name.startswith("analysis_"):
+        # Calls that read this attribute now see different values.
+        network_id = ctx.args.get("network_id", ctx.network_id)
+        revisions = ctx.turn_state.setdefault("attribute_revisions", {})
+        for name in _saved_attributes(ctx.result):
+            key = (network_id, name)
+            revisions[key] = revisions.get(key, 0) + 1
 
     # Study counts (ADR 0069): panels put in front of the user, and panel
     # changes the agent carried out from the user's words.

@@ -18,7 +18,7 @@ reason and corrects itself on the next iteration.
 import difflib
 import json
 import os
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Set
 
 import jsonschema
 
@@ -274,6 +274,16 @@ def _fingerprint(tool_name: str, args: Dict[str, Any]) -> str:
         return f"{tool_name}:{sorted(map(str, args))}"
 
 
+def _strings_in(value: Any) -> Set[str]:
+    if isinstance(value, str):
+        return {value}
+    if isinstance(value, dict):
+        value = list(value.values())
+    if isinstance(value, (list, tuple)):
+        return set().union(*map(_strings_in, value))
+    return set()
+
+
 # Tools whose scope must be the network on screen (ADR 0053). Creating a
 # subgraph from another network, switching to one, and highlighting a subgraph
 # on its ancestor (that ancestor is on screen) are not restricted.
@@ -309,9 +319,18 @@ def guard_repeat_call(ctx: HookContext) -> Optional[ToolCallDecision]:
     """Refuse the Nth identical call in a turn.
 
     Runs after the normalizers so the fingerprint is taken over the arguments
-    that would actually execute, not the model's raw ones.
+    that would actually execute, not the model's raw ones. A call that reads
+    an attribute recomputed since is not a repeat: comparing three groupings
+    recolors by the same attribute three times.
     """
     fp = _fingerprint(ctx.tool_name or "", ctx.args)
+    named = _strings_in(ctx.args)
+    scope = ctx.args.get("network_id", ctx.network_id)
+    for (network_id, attribute), revision in sorted(
+        ctx.turn_state.get("attribute_revisions", {}).items(), key=str
+    ):
+        if network_id == scope and attribute in named:
+            fp += f":{attribute}_revision={revision}"
     if ctx.tool_name == "visualization_generate":
         network_id = ctx.args.get("network_id", ctx.network_id)
         revision = ctx.turn_state.get("layout_revisions", {}).get(network_id, 0)
