@@ -1,4 +1,4 @@
-import { Loader2, Check, Brain, Wrench } from 'lucide-react';
+import { Loader2, Check, Brain, Hourglass, Wrench } from 'lucide-react';
 import Disclosure from './Disclosure';
 import { useT } from '../../i18n';
 
@@ -11,7 +11,9 @@ import { useT } from '../../i18n';
  * the word "thinking" describes, and it is the only one that stays folded,
  * because it is the one the user is least often reading.
  */
-const TurnStatus = ({ isLoading, progressSteps, runningTool, thinkingMessage }) => {
+const TurnStatus = ({
+  isLoading, progressSteps, runningTool, toolWaiting, thinkingMessage,
+}) => {
   const t = useT();
   const hasProgress = progressSteps && progressSteps.length > 0;
   if (!isLoading && !hasProgress && !runningTool && !thinkingMessage) return null;
@@ -40,6 +42,13 @@ const TurnStatus = ({ isLoading, progressSteps, runningTool, thinkingMessage }) 
           {current.label}
         </span>
       </div>
+
+      {runningTool && toolWaiting && (
+        <div className="turnstatus__step turnstatus__step--waiting">
+          <Hourglass size={13} aria-hidden />
+          <span>{t('Busy with other work. Waiting for a turn…')}</span>
+        </div>
+      )}
 
       {thinkingMessage && (
         <Disclosure

@@ -53,6 +53,23 @@ async def emit_tool_event(
     await queue.put({"event": "tool_execution", "data": json.dumps(data)})
 
 
+def wait_reporter(queue: Any):
+    """An `execute_tool` `on_wait` that tells the chat a tool waits for its turn.
+
+    Not a `progress` step: those stay listed as done, and a wait should vanish
+    once the tool starts (ADR 0091). None when there is no chat to tell.
+    """
+    if queue is None:
+        return None
+
+    async def report(waiting: bool) -> None:
+        await queue.put(
+            {"event": "tool_wait", "data": json.dumps({"waiting": waiting})}
+        )
+
+    return report
+
+
 async def emit_render_update(queue: Any, vis_data: Dict) -> None:
     await queue.put({"event": "render_update", "data": json.dumps(vis_data)})
 

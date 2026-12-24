@@ -111,7 +111,7 @@ async def test_message_during_a_running_tuning_apply_does_not_freeze(pg_sessions
 
     tool_started, release_tool = asyncio.Event(), asyncio.Event()
 
-    async def slow_layout(tool, arguments, session=None):
+    async def slow_layout(tool, arguments, session=None, on_wait=None):
         tool_started.set()
         await release_tool.wait()
         return PAYLOAD

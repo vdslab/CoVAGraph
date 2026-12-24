@@ -4,6 +4,7 @@ export const TUNING_STRINGS = {
   en: {
     apply: 'Apply',
     applying: 'Applying…',
+    waiting: 'Busy with other work. Waiting for a turn…',
     suggest: 'Set suggested',
     reset: 'Reset to initial',
     confirm: 'Use these values',
@@ -30,6 +31,7 @@ export const TUNING_STRINGS = {
   ja: {
     apply: '適用',
     applying: '適用中…',
+    waiting: 'ほかの操作で混み合っているため、順番を待っています…',
     suggest: '推奨値を入れる',
     reset: '初期値に戻す',
     confirm: 'この値で決定',

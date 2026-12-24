@@ -35,6 +35,10 @@ export const useChatConnection = (id, isAuthenticated) => {
             // isLoading, so an event that arrives after endTurn cannot leave
             // the spinner on.
         },
+        // Every calculation slot is taken: the tool waits for its turn (ADR 0091).
+        tool_wait: (data) => {
+            useChatStore.getState().setToolWaiting(Boolean(data.waiting));
+        },
         tool_execution: (data) => {
             if (data.status === 'started') {
                 useChatStore.getState().setRunningTool({ name: data.tool, status: 'running' });
