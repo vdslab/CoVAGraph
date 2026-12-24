@@ -1,10 +1,15 @@
 # AGENTS.md — CoVAGraph
 
-Chat-driven network visual analytics (master's thesis): the user uploads GraphML
-and converses; an LLM agent turns intent into MCP calls against a NetworkX
-service, and the result reaches a D3 canvas over SSE.
+Chat-driven network visual analytics (master's thesis): an LLM agent turns the
+user's messages into MCP calls against a NetworkX service; a D3 canvas shows the result.
 
 `CLAUDE.md` and `.agent/rules/` only point here.
+
+## STOP: production is frozen (user study, from 2026-12-25)
+
+**Never touch production, even to test or read**: `cova.shirashoji.com` and its
+server (`ai-pc-*`); no browser, `curl`, SSH, DB, deploy or restart. Work locally;
+if a task needs it, stop and ask. Only the user ends this. Never move the tag `study-2026-12-25`.
 
 ## Services
 
@@ -15,8 +20,6 @@ service, and the result reaches a D3 canvas over SSE.
 | `frontend/` | 5173 | React + D3. Draws what the backend sends; computes nothing |
 | `db` | 5433 → 5432 | Postgres. Models are shared via `common/models.py` |
 
-Setup, CI: `QUICKSTART.md`.
-
 ## Documentation policy
 
 | Place | Holds |
@@ -26,20 +29,18 @@ Setup, CI: `QUICKSTART.md`.
 | **`specification/`** (Japanese) | **Why**: decisions and rationale, contracts, diagrams of intent |
 
 **New features are spec-driven**: a short ADR in `specification/4_Decisions/`
-(copy `0000-template.md`), then code, then the rationale folded into
-`2_Technical_Details/`. Existing behaviour is *not* retro-specified.
-The `domain-modeling` skill follows this: ADRs there in Japanese (plus a README
+(copy `0000-template.md`), then code, then `2_Technical_Details/`. The `domain-modeling` skill follows this: ADRs there in Japanese (plus a README
 row), glossary in specification/GLOSSARY.md.
 
 ## House rules
 
-- Run the application with Docker.
-- Before writing code, produce a task list and wait for approval.
-- Commit often. Always use `git mv` when moving or renaming a file.
-- Several PCs share `main`: `git pull --ff-only` before starting and again before
-  merging, push right after. Never force-push. Steps: `QUICKSTART.md`.
-- If a browser check fails or the console errors, stop and capture the log.
-- After a UI/CSS change, verify visually in a browser before declaring it done.
+- Run the application with Docker (setup, CI: `QUICKSTART.md`).
+- Before writing code, give a task list and wait for approval.
+- Commit often. Move or rename files with `git mv`.
+- Several PCs share `main`: `git pull --ff-only` before starting and before
+  merging, then push. Never force-push (`QUICKSTART.md`).
+- If a browser check or the console shows an error, stop and capture the log.
+- After a UI/CSS change, verify it in a local browser.
 
 ## Where behaviour lives
 
@@ -56,14 +57,13 @@ row), glossary in specification/GLOSSARY.md.
 | What an attribute means (`role`, `measurement`) | `networkx-api/app/logic/attribute_semantics.py` (ADR 0030) |
 
 Tool docstrings and `Field` descriptions are **prompt surface**, sent to the
-model verbatim. Name no dataset. Assume a reader with no other context, and never
-describe a parameter as effective when it is not.
+model verbatim. Name no dataset, assume no other context, and never
+call a parameter effective when it is not.
 
 ### Skills
 
 Markdown with frontmatter (`name`, `description`, `triggers`, `related_tools`).
-The system prompt carries a one-line index; the model pulls a procedure with
-`skill_load`. Triggers are substring-matched, so avoid short or generic ones.
+The prompt carries a one-line index; the model pulls a procedure with `skill_load`. Triggers are substring-matched, so avoid short or generic ones.
 
 Adding one: a `.md` file in `skills/definitions/` with **English and Japanese
 triggers** (`tests/test_skills_loader.py`). Frontmatter: scalars and string lists.
@@ -96,7 +96,7 @@ from the package.
 
 ### What the chat panel is told
 
-Two backend → frontend contracts, specified in `specification/2_Technical_Details/2_Frontend.md`.
+Two backend → frontend contracts (`specification/2_Technical_Details/2_Frontend.md`).
 
 **SSE events**: emitted from `llm/emitters.py`, consumed in
 `frontend/src/hooks/useChatConnection.js`. `thinking_stream` is *model reasoning*
@@ -118,7 +118,7 @@ in `backend/.../local_tools/`: `skill_load`, `tool_search`, `ask_user`,
 `view_list_versions`, `view_restore`.
 
 **To add a tool**: `@mcp.tool()` + `@handle_tool_errors`, listed in its
-package's `__init__` `__all__`; no schema is registered by hand. Run
+package's `__init__` `__all__`. Run
 `python -m app.mcp.manifest` in `networkx-api/` to refresh `common/mcp_tools.json`, and list the tool in a
 skill's `related_tools` (or `SEARCH_ONLY` in
 `backend/tests/test_skill_tool_references.py`, with a reason), or tests fail (ADR 0027).
@@ -127,7 +127,7 @@ The backend caches tool definitions (`MCP_TOOLS_CACHE_TTL`).
 
 ### Invariants that are easy to get wrong
 
-Rationale: `specification/2_Technical_Details/3_NetworkXAPI.md`.
+Why: `specification/2_Technical_Details/3_NetworkXAPI.md`.
 
 - **`size` is an area, not a radius**: the frontend renders
   `r = sqrt(size * 10 / π)` (`NetworkGraph.jsx`). Tool descriptions and
@@ -159,8 +159,8 @@ Rationale: `specification/2_Technical_Details/3_NetworkXAPI.md`.
   `measurement`; without it a computed value lists as imported data.
 - **Layout quality is measured where it is drawn.** `layout_quality.normalize_like_renderer`
   is the only coordinate transform; the renderer calls it too.
-- **Strength weights are median-normalized** before networkx sees them.
-  Distance weights are not.
+- **Strength weights are median-normalized** before networkx sees them;
+  distance weights are not.
 - **No DB connection across an await** (ADR 0088): first
   `database.end_transaction(db)` (commits).
 
@@ -183,13 +183,13 @@ Rationale: `specification/2_Technical_Details/3_NetworkXAPI.md`.
 
 `networkx-api/app/mcp/resources.py` serves the `network://…` resources that
 `llm/context.py` reads directly. Each must pass **`mime_type="application/json"`**
-(`tests/test_mcp_integration.py`). They swallow exceptions into `{"error": ...}`,
-so a broken one looks like an empty network (`test_resources_return_data_not_errors`).
+(`tests/test_mcp_integration.py`). They turn exceptions into `{"error": ...}`,
+so a broken one looks empty (`test_resources_return_data_not_errors`).
 
 ### Deprecated but retained
 
 Tools in `DEPRECATED_TOOL_NAMES` (`llm/tool_catalog.py`) stay for old
-conversations and are hidden from `tool_search`; never use them in new code.
+conversations, hidden from `tool_search`; do not use them.
 A deprecated local tool sets `deprecated=True`.
 
 ## Running and testing
@@ -209,13 +209,10 @@ Schema changes need an Alembic revision in `backend/alembic/versions/` and
 
 ## Known rough edges
 
-- `mypy` reports pre-existing errors in `common/models.py` and the
-  provider/history modules.
-- `test_agents_md_facts.py` skips in Docker; run it on the host after editing
-  this file.
+- `mypy` has pre-existing errors (`common/models.py`, provider/history modules).
+- `test_agents_md_facts.py` skips in Docker; after editing this file, run it on the host.
 
 ## Secrets and local config
 
-`.env` (repo root, gitignored) holds every credential; add new secrets there.
-Never create `.gemini/.env`, which
-shadows the root `.env`.
+`.env` (repo root, gitignored) holds every credential; add new ones there.
+Never create `.gemini/.env`: it shadows the root one.
