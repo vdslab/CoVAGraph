@@ -79,6 +79,30 @@ docker build --network host --build-arg REQUIREMENTS_LOCK=requirements-gpu.lock 
 
 初回のみ管理端末で `cloudflared tunnel route dns cova cova.shirashoji.com` を実行する。公開 URL でログインし、GraphML のアップロード、描画、チャットの逐次応答を確認する。障害時は `cova logs --tail 100 backend web tunnel` を確認する。ログには入力内容が含まれ得る。
 
+### CSV でまとめて発行する
+
+手元の端末で `users.csv`（UTF-8）を用意する。1 行目は見出しにする。パスワードを空にすると自動で生成する。ユーザー名は 1〜50 文字の半角英数字と `.` `_` `-`、パスワードは 8〜128 文字。
+
+```csv
+username,password
+participant01,
+participant02,
+```
+
+手元の端末から、まず確認だけを行う。SERVER は ssh の接続先に置き換える。
+
+```bash
+ssh SERVER 'docker exec -i cova-backend-1 python -m app.create_users --dry-run' < users.csv
+```
+
+問題がなければ発行する。
+
+```bash
+(umask 077 && ssh SERVER 'docker exec -i cova-backend-1 python -m app.create_users' < users.csv > issued.csv)
+```
+
+誤りや登録済みの名前が 1 件でもあれば、誰も作らずに理由を表示する。`issued.csv` には平文のパスワードが入るので、リポジトリの外に置き、配布したら削除する。もう一度発行するときは出力先の名前を変える。同じ名前だと、前回の結果が上書きされる。
+
 ## GPU で分析を計算する
 
 NVIDIA のドライバが入ったサーバーでは、上の `cova` 関数が `compose.production.gpu.yml` を重ね、networkx-api だけを GPU 版で動かす（ADR 0059）。NVIDIA Container Toolkit は要らない。ライブラリの場所は x86_64 の Ubuntu に合わせてある。起動後に次のログで確認する。
