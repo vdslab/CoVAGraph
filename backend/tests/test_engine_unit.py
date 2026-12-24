@@ -216,12 +216,14 @@ async def test_loop_grants_only_one_continuation(mock_agent, mock_queue):
 
     turn_state = new_turn_state(10)
     turn_state["network_id"] = 1
+    turn_state["language"] = "ja"
+    history = []
 
     await mock_agent._execute_tool_loop(
         initial_stream=_async_iter(
             [StreamChunk(text="I will calculate the centrality now.")]
         ),
-        history=[],
+        history=history,
         all_tools=[],
         queue=mock_queue,
         chat_id=1,
@@ -232,6 +234,8 @@ async def test_loop_grants_only_one_continuation(mock_agent, mock_queue):
 
     assert turn_state["continuations_granted"] == 1
     assert mock_agent.provider.generate.call_count == 1
+    # The nudge is English; it must not switch the conversation (ADR 0085).
+    assert "in Japanese" in history[1].parts[0].text
 
 
 @pytest.mark.asyncio

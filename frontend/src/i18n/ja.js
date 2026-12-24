@@ -136,9 +136,9 @@ export default {
   'To the adjustment': '調整パネルへ',
   'Text presentation (ADR 0069)': 'テキスト表示（ADR 0069）',
   'Quick actions': '次の操作の候補',
-  'Add another message…': '続けてメッセージを入力…',
+  'Add another message…': '続けて入力…',
   'Answer the question…': '質問への回答を入力…',
-  'Ask about this network…': 'このネットワークについて質問…',
+  'Ask about this network…': '質問や依頼を入力…',
   Node: 'ノード',
   'Remove context': '選択したノードを外す',
   '{count} message waiting for the current turn to finish':
@@ -161,6 +161,10 @@ export default {
   '{shown} of {total} nodes shown': '{total} ノード中 {shown} を表示',
   'Restore failed': '元の表示に戻せませんでした',
 
+  'rendered {nodes} nodes, {edges} edges': '{nodes} ノード、{edges} エッジを描画',
+  'rendered {nodes} nodes, {edges} edges; {attribute}: {count} categories':
+    '{nodes} ノード、{edges} エッジを描画（{attribute}: {count} 種類）',
+
   // Models
   Default: '既定',
   'Default ({model})': '既定（{model}）',
@@ -178,7 +182,7 @@ export default {
   Language: '言語',
   'Used for the screens. The agent replies in the language you write in.':
     '画面の表示に使う言語です。エージェントは、メッセージに使われた言語で返答します。',
-  'Change password': 'パスワードの変更',
+  'Change password': 'パスワードを変更',
   'Current password': '現在のパスワード',
   'New password': '新しいパスワード',
   'At least {count} characters.': '{count} 文字以上で入力してください。',

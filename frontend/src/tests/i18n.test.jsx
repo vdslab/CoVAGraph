@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import ja from '../i18n/ja';
-import { getLanguage, setLanguage, t, translateError } from '../i18n';
+import { getLanguage, setLanguage, t, translateMessage } from '../i18n';
 import SettingsPage from '../pages/SettingsPage';
 import * as api from '../services/api';
 import { useAuthStore } from '../stores/authStore';
@@ -52,9 +52,11 @@ describe('the language of the screens', () => {
 
   it('translates what the backend refuses with', () => {
     setLanguage('ja');
-    expect(translateError('File too large. Maximum size is 50MB.'))
+    expect(translateMessage('File too large. Maximum size is 50MB.'))
       .toBe('ファイルが大きすぎます。50MB までアップロードできます。');
-    expect(translateError('Something new')).toBe('Something new');
+    expect(translateMessage('rendered 34 nodes, 78 edges; louvain_community: 4 categories'))
+      .toBe('34 ノード、78 エッジを描画（louvain_community: 4 種類）');
+    expect(translateMessage('Something new')).toBe('Something new');
   });
 
   it('changes at once when picked in the settings', async () => {

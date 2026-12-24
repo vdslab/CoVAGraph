@@ -405,6 +405,8 @@
 }
 
 .admin-table .admin-language {
+  /* Keeps the row as tall as its text. */
+  margin-block: -0.25rem;
   padding: 0.25rem 0.5rem;
   font-size: 0.8125rem;
 }

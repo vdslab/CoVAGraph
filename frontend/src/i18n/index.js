@@ -50,14 +50,18 @@ export const useStrings = (table) => table[useLanguageStore((state) => state.lan
 export const getLocale = () => (getLanguage() === 'ja' ? 'ja-JP' : 'en-US');
 
 // Backend messages that carry a value; the rest are plain keys of the dictionary.
-const ERROR_PATTERNS = [
+const MESSAGE_PATTERNS = [
   [/^File too large\. Maximum size is (?<size>.+)\.$/, 'File too large. Maximum size is {size}.'],
   [/^Unavailable model: (?<model>.+)$/, 'Unavailable model: {model}'],
+  // What a tuning panel's last run drew (backend `tuning/pipeline.py`).
+  [/^rendered (?<nodes>\d+) nodes, (?<edges>\d+) edges$/, 'rendered {nodes} nodes, {edges} edges'],
+  [/^rendered (?<nodes>\d+) nodes, (?<edges>\d+) edges; (?<attribute>.+): (?<count>\d+) categories$/,
+    'rendered {nodes} nodes, {edges} edges; {attribute}: {count} categories'],
 ];
 
 /** A message the backend or axios wrote in English, translated when it is known. */
-export const translateError = (message) => {
-  for (const [pattern, english] of ERROR_PATTERNS) {
+export const translateMessage = (message) => {
+  for (const [pattern, english] of MESSAGE_PATTERNS) {
     const found = pattern.exec(message);
     if (found) return t(english, found.groups);
   }

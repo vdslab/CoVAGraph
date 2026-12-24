@@ -83,10 +83,12 @@ docker build --network host --build-arg REQUIREMENTS_LOCK=requirements-gpu.lock 
 
 手元の端末で `users.csv`（UTF-8）を用意する。1 行目は見出しにする。パスワードを空にすると自動で生成する。ユーザー名は 1〜50 文字の半角英数字と `.` `_` `-`、パスワードは 8〜128 文字。
 
+`language` の列は省略できる。`ja` か `en` を書き、列がないときや空のときは `ja` になる。
+
 ```csv
-username,password
-participant01,
-participant02,
+username,password,language
+participant01,,ja
+participant02,,en
 ```
 
 手元の端末から、まず確認だけを行う。SERVER は ssh の接続先に置き換える。

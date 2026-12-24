@@ -439,11 +439,14 @@ class CoVAGraphAgent:
                         "Continuation requested by "
                         f"{continuation.get('requested_by')}; regenerating"
                     )
+                    prompt = continuation["prompt"] + language.reminder(
+                        _language(turn_state)
+                    )
                     self.trace.emit(
                         "continuation",
                         iteration=iteration,
                         requested_by=continuation.get("requested_by"),
-                        prompt=continuation.get("prompt"),
+                        prompt=prompt,
                     )
                     history.append(
                         LLMMessage(
@@ -459,12 +462,7 @@ class CoVAGraphAgent:
                     history.append(
                         LLMMessage(
                             role="user",
-                            parts=[
-                                LLMTextPart(
-                                    text=continuation["prompt"]
-                                    + language.reminder(_language(turn_state))
-                                )
-                            ],
+                            parts=[LLMTextPart(text=prompt)],
                         )
                     )
                     tools = self._tools_for_generation(

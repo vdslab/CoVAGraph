@@ -7,7 +7,7 @@ import { useLiveInteraction } from '../../hooks/useLiveInteraction';
 import { formatValue, sameValues, snap } from '../../utils/parameterTuning';
 import { TUNING_STRINGS } from './tuningStrings';
 import TuningField from './TuningField';
-import { useStrings } from '../../i18n';
+import { translateMessage, useStrings } from '../../i18n';
 
 const FILTER_TOOL = 'visualization_set_filter';
 
@@ -181,7 +181,7 @@ export default function ParameterTuning({ tuning }) {
 
       {current.last_result?.length > 0 && (
         <p className="parameter-tuning__last-run">
-          {text.lastRun}: {current.last_result.map((step) => step.message).join(' / ')}
+          {text.lastRun}: {current.last_result.map((step) => translateMessage(step.message)).join(' / ')}
         </p>
       )}
       {history.length > 0 && <TuningHistory history={history} text={text} />}

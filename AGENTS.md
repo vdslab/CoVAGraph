@@ -4,8 +4,7 @@ Chat-driven network visual analytics (master's thesis): the user uploads GraphML
 and converses; an LLM agent turns intent into MCP calls against a NetworkX
 service, and the result reaches a D3 canvas over SSE.
 
-This is the single source of agent instructions; `CLAUDE.md` and
-`.agent/rules/` only point here.
+`CLAUDE.md` and `.agent/rules/` only point here.
 
 ## Services
 
@@ -53,6 +52,7 @@ row), glossary in specification/GLOSSARY.md.
 | What the model sees of a tool result | `llm/observations.py` |
 | What a token count means, and its cost | `UsageData` in `llm/providers/types.py` (ADR 0025), `llm/pricing.py` |
 | Models, defaults, per-model options | `llm/catalog.py`, `llm/providers/` (ADR 0043) |
+| Screen text (ja/en); the turn's language | `frontend/src/i18n/`; `llm/language.py` (ADR 0085) |
 | What an attribute means (`role`, `measurement`) | `networkx-api/app/logic/attribute_semantics.py` (ADR 0030) |
 
 Tool docstrings and `Field` descriptions are **prompt surface**, sent to the
@@ -218,5 +218,5 @@ CI runs unit, PostgreSQL lock and browser tests; see `QUICKSTART.md`.
 ## Secrets and local config
 
 `.env` (repo root, gitignored) holds every credential; add new secrets there.
-Gemini CLI setup is in `QUICKSTART.md`; never create `.gemini/.env`, which
+Never create `.gemini/.env`, which
 shadows the root `.env`.

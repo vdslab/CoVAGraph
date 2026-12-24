@@ -755,6 +755,9 @@
   font-size: 0.84375rem;
   line-height: 1.5;
   color: var(--md-sys-color-on-surface);
+  box-sizing: border-box;
+  /* One line, for when the script measured the field while it was hidden. */
+  min-height: calc(1.5em + 0.875rem);
   max-height: 10rem;
   overflow-y: auto;
 }

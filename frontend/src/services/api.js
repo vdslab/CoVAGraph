@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { translateError } from '../i18n';
+import { translateMessage } from '../i18n';
 
 const api = axios.create({
   baseURL: '/api', // Proxy handles the rest
@@ -32,7 +32,7 @@ const rawErrorMessage = (error) => {
 };
 
 /** Why a request failed, in the language of the screens. */
-export const getApiErrorMessage = (error) => translateError(rawErrorMessage(error));
+export const getApiErrorMessage = (error) => translateMessage(rawErrorMessage(error));
 
 // A `responseType: 'blob'` request gets its JSON error body as a Blob too,
 // which would hide FastAPI's `detail` from getApiErrorMessage.
