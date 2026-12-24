@@ -128,6 +128,10 @@ async def event_generator(chat_id: int, request: Request) -> AsyncGenerator[dict
     queue = await broadcaster.subscribe()
 
     try:
+        # A proxy (Cloudflare Tunnel) holds the response until its first byte,
+        # so without this the browser sees the stream open only at the first
+        # ping, 15 seconds later, and a sample link waits that long to load.
+        yield {"comment": "connected"}
         while True:
             if await request.is_disconnected():
                 break

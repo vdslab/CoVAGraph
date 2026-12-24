@@ -76,4 +76,5 @@ async def test_stream_ends_at_resync():
     finally:
         events.event_broadcasters.pop(987654, None)
 
-    assert received == [_event("render_update")]
+    # The comment opens the stream through a buffering proxy.
+    assert received == [{"comment": "connected"}, _event("render_update")]
