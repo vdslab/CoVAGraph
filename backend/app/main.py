@@ -28,6 +28,17 @@ async def lifespan(_app: FastAPI):
     yield
 
 
+def docs_options() -> dict:
+    """FastAPI options that serve the API docs, or none of them.
+
+    Production sets API_DOCS=false: without a sign-in the docs list every
+    endpoint. The schema goes with them, since it says the same.
+    """
+    if os.getenv("API_DOCS", "true").lower() == "true":
+        return {}
+    return {"docs_url": None, "redoc_url": None, "openapi_url": None}
+
+
 # Create FastAPI app with Swagger UI configuration
 app = FastAPI(
     title="CoVAGraph Backend",
@@ -37,6 +48,7 @@ app = FastAPI(
     ),
     version="1.0.0",
     lifespan=lifespan,
+    **docs_options(),
     swagger_ui_parameters={
         "persistAuthorization": True,  # Remember authorization between refreshes
         "tryItOutEnabled": True,  # Enable testing endpoints directly from Swagger
