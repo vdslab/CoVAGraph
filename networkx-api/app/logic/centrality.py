@@ -218,7 +218,10 @@ def calculate_centrality(
             data_map[db_node_id] = score
 
     # Save to DB - Bulk Update Strategy
-    bulk_save_node_attributes(network_id, attr_name, "float", data_map, db)
+    # Committed with the stamp below, so the two always belong together.
+    bulk_save_node_attributes(
+        network_id, attr_name, "float", data_map, db, commit=False
+    )
 
     update_attribute_cache_metadata(
         network_id,

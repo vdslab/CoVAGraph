@@ -134,6 +134,7 @@ npm run test:e2e
 cd ..
 docker compose -p graphvis-tests -f docker-compose.evaluation.yml exec -T evaluation-db psql -U evaluation -d graphvis_evaluation -c 'CREATE DATABASE graphvis_test'
 docker compose -p graphvis-tests -f docker-compose.evaluation.yml exec -T -e TEST_POSTGRES_URL=postgresql+psycopg2://evaluation:evaluation@evaluation-db:5432/graphvis_test evaluation-backend python -m pytest -q
+docker compose -p graphvis-tests -f docker-compose.evaluation.yml exec -T -e TEST_POSTGRES_URL=postgresql+psycopg2://evaluation:evaluation@evaluation-db:5432/graphvis_test evaluation-networkx python -m pytest -q
 # Stop only the disposable test stack:
 docker compose -p graphvis-tests -f docker-compose.evaluation.yml -f docker-compose.test.yml down -v
 ```

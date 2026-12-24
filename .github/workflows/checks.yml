@@ -34,8 +34,8 @@ jobs:
         run: docker compose -p graphvis-ci -f docker-compose.evaluation.yml exec -T evaluation-db psql -U evaluation -d graphvis_evaluation -c 'CREATE DATABASE graphvis_test'
       - name: Backend tests including PostgreSQL locks and live MCP
         run: docker compose -p graphvis-ci -f docker-compose.evaluation.yml exec -T -e TEST_POSTGRES_URL=postgresql+psycopg2://evaluation:evaluation@evaluation-db:5432/graphvis_test evaluation-backend python -m pytest -q -o cache_dir=/tmp/pytest-cache
-      - name: NetworkX tests
-        run: docker compose -p graphvis-ci -f docker-compose.evaluation.yml exec -T evaluation-networkx python -m pytest -q -o cache_dir=/tmp/pytest-cache
+      - name: NetworkX tests including PostgreSQL locks
+        run: docker compose -p graphvis-ci -f docker-compose.evaluation.yml exec -T -e TEST_POSTGRES_URL=postgresql+psycopg2://evaluation:evaluation@evaluation-db:5432/graphvis_test evaluation-networkx python -m pytest -q -o cache_dir=/tmp/pytest-cache
       - name: Host documentation and evaluation tests
         run: |
           uv venv --python 3.12 .ci-venv

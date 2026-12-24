@@ -351,7 +351,10 @@ def analysis_clustering_coefficient(
             node_map[nid]: val for nid, val in clustering.items() if nid in node_map
         }
 
-        bulk_save_node_attributes(network_id, attr_name, "float", data_map, db)
+        # Committed with the stamp below, so the two always belong together.
+        bulk_save_node_attributes(
+            network_id, attr_name, "float", data_map, db, commit=False
+        )
         update_attribute_cache_metadata(
             network_id,
             attr_name,

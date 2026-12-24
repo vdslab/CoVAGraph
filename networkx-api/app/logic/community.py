@@ -110,7 +110,10 @@ def calculate_community(
                 data_map[db_node_id] = cluster_id
 
     # Save to DB
-    bulk_save_node_attributes(network_id, attr_name, "string", data_map, db)
+    # Committed with the stamp below, so the two always belong together.
+    bulk_save_node_attributes(
+        network_id, attr_name, "string", data_map, db, commit=False
+    )
 
     update_attribute_cache_metadata(
         network_id,
