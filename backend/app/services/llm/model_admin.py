@@ -4,7 +4,7 @@ import asyncio
 import os
 
 from .providers.factory import instantiate
-from .providers.types import LLMMessage, LLMTextPart
+from .providers.types import LLMMessage, LLMTextPart, UsageData
 
 
 def _vertex_models(publisher):
@@ -62,10 +62,16 @@ async def discover(provider, model):
         return sorted([m.id async for m in client.models.list()])
 
 
-async def probe(provider, model):
+async def probe(provider, model) -> UsageData:
+    """Ask the model for a word; returns what that cost, or raises."""
     client = instantiate(provider, model)
     history = [LLMMessage(role="user", parts=[LLMTextPart(text="Reply only with OK.")])]
+    usage, answered = UsageData(), False
+    # Read to the end: providers report usage last.
     async for chunk in client.generate(history, [], "Connection test."):
-        if chunk.text and chunk.text.strip():
-            return
-    raise ValueError("Empty response")
+        answered = answered or bool(chunk.text and chunk.text.strip())
+        if chunk.usage:
+            usage.add(chunk.usage)
+    if not answered:
+        raise ValueError("Empty response")
+    return usage

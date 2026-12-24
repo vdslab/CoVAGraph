@@ -9,11 +9,13 @@ import {
 } from '../services/api';
 import { downloadBlob } from '../utils/download';
 import { summarizeEvent, traceHighlights } from '../utils/adminTrace';
+import { when } from '../utils/adminFormat';
 import { formatCost, formatTokenCount } from '../utils/usageFormat';
+import UsageSummary from '../components/usage/UsageSummary';
+import { useT } from '../i18n';
 import ViewThumbnail from '../components/chat/ViewThumbnail';
 import './AdminPage.css';
 
-const when = (iso) => (iso ? new Date(iso).toLocaleString() : '—');
 const seconds = (ms) => (ms == null ? '—' : `${(ms / 1000).toFixed(1)} s`);
 const json = (value) => JSON.stringify(value, null, 2);
 
@@ -67,6 +69,7 @@ const Json = ({ label, value }) => (
 );
 
 const AdminViewPreview = ({ chatId, version, onOpen }) => {
+  const t = useT();
   const [thumbnail, setThumbnail] = useState(null);
   const label = `View ${versionLabel(version)}`;
 
@@ -88,7 +91,7 @@ const AdminViewPreview = ({ chatId, version, onOpen }) => {
       type="button"
       className="admin-view-card"
       onClick={() => onOpen(version, thumbnail)}
-      aria-label={`Open ${label}`}
+      aria-label={t('Open {name}', { name: label })}
     >
       <div className="admin-view-card__media">
         <ViewThumbnail
@@ -108,6 +111,7 @@ const AdminViewPreview = ({ chatId, version, onOpen }) => {
 };
 
 const ViewLightbox = ({ chatId, item, onClose }) => {
+  const t = useT();
   if (!item) return null;
   const { version, thumbnail } = item;
   const imageUrl = version.has_image ? adminViewVersionImageUrl(chatId, version.number) : null;
@@ -128,11 +132,11 @@ const ViewLightbox = ({ chatId, item, onClose }) => {
                 href={imageUrl}
                 download={`chat-${chatId}-view-${version.number}.png`}
               >
-                <Download size={14} aria-hidden /> Image
+                <Download size={14} aria-hidden /> {t('Image')}
               </a>
             )}
-            <button type="button" className="btn btn-outline" onClick={onClose} aria-label="Close preview">
-              <X size={14} aria-hidden /> Close
+            <button type="button" className="btn btn-outline" onClick={onClose} aria-label={t('Close preview')}>
+              <X size={14} aria-hidden /> {t('Close')}
             </button>
           </div>
         </div>
@@ -144,23 +148,25 @@ const ViewLightbox = ({ chatId, item, onClose }) => {
           )}
         </div>
         <p className="admin-muted admin-lightbox__foot">
-          Network: {version.network_name ?? `#${version.network_id}`}
-          {version.styles?.length > 0 && ` · Styles: ${version.styles.join(', ')}`}
-          {version.made_by && ` · Made by: ${version.made_by}`}
+          {t('Network')}: {version.network_name ?? `#${version.network_id}`}
+          {version.styles?.length > 0 && ` · ${t('Styles')}: ${version.styles.join(', ')}`}
+          {version.made_by && ` · ${t('Made by')}: ${version.made_by}`}
         </p>
       </div>
     </div>
   );
 };
 
-const Tools = ({ tools }) => (
+const Tools = ({ tools }) => {
+  const t = useT();
+  return (
   <table className="admin-table admin-table--compact">
     <thead>
       <tr>
-        <th scope="col">Tool</th>
-        <th scope="col">Status</th>
-        <th scope="col" className="num">Time</th>
-        <th scope="col">Arguments and result</th>
+        <th scope="col">{t('Tool')}</th>
+        <th scope="col">{t('Status')}</th>
+        <th scope="col" className="num">{t('Time')}</th>
+        <th scope="col">{t('Arguments and result')}</th>
       </tr>
     </thead>
     <tbody>
@@ -170,25 +176,27 @@ const Tools = ({ tools }) => (
           <td>{tool.status}{tool.error ? `: ${tool.error}` : ''}</td>
           <td className="num">{seconds(tool.duration_ms)}</td>
           <td>
-            <Json label="arguments" value={tool.arguments} />
-            <Json label="result (as the model saw it)" value={tool.result} />
+            <Json label={t('arguments')} value={tool.arguments} />
+            <Json label={t('result (as the model saw it)')} value={tool.result} />
           </td>
         </tr>
       ))}
     </tbody>
   </table>
-);
+  );
+};
 
 const Trace = ({ trace }) => {
-  if (!trace) return <p className="admin-muted">No trace: this turn predates the record.</p>;
+  const t = useT();
+  if (!trace) return <p className="admin-muted">{t('No trace: this turn predates the record.')}</p>;
   const highlights = traceHighlights(trace.events);
   return (
     <details className="admin-trace">
       <summary>
-        Trace · {trace.status} · {highlights.rounds ?? '?'} rounds
-        {' · '}skills suggested: {highlights.skillsSuggested.join(', ') || '—'}
-        {' · '}loaded: {highlights.skillsLoaded.join(', ') || '—'}
-        {highlights.refused > 0 && ` · ${highlights.refused} refused`}
+        {t('Trace')} · {trace.status} · {t('{count} rounds', { count: highlights.rounds ?? '?' })}
+        {' · '}{t('skills suggested')}: {highlights.skillsSuggested.join(', ') || '—'}
+        {' · '}{t('loaded')}: {highlights.skillsLoaded.join(', ') || '—'}
+        {highlights.refused > 0 && ` · ${t('{count} refused', { count: highlights.refused })}`}
       </summary>
       <ol className="admin-events">
         {trace.events.map((event) => (
@@ -208,21 +216,28 @@ const Trace = ({ trace }) => {
   );
 };
 
-const Turn = ({ chatId, turn, views, onOpenView }) => (
-  <section className="admin-card admin-turn" aria-label={`Turn ${turn.index}`}>
+const Turn = ({ chatId, turn, views, onOpenView }) => {
+  const t = useT();
+  const title = t('Turn {number}', { number: turn.index });
+  return (
+  <section className="admin-card admin-turn" aria-label={title}>
     <header className="admin-turn__head">
-      <strong>Turn {turn.index}</strong>
+      <strong>{title}</strong>
       <span>{when(turn.sent_at)}</span>
       <span>
         {seconds(turn.elapsed_ms)}
-        {turn.reply_time_is_lower_bound ? ' or more' : ''}
+        {turn.reply_time_is_lower_bound ? t(' or more') : ''}
       </span>
-      {turn.answer_channel && <span>answer: {turn.answer_channel}</span>}
-      {turn.app_version && <span>version: {formatVersion(turn.app_version)}</span>}
+      {turn.answer_channel && <span>{t('answer')}: {turn.answer_channel}</span>}
+      {turn.app_version && <span>{t('version')}: {formatVersion(turn.app_version)}</span>}
       {turn.usage && (
         <span>
-          {turn.usage.model} · {formatTokenCount(turn.usage.input_tokens)} in
-          {' / '}{formatTokenCount(turn.usage.output_tokens)} out
+          {turn.usage.model}
+          {' · '}
+          {t('{input} in · {output} out', {
+            input: formatTokenCount(turn.usage.input_tokens),
+            output: formatTokenCount(turn.usage.output_tokens),
+          })}
           {' · '}{formatCost(turn.usage.estimated_cost_usd)}
         </span>
       )}
@@ -230,10 +245,10 @@ const Turn = ({ chatId, turn, views, onOpenView }) => (
     <div className="admin-message admin-message--user">{turn.user_message}</div>
     {turn.tools.length > 0 && <Tools tools={turn.tools} />}
     <div className="admin-message admin-message--reply">
-      {turn.reply ?? <span className="admin-muted">No reply was stored.</span>}
+      {turn.reply ?? <span className="admin-muted">{t('No reply was stored.')}</span>}
     </div>
     {views.length > 0 && (
-      <div className="admin-views-row" aria-label={`Visualizations for Turn ${turn.index}`}>
+      <div className="admin-views-row" aria-label={t('Visualizations for turn {number}', { number: turn.index })}>
         {views.map((version) => (
           <AdminViewPreview
             key={version.number}
@@ -246,10 +261,12 @@ const Turn = ({ chatId, turn, views, onOpenView }) => (
     )}
     <Trace trace={turn.trace} />
   </section>
-);
+  );
+};
 
 /** One chat's record, turn by turn (ADR 0075). Read only. */
 const AdminChatPage = () => {
+  const t = useT();
   const { id } = useParams();
   const [detail, setDetail] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -274,14 +291,14 @@ const AdminChatPage = () => {
     .then(({ data }) => downloadBlob(data, `chat-${id}.json`))
     .catch((error) => console.error('Chat export failed:', error));
 
-  if (failed) return <div className="admin-page"><p role="alert">The chat could not be loaded.</p></div>;
-  if (!detail) return <div className="admin-page"><p role="status">Loading…</p></div>;
+  if (failed) return <div className="admin-page"><p role="alert">{t('The chat could not be loaded.')}</p></div>;
+  if (!detail) return <div className="admin-page"><p role="status">{t('Loading…')}</p></div>;
 
   const { chat, record } = detail;
   const appVersions = record.app_versions ?? [];
   return (
     <div className="admin-page">
-      <Link to="/admin" className="admin-back">← All chats</Link>
+      <Link to="/admin" className="admin-back">{t('← All chats')}</Link>
       <div className="admin-page__head">
         <h2>{chat.name} <span className="admin-muted">#{chat.id}</span></h2>
         <button type="button" className="btn btn-outline" onClick={download}>
@@ -289,18 +306,25 @@ const AdminChatPage = () => {
         </button>
       </div>
       <dl className="admin-facts">
-        <dt>User</dt><dd>{chat.username}</dd>
-        <dt>Mode</dt><dd>{record.presentation_mode}</dd>
-        <dt>Version</dt>
+        <dt>{t('User')}</dt><dd>{chat.username}</dd>
+        <dt>{t('Mode')}</dt><dd>{record.presentation_mode}</dd>
+        <dt>{t('Version')}</dt>
         <dd>{appVersions.length > 0 ? appVersions.map(formatVersion).join(', ') : '—'}</dd>
-        <dt>Network</dt><dd>{record.network?.root_name ?? '—'}</dd>
-        <dt>Created</dt><dd>{when(record.created_at)}</dd>
-        <dt>Turns</dt><dd>{record.turns.length}</dd>
+        <dt>{t('Network')}</dt><dd>{record.network?.root_name ?? '—'}</dd>
+        <dt>{t('Created')}</dt><dd>{when(record.created_at)}</dd>
+        <dt>{t('Turns')}</dt><dd>{record.turns.length}</dd>
       </dl>
 
+      {detail.usage && (
+        <section className="admin-card" aria-label={t('Usage')}>
+          <h3>{t('Usage')}</h3>
+          <UsageSummary totals={detail.usage} />
+        </section>
+      )}
+
       {versions.length > 0 && (
-        <section className="admin-card" aria-label="Visualizations">
-          <h3>Visualizations ({versions.length})</h3>
+        <section className="admin-card" aria-label={t('Visualizations')}>
+          <h3>{t('Visualizations')} ({versions.length})</h3>
           <div className="admin-views-grid">
             {versions.map((version) => (
               <AdminViewPreview
@@ -326,19 +350,19 @@ const AdminChatPage = () => {
 
       {record.turns_without_reply.length > 0 && (
         <section className="admin-card">
-          <h3>Turns without a reply</h3>
+          <h3>{t('Turns without a reply')}</h3>
           {record.turns_without_reply.map((trace) => <Trace key={trace.turn_id} trace={trace} />)}
         </section>
       )}
 
       <section className="admin-card">
-        <h3>Questions, adjustable fields and system prompts</h3>
-        <Json label={`questions (${record.questions.length})`} value={record.questions} />
-        <Json label={`adjustable fields (${record.tunings.length})`} value={record.tunings} />
-        <Json label={`changes (${record.tuning_changes.length})`} value={record.tuning_changes} />
+        <h3>{t('Questions, adjustable fields and system prompts')}</h3>
+        <Json label={`${t('questions')} (${record.questions.length})`} value={record.questions} />
+        <Json label={`${t('adjustable fields')} (${record.tunings.length})`} value={record.tunings} />
+        <Json label={`${t('changes')} (${record.tuning_changes.length})`} value={record.tuning_changes} />
         {Object.entries(record.system_prompts).map(([key, text]) => (
           <details key={key} className="admin-json">
-            <summary>system prompt {key.slice(0, 12)}</summary>
+            <summary>{t('system prompt')} {key.slice(0, 12)}</summary>
             <pre>{text}</pre>
           </details>
         ))}

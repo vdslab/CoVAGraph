@@ -33,7 +33,7 @@ describe('UserAdminPage', () => {
 
     const list = screen.getByRole('region', { name: 'Existing users' });
     expect(await within(list).findByText('admin')).toBeInTheDocument();
-    expect(within(list).getByText('Admin')).toBeInTheDocument();
+    expect(within(list).getByText('Administrator')).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'participant01' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'password123' } });

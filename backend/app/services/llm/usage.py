@@ -11,6 +11,7 @@ from .providers.types import TurnUsage, UsageData
 
 PURPOSE_AGENT_TURN = "agent_turn"
 PURPOSE_TITLE = "title"
+PURPOSE_MODEL_TEST = "model_test"
 
 
 def usage_payload(usage: UsageData, provider: str, model: str) -> Dict[str, Any]:
@@ -31,16 +32,16 @@ def record_usage(
     model: str,
     chat_id: Optional[int] = None,
     message_id: Optional[int] = None,
+    user_id: Optional[int] = None,
     purpose: str = PURPOSE_AGENT_TURN,
 ) -> Optional[models.LlmUsage]:
     """Store one task's usage. Returns None, storing nothing, if no tokens were used.
 
-    The caller commits. `user_id` is taken from the chat so every row can be
-    totalled per user even after its message is gone.
+    The caller commits. `user_id` is taken from the chat, when there is one, so
+    every row can be totalled per user even after its message is gone.
     """
     if usage.is_empty or not provider:
         return None
-    user_id = None
     if chat_id is not None:
         user_id = (
             db.query(models.Chat.user_id).filter(models.Chat.id == chat_id).scalar()

@@ -425,3 +425,27 @@ def test_missing_tool_use_ids_are_unique_and_match_their_results():
     result_ids = [block["tool_use_id"] for block in messages[2]["content"]]
     assert len(set(use_ids)) == 2
     assert result_ids == use_ids
+
+
+@pytest.mark.asyncio
+async def test_a_stream_that_breaks_off_reports_its_usage():
+    from types import SimpleNamespace
+
+    provider = _provider()
+
+    async def broken():
+        usage = SimpleNamespace(input_tokens=7, cache_read_input_tokens=20)
+        yield SimpleNamespace(
+            type="message_start", message=SimpleNamespace(usage=usage)
+        )
+        raise RuntimeError("connection lost")
+
+    _mock_stream(provider, [])
+    stream = provider.client.messages.stream.return_value
+    stream.__aenter__.return_value = broken()
+    chunks = []
+    with pytest.raises(RuntimeError):
+        async for chunk in provider._stream([], [], "prompt"):
+            chunks.append(chunk)
+    (chunk,) = chunks
+    assert chunk.usage.input_tokens == 27 and chunk.usage.cached_input_tokens == 20

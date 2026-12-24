@@ -171,15 +171,16 @@
   position: relative;
   flex: 1 1 0;
   min-width: 2px;
-  max-width: 28px;
   height: 100%;
   display: flex;
   align-items: flex-end;
+  justify-content: center;
   outline: none;
 }
 
 .daily-chart__bar {
   width: 100%;
+  max-width: 28px;
   background: var(--md-sys-color-primary);
   border-radius: 4px 4px 0 0;
   opacity: 0.85;
@@ -226,6 +227,7 @@
 /* --- Tables --------------------------------------------------------------- */
 
 .usage-table-wrap {
+  flex-shrink: 0;
   overflow-x: auto;
 }
 

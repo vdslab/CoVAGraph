@@ -57,6 +57,8 @@ def test_admins_come_from_the_environment(people):
         "/admin/chats/{id}/view-versions/1/image",
         "/admin/chats/{id}/view-versions/1/thumbnail",
         "/admin/users",
+        "/admin/users/1",
+        "/admin/usage",
     ],
 )
 async def test_a_participant_is_refused(async_client, people, path):
@@ -83,6 +85,7 @@ async def test_an_admin_reads_another_users_chat(async_client, people):
 
     detail = (await async_client.get(f"/admin/chats/{chat.id}")).json()
     assert detail["chat"]["username"] == "participant"
+    assert detail["usage"]["estimated_cost_usd"] == 0.002
     (turn,) = detail["record"]["turns"]
     assert turn["user_message"] == "色分けして" and turn["reply"] == "分けました"
 
@@ -95,7 +98,9 @@ async def test_an_admin_reads_another_users_chat(async_client, people):
 
 
 @pytest.mark.asyncio
-async def test_an_admin_reads_view_version_images_and_thumbnails(async_client, people, db):
+async def test_an_admin_reads_view_version_images_and_thumbnails(
+    async_client, people, db
+):
     researcher, _, chat = people
     png_bytes = b"\x89PNG\r\n\x1a\nfake-image"
     db.add(
@@ -105,7 +110,11 @@ async def test_an_admin_reads_view_version_images_and_thumbnails(async_client, p
             number=1,
             source="initial",
             snapshot={"layout_name": "forceatlas2", "styles": {"node_color": {"a": 1}}},
-            thumbnail={"nodes": [[0, 0, "#123456", False]], "edges": [], "total_nodes": 1},
+            thumbnail={
+                "nodes": [[0, 0, "#123456", False]],
+                "edges": [],
+                "total_nodes": 1,
+            },
             image=png_bytes,
             image_type="image/png",
             content_hash="hash-1",
@@ -131,7 +140,9 @@ async def test_an_admin_reads_view_version_images_and_thumbnails(async_client, p
     assert thumb.json()["thumbnail"]["total_nodes"] == 1
     assert thumb.json()["layout"] == "forceatlas2"
 
-    missing_img = await async_client.get(f"/admin/chats/{chat.id}/view-versions/9/image")
+    missing_img = await async_client.get(
+        f"/admin/chats/{chat.id}/view-versions/9/image"
+    )
     assert missing_img.status_code == 404
 
 
@@ -217,15 +228,16 @@ async def test_model_policy(async_client, people, monkeypatch, db):
 
 @pytest.mark.asyncio
 async def test_diagnostics_require_admin_and_never_enable_models(
-    async_client, people, monkeypatch
+    async_client, db, people, monkeypatch
 ):
     from unittest.mock import AsyncMock
 
     from app.services.llm import model_admin
+    from app.services.llm.providers.types import UsageData
 
     researcher, participant, _ = people
     monkeypatch.setenv("LLM_ALLOWED_MODELS", "")
-    probe = AsyncMock()
+    probe = AsyncMock(return_value=UsageData(input_tokens=8, output_tokens=2))
     monkeypatch.setattr(model_admin, "probe", probe)
     monkeypatch.setattr(model_admin, "discover", AsyncMock(return_value=["new"]))
     body = {"provider": "anthropic", "model": "claude-opus-5-5"}
@@ -240,6 +252,9 @@ async def test_diagnostics_require_admin_and_never_enable_models(
     assert response.json() == ["new"]
     assert (await async_client.post(url, json=body)).status_code == 200
     probe.assert_awaited_once_with("anthropic", "claude-opus-5-5")
+    # The test call is billed, so it is in the administrator's usage.
+    tested = db.query(models.LlmUsage).filter_by(purpose="model_test").one()
+    assert tested.user_id == researcher.id and tested.input_tokens == 8
     assert (await async_client.get("/chat/providers")).json() == []
 
 

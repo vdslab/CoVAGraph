@@ -1,11 +1,12 @@
-"""Administrator chat review and model policy (ADR 0075, 0083)."""
+"""Administrator chat review, model policy and spending (ADR 0075, 0083, 0093)."""
 
 import asyncio
-from typing import Literal
+from datetime import timezone
+from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import JSONResponse, Response
-from pydantic import BaseModel
+from pydantic import AwareDatetime, BaseModel
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -13,8 +14,16 @@ from sqlalchemy.orm import Session
 from app import schemas
 from app.api.v1.endpoints.auth import get_current_user
 from app.core import admin, database, security
-from app.services import admin_view, study_export, view_versions
+from app.schemas.usage import AdminUsageReport, UsageTagInput
+from app.services import (
+    admin_view,
+    study_export,
+    usage_report,
+    user_settings,
+    view_versions,
+)
 from app.services.llm import model_admin
+from app.services.llm import usage as llm_usage
 from app.services.llm.catalog import get_available_provider_catalog, read_policy
 from common import models
 
@@ -34,11 +43,12 @@ def get_admin_user(
 
 @router.get("/chats")
 def list_chats(
+    user_id: Optional[int] = None,
     _: models.User = Depends(get_admin_user),
     db: Session = Depends(database.get_db),
 ):
-    """Every user's chats, most recently active first, with their counts."""
-    return admin_view.list_chats(db)
+    """Every user's chats, or one user's, most recently active first."""
+    return admin_view.list_chats(db, user_id=user_id)
 
 
 @router.get("/chats/{chat_id}")
@@ -111,6 +121,8 @@ def _user_row(user: models.User, chat_count: int) -> dict:
         "username": user.username,
         "is_admin": admin.is_admin(user.username),
         "language": user.language,
+        "default_provider": user.default_provider,
+        "default_model": user.default_model,
         "chat_count": chat_count,
     }
 
@@ -136,6 +148,18 @@ def list_users(
         .all()
     )
     return [_user_row(user, int(chat_count or 0)) for user, chat_count in rows]
+
+
+@router.get("/users/{user_id}")
+def read_user(
+    user_id: int,
+    _: models.User = Depends(get_admin_user),
+    db: Session = Depends(database.get_db),
+):
+    user = db.get(models.User, user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    return _user_row(user, db.query(models.Chat).filter_by(user_id=user_id).count())
 
 
 @router.post("/users", status_code=status.HTTP_201_CREATED)
@@ -170,17 +194,81 @@ def create_user(
 @router.patch("/users/{user_id}")
 def update_user(
     user_id: int,
-    body: schemas.AdminUserUpdate,
+    body: schemas.UserSettingsUpdate,
     _: models.User = Depends(get_admin_user),
     db: Session = Depends(database.get_db),
 ):
-    """Change the language of an account's screens (ADR 0085)."""
+    """Change an account's screen language or default model (ADR 0085, 0093)."""
     user = db.get(models.User, user_id)
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
-    user.language = body.language
+    user_settings.apply(db, user, body)
     db.commit()
     return _user_row(user, db.query(models.Chat).filter_by(user_id=user_id).count())
+
+
+@router.get("/usage", response_model=AdminUsageReport)
+def read_usage(
+    since: Optional[AwareDatetime] = None,
+    until: Optional[AwareDatetime] = None,
+    tz: Optional[str] = None,
+    user_id: Optional[int] = None,
+    _: models.User = Depends(get_admin_user),
+    db: Session = Depends(database.get_db),
+):
+    """Usage of everyone, or of one user, from `since` up to, not including, `until`.
+
+    `tags` always covers the whole record, whatever the period.
+    """
+    since = since and since.astimezone(timezone.utc)
+    until = until and until.astimezone(timezone.utc)
+    report = usage_report.all_usage(db, since, until, tz, user_id)
+    return {**report, "tags": usage_report.tag_usage(db, user_id)}
+
+
+def _save_tag(db: Session, tag: models.UsageTag, body: UsageTagInput) -> dict:
+    tag.name = body.name
+    tag.starts_at = body.starts_at.astimezone(timezone.utc)
+    db.add(tag)
+    db.commit()
+    return {"id": tag.id}
+
+
+def _get_tag(db: Session, tag_id: int) -> models.UsageTag:
+    tag = db.get(models.UsageTag, tag_id)
+    if tag is None:
+        raise HTTPException(status_code=404, detail="Tag not found")
+    return tag
+
+
+@router.post("/usage/tags", status_code=status.HTTP_201_CREATED)
+def create_usage_tag(
+    body: UsageTagInput,
+    _: models.User = Depends(get_admin_user),
+    db: Session = Depends(database.get_db),
+):
+    return _save_tag(db, models.UsageTag(), body)
+
+
+@router.put("/usage/tags/{tag_id}")
+def update_usage_tag(
+    tag_id: int,
+    body: UsageTagInput,
+    _: models.User = Depends(get_admin_user),
+    db: Session = Depends(database.get_db),
+):
+    return _save_tag(db, _get_tag(db, tag_id), body)
+
+
+@router.delete("/usage/tags/{tag_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_usage_tag(
+    tag_id: int,
+    _: models.User = Depends(get_admin_user),
+    db: Session = Depends(database.get_db),
+):
+    """Remove the tag only; the usage it marked stays."""
+    db.delete(_get_tag(db, tag_id))
+    db.commit()
 
 
 class PolicyUpdate(BaseModel):
@@ -236,16 +324,18 @@ class ModelRequest(BaseModel):
 async def diagnose_model(
     action: Literal["discover", "test"],
     body: ModelRequest,
-    _: models.User = Depends(get_admin_user),
+    current_user: models.User = Depends(get_admin_user),
+    db: Session = Depends(database.get_db),
 ):
+    user_id = current_user.id
+    database.end_transaction(db)  # the provider may take seconds
     if (body.provider, body.model) not in await asyncio.to_thread(_candidates):
         raise HTTPException(422, "Unsupported model")
     try:
         async with asyncio.timeout(30):
             if action == "discover":
                 return await model_admin.discover(body.provider, body.model)
-            await model_admin.probe(body.provider, body.model)
-            return {"ok": True}
+            used = await model_admin.probe(body.provider, body.model)
     except PermissionError as exc:
         raise HTTPException(
             403, "Catalog access denied. Check Vertex AI serviceusage.services.use."
@@ -254,3 +344,13 @@ async def diagnose_model(
         raise HTTPException(
             502, "Provider request failed. Check credentials and model access."
         ) from exc
+    llm_usage.record_usage(
+        db,
+        used,
+        provider=body.provider,
+        model=body.model,
+        user_id=user_id,
+        purpose=llm_usage.PURPOSE_MODEL_TEST,
+    )
+    db.commit()
+    return {"ok": True}

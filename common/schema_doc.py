@@ -55,6 +55,7 @@ DOMAINS: List[Tuple[str, str, Tuple[str, ...]]] = [
             "tool_executions",
             "agent_turns",
             "llm_usages",
+            "usage_tags",
         ),
     ),
     (

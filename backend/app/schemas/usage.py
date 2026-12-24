@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import List, Optional
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
 class LlmUsageBase(BaseModel):
@@ -79,3 +79,39 @@ class UserUsageReport(BaseModel):
     by_model: List[ModelUsage]
     by_chat: List[ChatUsageSummary]
     by_day: List[DailyUsage]
+
+
+class AccountUsage(UsageTotals):
+    user_id: Optional[int] = None
+    username: Optional[str] = None
+
+
+class AccountChatUsage(ChatUsageSummary):
+    username: Optional[str] = None
+
+
+class UsageTagInput(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str = Field(min_length=1, max_length=100)
+    starts_at: AwareDatetime
+
+
+class UsageTagReport(BaseModel):
+    id: int
+    name: str
+    starts_at: datetime
+    ends_at: Optional[datetime] = None
+    section: UsageTotals
+    to_date: UsageTotals
+
+
+class AdminUsageReport(BaseModel):
+    since: Optional[datetime] = None
+    until: Optional[datetime] = None
+    totals: UsageTotals
+    by_user: List[AccountUsage]
+    by_chat: List[AccountChatUsage]
+    by_model: List[ModelUsage]
+    by_day: List[DailyUsage]
+    tags: List[UsageTagReport]
