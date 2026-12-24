@@ -88,6 +88,7 @@ services:
       # One day: the 30-minute default signed people out in mid-analysis.
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-1440}
       ALLOW_REGISTRATION: "false"
+      API_DOCS: "false"
       NETWORKX_API_URL: http://networkx-api:8001
       ADMIN_USERNAMES: ${ADMIN_USERNAMES:-}
       LLM_PROVIDER: google
