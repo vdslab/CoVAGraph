@@ -45,7 +45,9 @@ PROVIDER_CATALOG: List[Dict[str, Any]] = [
         "id": "anthropic",
         "label": "Anthropic Claude",
         "models": [
+            {"id": "claude-fable-5-2", "label": "Claude Fable 5.2"},
             {"id": "claude-opus-5-6", "label": "Claude Opus 5.6"},
+            {"id": "claude-sonnet-5-6", "label": "Claude Sonnet 5.6"},
             {"id": "claude-opus-5-5", "label": "Claude Opus 5.5"},
             {"id": "claude-sonnet-5-5", "label": "Claude Sonnet 5.5"},
             {"id": "claude-haiku-5-5", "label": "Claude Haiku 5.5"},
@@ -75,6 +77,10 @@ PROVIDER_CATALOG: List[Dict[str, Any]] = [
             {"id": "google/gemma-4-26b-a4b-it-maas", "label": "Gemma 4 26B"},
             {"id": "openai/gpt-oss-120b-maas", "label": "gpt-oss 120B"},
             {"id": "zai-org/glm-5.2-maas", "label": "GLM 5.2"},
+            {
+                "id": "deepseek-ai/deepseek-v4.1-flash-1017-maas",
+                "label": "DeepSeek V4.1 Flash 1017 (Preview)",
+            },
         ],
     },
 ]

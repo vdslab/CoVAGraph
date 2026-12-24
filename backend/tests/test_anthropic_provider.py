@@ -80,7 +80,23 @@ def test_converts_tools_with_an_empty_schema_fallback():
     "model, expected",
     [
         (
+            "claude-fable-5-2",
+            {
+                "type": "adaptive",
+                "display": "summarized",
+                "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+            },
+        ),
+        (
             "claude-opus-5-6",
+            {
+                "type": "adaptive",
+                "display": "summarized",
+                "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+            },
+        ),
+        (
+            "claude-sonnet-5-6",
             {
                 "type": "adaptive",
                 "display": "summarized",
@@ -130,10 +146,13 @@ async def test_effort_is_sent_only_to_adaptive_models():
     assert "output_config" not in provider.client.messages.stream.call_args.kwargs
 
 
+@pytest.mark.parametrize(
+    "model", ["claude-fable-5-2", "claude-opus-5-6", "claude-sonnet-5-6"]
+)
 @pytest.mark.asyncio
-async def test_binding_beta_header_is_sent_only_to_prefix_checked_models():
+async def test_binding_beta_header_is_sent_only_to_prefix_checked_models(model):
     provider = _provider()
-    provider.model_name = "claude-opus-5-6"
+    provider.model_name = model
     _mock_stream(provider, [])
     async for _ in provider._stream([], [], "prompt"):
         pass
