@@ -270,6 +270,7 @@ class GoogleGenAIProvider(LLMProvider):
         )
 
         last_usage = None
+        finish_reason = None
 
         try:
             async for chunk in response:
@@ -279,6 +280,9 @@ class GoogleGenAIProvider(LLMProvider):
                 if not chunk.candidates:
                     continue
                 cand = chunk.candidates[0]
+                reason = getattr(cand, "finish_reason", None)
+                if reason:
+                    finish_reason = str(getattr(reason, "value", reason))
                 if not (cand.content and cand.content.parts):
                     continue
 
@@ -313,4 +317,6 @@ class GoogleGenAIProvider(LLMProvider):
             raise
 
         if last_usage is not None:
-            yield StreamChunk(usage=usage_from_metadata(last_usage))
+            yield StreamChunk(
+                usage=usage_from_metadata(last_usage), finish_reason=finish_reason
+            )

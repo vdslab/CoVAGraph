@@ -25,7 +25,7 @@
 
 タグごとの金額は保存せず、表示するたびに使用量の記録から計算する。
 
-保存済みの金額は書き換えない（ADR [0063](./0063-vertex-pricing-and-hydrogen-default.md)）。
+保存済みの金額は、アプリからは書き換えない（ADR [0063](./0063-vertex-pricing-and-hydrogen-default.md)）。
 
 ## 帰結
 

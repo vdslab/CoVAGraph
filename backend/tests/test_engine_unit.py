@@ -1009,3 +1009,16 @@ async def test_group_count_allows_explanations_and_measured_reports(
     )
     assert text == "結果の読み方です。"
     mock_agent.provider.generate.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_the_finish_reason_is_kept_for_the_trace(mock_agent, mock_queue):
+    await mock_agent._consume_stream(
+        _async_iter([StreamChunk(text="hi"), StreamChunk(finish_reason="STOP")]),
+        mock_queue,
+    )
+    assert mock_agent.finish_reason == "STOP"
+
+    # One response's reason never describes the next.
+    await mock_agent._consume_stream(_async_iter([]), mock_queue)
+    assert mock_agent.finish_reason is None

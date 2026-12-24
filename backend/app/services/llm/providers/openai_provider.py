@@ -150,6 +150,7 @@ class OpenAIProvider(LLMProvider):
         messages = self._to_openai_messages(history, system_instruction)
         openai_tools = self._to_openai_tools(tools)
         pending_tools: dict[int, dict] = {}
+        finish_reason = None
 
         stream = await self.client.chat.completions.create(
             model=self.model_name,
@@ -162,6 +163,8 @@ class OpenAIProvider(LLMProvider):
 
         async for chunk in stream:
             usage = getattr(chunk, "usage", None)
+            for choice in getattr(chunk, "choices", None) or []:
+                finish_reason = getattr(choice, "finish_reason", None) or finish_reason
             if usage is not None:
                 # prompt_tokens includes the cached part, and completion_tokens
                 # includes reasoning — both already match UsageData's meaning.
@@ -177,7 +180,8 @@ class OpenAIProvider(LLMProvider):
                         reasoning_tokens=(
                             getattr(completion_details, "reasoning_tokens", 0) or 0
                         ),
-                    )
+                    ),
+                    finish_reason=finish_reason,
                 )
 
             choices = getattr(chunk, "choices", None) or []

@@ -132,9 +132,12 @@ class CoVAGraphAgent:
         usage = UsageData()
         thinking_parts: List[LLMThinkingPart] = []
 
+        self.finish_reason = None  # read by the trace
         database.end_transaction(self.db)  # the model may take minutes
         try:
             async for chunk in stream:
+                if chunk.finish_reason:
+                    self.finish_reason = chunk.finish_reason
                 if chunk.thought:
                     thought_content += chunk.thought
                     await self._emit_thinking_chunk(queue, chunk.thought)
@@ -396,6 +399,7 @@ class CoVAGraphAgent:
                 thought=chunk_thought or None,
                 tool_calls=[call.name for call in function_calls],
                 textual_tool_calls=textual_calls,
+                finish_reason=self.finish_reason,
                 input_tokens=iter_usage.input_tokens,
                 output_tokens=iter_usage.output_tokens,
                 cached_input_tokens=iter_usage.cached_input_tokens,

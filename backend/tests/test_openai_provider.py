@@ -276,3 +276,17 @@ async def test_streamed_call_without_id_gets_a_unique_one():
 
     ids = [call.call_id for chunk in result for call in chunk.function_calls]
     assert all(ids) and len(set(ids)) == 2
+
+
+@pytest.mark.asyncio
+async def test_the_finish_reason_arrives_with_the_usage():
+    usage = SimpleNamespace(prompt_tokens=3, completion_tokens=1)
+    result = await _collect(
+        [
+            _tool_chunk(0, "call_1", "node_list", "{}", "tool_calls"),
+            SimpleNamespace(choices=[], usage=usage),
+        ]
+    )
+
+    assert result[-1].usage.input_tokens == 3
+    assert result[-1].finish_reason == "tool_calls"

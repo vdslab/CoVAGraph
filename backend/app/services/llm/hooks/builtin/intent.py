@@ -154,6 +154,45 @@ def _offers_a_choice(text: str) -> bool:
     return len(candidates) >= 2 and _CHOICE_INVITATION.search(text) is not None
 
 
+# A decision only the user can make, named by what is being decided. An open
+# question ("which course interests you?") has no fixed options and must not match.
+_CRITERION = r"(?:基準|観点|方法|指標|定義|尺度|意味|見方|捉え方)"
+_CRITERION_QUESTION = re.compile(
+    rf"(?:どの|どちらの|どのような|いずれかの){_CRITERION}[^。！？?\n]{{0,80}}"
+    r"(?:選んで|お選び|選択して|教えて|お知らせ|指定して|しますか|選びますか|ですか)|"
+    r"\bwhich\s+(?:\w+\s+)?(?:criterion|criteria|measure|metric|method|approach|"
+    r"definition)\b[^.!\n]{0,80}(?:\?|\b(?:choose|select|pick|prefer)\b)",
+    re.IGNORECASE,
+)
+# Refers to an answer nobody was asked for ("選んだ基準で上位 3 件を…").
+_UNASKED_ANSWER = re.compile(
+    rf"(?:選んだ|選ばれた|お選びいただいた|選択した|選択された){_CRITERION}|"
+    r"\b(?:the|your)\s+(?:chosen|selected)\s+"
+    r"(?:criterion|measure|metric|method|approach|definition)\b",
+    re.IGNORECASE,
+)
+
+
+def _asks_without_options(text: str, state: dict) -> bool:
+    """The reply leaves a choice to the user but never says what the choices are."""
+    if len(_NUMBERED_CANDIDATE.findall(text)) >= 2:
+        return False  # the options are there; `_offers_a_choice` judges those
+    if any(
+        c["name"] in ("offer_parameter_tuning", "ask_user")
+        and c["status"] == "completed"
+        for c in state.get("executed_calls") or []
+    ):
+        return False
+    if _CRITERION_QUESTION.search(text):
+        return True
+    # After an answer, or once an analysis ran, "the chosen criterion" is a report.
+    return (
+        not state.get("resumed_from_input")
+        and state.get("tools_run", 0) <= 0
+        and _UNASKED_ANSWER.search(text) is not None
+    )
+
+
 @hook(HookEvent.NO_TOOL_CALLS, priority=10, name="nudge_stalled_intent")
 def nudge_stalled_intent(ctx: HookContext) -> None:
     """The model announced an action but called no tool: ask it to follow through."""
@@ -202,6 +241,18 @@ def force_final_summary(ctx: HookContext) -> None:
     )
 
 
+_MISSING_OPTIONS_PROMPT = (
+    "You left a decision to the user but never said what they can choose from, and "
+    "no question was recorded. The user already sees your explanation: do not "
+    "repeat it. Write one short sentence introducing the options, and in this same "
+    "response call ask_user with the concrete candidates in a select field, with "
+    "what each would calculate and show in option_details. Other/free-text is "
+    "added automatically. Do not execute any of the analyses. Write the question, "
+    "labels, and options in the actual user request's language. Wait for the "
+    "user's answer."
+)
+
+
 @hook(HookEvent.NO_TOOL_CALLS, priority=5, name="nudge_choice_ui")
 def nudge_choice_ui(ctx: HookContext) -> None:
     """Repair a prose-only menu asking for a decision, never execute its options.
@@ -214,6 +265,9 @@ def nudge_choice_ui(ctx: HookContext) -> None:
     The continuation deliberately asks the model to *keep* its explanation: an
     earlier version said not to repeat it, which produced turns whose entire
     content was a form.
+
+    A reply that asks for a criterion without naming any candidate gets the same
+    one repair: the user would otherwise have nothing to choose from.
     """
     if ctx.turn_state.get("input_request"):
         return
@@ -227,6 +281,10 @@ def nudge_choice_ui(ctx: HookContext) -> None:
         return
     text = ctx.assistant_text or ""
     if not _offers_a_choice(text):
+        if _asks_without_options(text, ctx.turn_state):
+            ctx.turn_state["choice_ui_nudged"] = True
+            logger.info("Choice left to the user without options — requesting them")
+            ctx.request_continuation(prompt=_MISSING_OPTIONS_PROMPT, model_text=text)
         return
     ctx.turn_state["choice_ui_nudged"] = True
     ctx.request_continuation(
