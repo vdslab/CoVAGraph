@@ -105,12 +105,22 @@ def read_chat_view_version_image(
     )
 
 
+def _user_row(user: models.User, chat_count: int) -> dict:
+    return {
+        "id": user.id,
+        "username": user.username,
+        "is_admin": admin.is_admin(user.username),
+        "language": user.language,
+        "chat_count": chat_count,
+    }
+
+
 @router.get("/users")
 def list_users(
     _: models.User = Depends(get_admin_user),
     db: Session = Depends(database.get_db),
 ):
-    """List every registered user with role and chat count."""
+    """List every registered user with role, language and chat count."""
     chat_counts = (
         db.query(
             models.Chat.user_id,
@@ -125,15 +135,7 @@ def list_users(
         .order_by(models.User.id.desc())
         .all()
     )
-    return [
-        {
-            "id": user.id,
-            "username": user.username,
-            "is_admin": admin.is_admin(user.username),
-            "chat_count": int(chat_count or 0),
-        }
-        for user, chat_count in rows
-    ]
+    return [_user_row(user, int(chat_count or 0)) for user, chat_count in rows]
 
 
 @router.post("/users", status_code=status.HTTP_201_CREATED)
@@ -151,6 +153,7 @@ def create_user(
     db_user = models.User(
         username=body.username,
         hashed_password=security.get_password_hash(body.password),
+        language=body.language,
     )
     db.add(db_user)
     try:
@@ -161,12 +164,23 @@ def create_user(
             status_code=409, detail="Username already registered"
         ) from exc
     db.refresh(db_user)
-    return {
-        "id": db_user.id,
-        "username": db_user.username,
-        "is_admin": admin.is_admin(db_user.username),
-        "chat_count": 0,
-    }
+    return _user_row(db_user, 0)
+
+
+@router.patch("/users/{user_id}")
+def update_user(
+    user_id: int,
+    body: schemas.AdminUserUpdate,
+    _: models.User = Depends(get_admin_user),
+    db: Session = Depends(database.get_db),
+):
+    """Change the language of an account's screens (ADR 0085)."""
+    user = db.get(models.User, user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    user.language = body.language
+    db.commit()
+    return _user_row(user, db.query(models.Chat).filter_by(user_id=user_id).count())
 
 
 class PolicyUpdate(BaseModel):

@@ -52,7 +52,9 @@ def register(
         raise HTTPException(status_code=409, detail="Username already registered")
 
     hashed_password = auth.get_password_hash(user.password)
-    db_user = models.User(username=user.username, hashed_password=hashed_password)
+    db_user = models.User(
+        username=user.username, hashed_password=hashed_password, language=user.language
+    )
     db.add(db_user)
     db.commit()
     db.refresh(db_user)

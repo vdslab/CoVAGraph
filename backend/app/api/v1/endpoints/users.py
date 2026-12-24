@@ -20,6 +20,7 @@ def _settings(user: models.User) -> dict:
         "username": user.username,
         "default_provider": user.default_provider,
         "default_model": user.default_model,
+        "language": user.language,
     }
 
 
@@ -35,11 +36,23 @@ def update_settings(
     current_user: models.User = Depends(get_current_user),
     db: Session = Depends(database.get_db),
 ):
-    """Set the provider/model used by chats that have not pinned their own.
+    """Set the screen language, and the model of chats that have not pinned one.
 
-    The pair must be one `GET /chat/providers` currently offers; send both as
-    null to fall back to the server default.
+    The provider and model must be a pair `GET /chat/providers` currently
+    offers; send both as null to fall back to the server default.
     """
+    if "language" in body.model_fields_set:
+        current_user.language = body.language
+    if body.model_fields_set & {"default_provider", "default_model"}:
+        _set_default_model(db, current_user, body)
+    db.commit()
+    db.refresh(current_user)
+    return _settings(current_user)
+
+
+def _set_default_model(
+    db: Session, user: models.User, body: schemas.UserSettingsUpdate
+) -> None:
     provider, model = body.default_provider, body.default_model
     if (provider is None) != (model is None):
         raise HTTPException(
@@ -56,11 +69,8 @@ def update_settings(
                 status_code=422, detail=f"Unavailable model: {provider}/{model}"
             )
 
-    current_user.default_provider = provider
-    current_user.default_model = model
-    db.commit()
-    db.refresh(current_user)
-    return _settings(current_user)
+    user.default_provider = provider
+    user.default_model = model
 
 
 @router.get("/me/usage", response_model=schemas.UserUsageReport)

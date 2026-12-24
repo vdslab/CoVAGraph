@@ -29,7 +29,9 @@ def run(db, monkeypatch, capsys):
 
 def test_creates_accounts_and_generates_blank_passwords(db, run):
     code, issued, _ = run("username,password\np01,givenpass\n")
-    assert code == 0 and issued == [{"username": "p01", "password": "givenpass"}]
+    assert code == 0 and issued == [
+        {"username": "p01", "password": "givenpass", "language": "ja"}
+    ]
 
     code, issued, _ = run("username,password\np02_,\np03_,\n")
     assert code == 0
@@ -43,6 +45,15 @@ def test_creates_accounts_and_generates_blank_passwords(db, run):
 def test_accepts_an_excel_csv_and_a_username_only_header(run):
     code, issued, _ = run("\ufeffUsername\r\np01\r\n\r\n".encode())
     assert code == 0 and [row["username"] for row in issued] == ["p01"]
+
+
+def test_language_column(db, run):
+    code, issued, _ = run("username,language\np01,EN\np02,\n")
+    assert code == 0 and [row["language"] for row in issued] == ["en", "ja"]
+    assert db.query(User).filter_by(username="p01").one().language == "en"
+
+    code, issued, err = run("username,language\np03,fr\n")
+    assert code == 1 and issued == [] and "line 2: language" in err
 
 
 def test_short_usernames_are_allowed(run):

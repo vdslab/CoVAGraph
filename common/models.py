@@ -31,6 +31,8 @@ class User(Base):
     # back to the LLM_PROVIDER / *_MODEL environment defaults.
     default_provider = Column(String, nullable=True)
     default_model = Column(String, nullable=True)
+    # `ja` or `en`: the language of this account's screens (ADR 0085).
+    language = Column(String, nullable=False, default="ja", server_default="ja")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()

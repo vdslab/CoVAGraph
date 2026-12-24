@@ -156,6 +156,7 @@ erDiagram
         INTEGER token_version
         STRING default_provider "nullable"
         STRING default_model "nullable"
+        STRING language
         DATETIME created_at "nullable"
         DATETIME updated_at "nullable"
     }
