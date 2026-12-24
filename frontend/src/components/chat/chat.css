@@ -1124,6 +1124,22 @@
   flex: 1;
 }
 
+.option-detail {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.78125rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.option-detail__line {
+  display: block;
+}
+
+.option-detail__line + .option-detail__line {
+  margin-top: 2px;
+}
+
 .input-request__choice-card.is-selected .input-request__choice-text {
   color: var(--md-sys-color-on-primary-container);
   font-weight: 600;

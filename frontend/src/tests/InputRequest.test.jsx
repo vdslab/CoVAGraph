@@ -157,3 +157,24 @@ it('marks the free-text card of a multi-select as selected once checked', async 
 
   expect(other.closest('label')).toHaveClass('is-selected');
 });
+
+it('shows what each option calculates and displays, and answers with the option alone', async () => {
+  const form = { ...request, fields: [{
+    id: 'goal', label: '基準', kind: 'select', options: ['ハブ', '橋渡し'],
+    option_details: [
+      { calculation: '次数中心性', display: 'ノードの大きさ' },
+      { calculation: '媒介中心性', display: 'ノードの色' },
+    ],
+  }] };
+  api.get.mockResolvedValue({ data: form });
+  render(<InputRequest request={form} />);
+  await waitFor(() => expect(screen.getByRole('button')).toBeEnabled());
+  const hub = screen.getByRole('radio', { name: 'ハブ' });
+  expect(hub).toHaveAccessibleDescription(/計算：次数中心性.*表示：ノードの大きさ/);
+  fireEvent.click(screen.getByText('表示：ノードの色'));
+  fireEvent.click(screen.getByRole('button'));
+  await waitFor(() => expect(sendMessage).toHaveBeenCalledWith(
+    '分析条件を選択\n基準: 橋渡し',
+    { input_request_id: 'question-1', input_values: { goal: '橋渡し' } },
+  ));
+});

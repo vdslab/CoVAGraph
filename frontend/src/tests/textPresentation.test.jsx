@@ -69,6 +69,16 @@ describe('text presentation', () => {
     expect(screen.queryByRole('img')).toBeNull();
   });
 
+  it('carries the same option details as the card', () => {
+    const detailed = { ...question, fields: [{
+      ...question.fields[0],
+      option_details: ['次数', 'Louvain法', '最短経路'].map((calculation) => ({ calculation, display: '色' })),
+    }] };
+    render(<InputRequestText request={detailed} />);
+    const items = within(screen.getByRole('list')).getAllByRole('listitem');
+    expect(items[1]).toHaveTextContent('コミュニティ計算：Louvain法表示：色');
+  });
+
   it('does not number a question that a number cannot answer', () => {
     const twoFields = {
       ...question,

@@ -17,6 +17,24 @@ from .numbers import is_valid_number
 from .tuning import latest_confirmed
 
 
+class OptionDetail(BaseModel):
+    """What choosing one option would compute and draw (ADR 0092)."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    calculation: str = Field(
+        min_length=1,
+        max_length=160,
+        description="One short phrase: what is calculated, in plain words with the "
+        "method name, or that a recorded attribute is used as it is.",
+    )
+    display: str = Field(
+        min_length=1,
+        max_length=160,
+        description="One short phrase: which value the drawing shows by which "
+        "visual channel.",
+    )
+
+
 class InputField(BaseModel):
     model_config = ConfigDict(extra="forbid")
     id: str = Field(
@@ -37,6 +55,15 @@ class InputField(BaseModel):
         max_length=12,
         description="2–12 actual candidates for selection controls. Usually 3 "
         "for analysis goals. Do not include Other: it is added separately.",
+    )
+    option_details: list[OptionDetail] | None = Field(
+        default=None,
+        description=(
+            "Selection controls only, whenever the options are alternative analyses "
+            "or views: one entry per option, in the same order as `options`. Shown "
+            "with each option, so the user can compare them. Write in the "
+            "conversation language."
+        ),
     )
     allow_other: bool = Field(
         default=True,
@@ -88,6 +115,14 @@ class InputField(BaseModel):
                 raise ValueError("Selection controls need at least two options")
         elif self.options:
             raise ValueError("Only selection controls accept options")
+        if self.option_details:
+            if self.kind not in {"select", "multiselect"}:
+                raise ValueError("Only selection controls accept option_details")
+            if len(self.option_details) != len(self.options):
+                raise ValueError(
+                    "option_details needs one entry per option, in the same order: "
+                    f"{len(self.options)} options, {len(self.option_details)} details"
+                )
         if self.kind == "slider" and (self.minimum is None or self.maximum is None):
             raise ValueError("Sliders require minimum and maximum")
         if self.minimum is not None and self.maximum is not None:
@@ -174,6 +209,7 @@ _FIELD_KEYS = frozenset(
         "label",
         "kind",
         "options",
+        "option_details",
         "allow_other",
         "minimum",
         "maximum",
@@ -252,10 +288,12 @@ def _is_single_option_select(field) -> bool:
 def _merge_single_option_selects(fields: list, question: str):
     """One select holding every field's option, or None with fewer than two."""
     options = []
+    details = []
     for field in fields:
         option = field["options"][0].strip()
         if option and option not in options:
             options.append(option)
+            details.extend((field.get("option_details") or [])[:1])
     if len(options) < 2:
         return None
 
@@ -271,6 +309,8 @@ def _merge_single_option_selects(fields: list, question: str):
         "kind": "select",
         "label": "分析目的" if language.has_japanese(question) else "Analysis goal",
         "options": options,
+        # Kept only when every option has one; they are matched by position.
+        "option_details": details if len(details) == len(options) else None,
         "allow_other": any(f.get("allow_other", True) is not False for f in fields),
     }
 
@@ -282,7 +322,7 @@ class InputForm(BaseModel):
         max_length=500,
         description="Required top-level question text, separate from fields and their "
         "labels, in the conversation language. The "
-        "explanation of the alternatives belongs in your ordinary text, not here.",
+        "explanation of each alternative belongs in option_details, not here.",
     )
     fields: list[InputField] = Field(
         min_length=1,

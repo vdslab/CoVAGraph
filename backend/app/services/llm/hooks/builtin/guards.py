@@ -552,9 +552,10 @@ def guard_question_needs_prose(ctx: HookContext) -> Optional[ToolCallDecision]:
     return ToolCallDecision.defer(
         "This question would reach the user with no explanation: you have written "
         "no text in this turn, and ask_user ends the turn. Write the explanation "
-        "as ordinary text first — what the data supports and what each option "
-        "would show, naming the visual channels it would assign — then call "
-        "ask_user again in that same response, in the user's language."
+        "as ordinary text first — one or two sentences on what the data supports "
+        "and what the choice decides — then call ask_user again in that same "
+        "response, with what each option would calculate and show in "
+        "option_details, in the user's language."
     )
 
 
