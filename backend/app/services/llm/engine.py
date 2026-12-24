@@ -133,22 +133,28 @@ class CoVAGraphAgent:
         thinking_parts: List[LLMThinkingPart] = []
 
         database.end_transaction(self.db)  # the model may take minutes
-        async for chunk in stream:
-            if chunk.thought:
-                thought_content += chunk.thought
-                await self._emit_thinking_chunk(queue, chunk.thought)
-            if chunk.text:
-                text_content += chunk.text
-                if stream_text:
-                    await self._emit_message_chunk(queue, chunk.text)
-            if chunk.function_calls:
-                function_calls.extend(chunk.function_calls)
-            if chunk.thinking_part:
-                thinking_parts.append(chunk.thinking_part)
-            if chunk.usage:
-                # A single generate() call typically yields usage once, at the end,
-                # but sum defensively in case a provider yields it more than once.
-                usage.add(chunk.usage)
+        try:
+            async for chunk in stream:
+                if chunk.thought:
+                    thought_content += chunk.thought
+                    await self._emit_thinking_chunk(queue, chunk.thought)
+                if chunk.text:
+                    text_content += chunk.text
+                    if stream_text:
+                        await self._emit_message_chunk(queue, chunk.text)
+                if chunk.function_calls:
+                    function_calls.extend(chunk.function_calls)
+                if chunk.thinking_part:
+                    thinking_parts.append(chunk.thinking_part)
+                if chunk.usage:
+                    # A single generate() call typically yields usage once, at the end,
+                    # but sum defensively in case a provider yields it more than once.
+                    usage.add(chunk.usage)
+        except Exception:
+            # The caller never sees this response's usage, but it was billed.
+            if not usage.is_empty:
+                self.turn_usage.add_call(usage)
+            raise
 
         return text_content, thought_content, function_calls, usage, thinking_parts
 

@@ -93,6 +93,20 @@ async def test_consume_stream_with_tool_call(mock_agent, mock_queue):
 
 
 @pytest.mark.asyncio
+async def test_a_response_that_breaks_off_still_counts(mock_agent, mock_queue):
+    """The caller gets no usage back, but the tokens were billed."""
+
+    async def broken():
+        yield StreamChunk(usage=UsageData(input_tokens=10, output_tokens=5))
+        raise RuntimeError("connection lost")
+
+    with pytest.raises(RuntimeError):
+        await mock_agent._consume_stream(broken(), mock_queue)
+    assert mock_agent.turn_usage.input_tokens == 10
+    assert len(mock_agent.turn_usage.calls) == 1
+
+
+@pytest.mark.asyncio
 async def test_consume_stream_accumulates_usage(mock_agent, mock_queue):
     """Usage chunks are summed defensively even if yielded more than once."""
     stream = _async_iter(

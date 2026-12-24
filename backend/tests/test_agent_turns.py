@@ -151,6 +151,24 @@ async def test_the_background_turn_stores_its_trace_after_the_reply():
 
 
 @pytest.mark.asyncio
+async def test_usage_survives_a_reply_that_cannot_be_stored():
+    async def answer(*args, **kwargs):
+        return "Done.", [], UsageData(input_tokens=5), "google", "m"
+
+    with (
+        patch("app.services.llm.process_chat", side_effect=answer),
+        patch("app.services.llm.get_event_queue", AsyncMock(return_value=AsyncMock())),
+        patch("app.core.database.SessionLocal", return_value=MagicMock()),
+        patch.object(turn_service, "_store_reply", side_effect=RuntimeError("db")),
+        patch.object(turn_service, "_report_turn_failure", AsyncMock()),
+        patch.object(turn_service, "_record_usage") as record,
+    ):
+        await turn_service.handle_process_background(3, "hi")
+    (_, usage, provider, model, chat_id), _ = record.call_args
+    assert (usage.input_tokens, provider, model, chat_id) == (5, "google", "m", 3)
+
+
+@pytest.mark.asyncio
 async def test_a_failed_turn_keeps_the_tools_that_ran(db):
     chat, _ = _chat(db)
     ran = [{"step_type": "tool_execution", "tool_calls": [{"name": "network_info"}]}]

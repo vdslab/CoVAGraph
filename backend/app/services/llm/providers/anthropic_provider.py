@@ -273,109 +273,120 @@ class AnthropicProvider(LLMProvider):
             # `block_binding` is accepted only with this beta header.
             request["extra_headers"] = {"anthropic-beta": THINKING_BINDING_BETA}
 
-        async with self.client.messages.stream(**request) as stream:
-            async for event in stream:
-                etype = event.type
+        usage_reported = False
 
-                if etype == "content_block_start":
-                    cb = event.content_block
-                    if cb.type == "thinking":
-                        pending_thinking[event.index] = LLMThinkingPart(
-                            thinking=getattr(cb, "thinking", "") or "",
-                            signature=getattr(cb, "signature", None) or None,
-                        )
-                    elif cb.type == "redacted_thinking":
-                        pending_thinking[event.index] = LLMThinkingPart(
-                            redacted_data=getattr(cb, "data", None)
-                        )
-                    elif cb.type == "tool_use":
-                        pending_tools[event.index] = {
-                            "id": getattr(cb, "id", None) or new_tool_call_id("toolu"),
-                            "name": cb.name,
-                            "input_str": "",
-                        }
+        def usage_so_far() -> UsageData:
+            return UsageData(
+                input_tokens=usage_input,
+                output_tokens=usage_output,
+                cached_input_tokens=usage_cached,
+                cache_write_tokens=usage_cache_write,
+            )
 
-                elif etype == "content_block_delta":
-                    delta = event.delta
-                    if delta.type == "thinking_delta":
-                        if event.index in pending_thinking:
-                            pending_thinking[event.index].thinking += delta.thinking
-                        yield StreamChunk(thought=delta.thinking)
-                    elif delta.type == "signature_delta":
-                        if event.index in pending_thinking:
-                            pending_thinking[event.index].signature = (
-                                pending_thinking[event.index].signature or ""
-                            ) + delta.signature
-                    elif delta.type == "text_delta":
-                        yield StreamChunk(text=delta.text)
-                    elif delta.type == "input_json_delta":
-                        idx = event.index
-                        if idx in pending_tools:
-                            pending_tools[idx]["input_str"] += delta.partial_json
+        try:
+            async with self.client.messages.stream(**request) as stream:
+                async for event in stream:
+                    etype = event.type
 
-                elif etype == "content_block_stop":
-                    idx = event.index
-                    if idx in pending_thinking:
-                        yield StreamChunk(thinking_part=pending_thinking.pop(idx))
-                    elif idx in pending_tools:
-                        tc = pending_tools.pop(idx)
-                        args, args_error = parse_tool_arguments(tc["input_str"])
-                        if args_error:
-                            logger.warning(
-                                "Claude returned invalid tool arguments for %s: %s",
-                                tc["name"],
-                                args_error,
+                    if etype == "content_block_start":
+                        cb = event.content_block
+                        if cb.type == "thinking":
+                            pending_thinking[event.index] = LLMThinkingPart(
+                                thinking=getattr(cb, "thinking", "") or "",
+                                signature=getattr(cb, "signature", None) or None,
                             )
-                        yield StreamChunk(
-                            function_calls=[
-                                FunctionCallData(
-                                    name=tc["name"],
-                                    args=args,
-                                    call_id=tc["id"],
-                                    args_error=args_error,
+                        elif cb.type == "redacted_thinking":
+                            pending_thinking[event.index] = LLMThinkingPart(
+                                redacted_data=getattr(cb, "data", None)
+                            )
+                        elif cb.type == "tool_use":
+                            pending_tools[event.index] = {
+                                "id": getattr(cb, "id", None)
+                                or new_tool_call_id("toolu"),
+                                "name": cb.name,
+                                "input_str": "",
+                            }
+
+                    elif etype == "content_block_delta":
+                        delta = event.delta
+                        if delta.type == "thinking_delta":
+                            if event.index in pending_thinking:
+                                pending_thinking[event.index].thinking += delta.thinking
+                            yield StreamChunk(thought=delta.thinking)
+                        elif delta.type == "signature_delta":
+                            if event.index in pending_thinking:
+                                pending_thinking[event.index].signature = (
+                                    pending_thinking[event.index].signature or ""
+                                ) + delta.signature
+                        elif delta.type == "text_delta":
+                            yield StreamChunk(text=delta.text)
+                        elif delta.type == "input_json_delta":
+                            idx = event.index
+                            if idx in pending_tools:
+                                pending_tools[idx]["input_str"] += delta.partial_json
+
+                    elif etype == "content_block_stop":
+                        idx = event.index
+                        if idx in pending_thinking:
+                            yield StreamChunk(thinking_part=pending_thinking.pop(idx))
+                        elif idx in pending_tools:
+                            tc = pending_tools.pop(idx)
+                            args, args_error = parse_tool_arguments(tc["input_str"])
+                            if args_error:
+                                logger.warning(
+                                    "Claude returned invalid tool arguments for %s: %s",
+                                    tc["name"],
+                                    args_error,
                                 )
-                            ]
-                        )
+                            yield StreamChunk(
+                                function_calls=[
+                                    FunctionCallData(
+                                        name=tc["name"],
+                                        args=args,
+                                        call_id=tc["id"],
+                                        args_error=args_error,
+                                    )
+                                ]
+                            )
 
-                elif etype == "message_start":
-                    u = getattr(event.message, "usage", None)
-                    if u is not None:
-                        # Anthropic's input_tokens counts only the uncached
-                        # part; cache reads and writes are reported beside it.
-                        usage_cached = getattr(u, "cache_read_input_tokens", 0) or 0
-                        usage_cache_write = (
-                            getattr(u, "cache_creation_input_tokens", 0) or 0
-                        )
-                        usage_input = (
-                            (getattr(u, "input_tokens", 0) or 0)
-                            + usage_cached
-                            + usage_cache_write
-                        )
+                    elif etype == "message_start":
+                        u = getattr(event.message, "usage", None)
+                        if u is not None:
+                            # Anthropic's input_tokens counts only the uncached
+                            # part; cache reads and writes are reported beside it.
+                            usage_cached = getattr(u, "cache_read_input_tokens", 0) or 0
+                            usage_cache_write = (
+                                getattr(u, "cache_creation_input_tokens", 0) or 0
+                            )
+                            usage_input = (
+                                (getattr(u, "input_tokens", 0) or 0)
+                                + usage_cached
+                                + usage_cache_write
+                            )
 
-                elif etype == "message_delta":
-                    stop_reason = (
-                        getattr(getattr(event, "delta", None), "stop_reason", None)
-                        or stop_reason
-                    )
-                    u = getattr(event, "usage", None)
-                    if u is not None:
-                        # message_delta.usage.output_tokens is a running total for this
-                        # stream (not a delta) — overwrite rather than accumulate.
-                        output_tokens = getattr(u, "output_tokens", None)
-                        if output_tokens is not None:
-                            usage_output = output_tokens
+                    elif etype == "message_delta":
+                        stop_reason = (
+                            getattr(getattr(event, "delta", None), "stop_reason", None)
+                            or stop_reason
+                        )
+                        u = getattr(event, "usage", None)
+                        if u is not None:
+                            # message_delta.usage.output_tokens is a running total
+                            # for this stream, not a delta: overwrite it.
+                            output_tokens = getattr(u, "output_tokens", None)
+                            if output_tokens is not None:
+                                usage_output = output_tokens
 
-                elif etype == "message_stop":
-                    yield StreamChunk(
-                        usage=UsageData(
-                            input_tokens=usage_input,
-                            output_tokens=usage_output,
-                            cached_input_tokens=usage_cached,
-                            cache_write_tokens=usage_cache_write,
-                        )
-                    )
-                    if stop_reason == "refusal":
-                        # Usage is yielded first: a refused response is still billed.
-                        raise ClaudeRefusalError(
-                            "Claude declined to continue this response."
-                        )
+                    elif etype == "message_stop":
+                        usage_reported = True
+                        yield StreamChunk(usage=usage_so_far())
+                        if stop_reason == "refusal":
+                            # Usage goes first: a refused response is still billed.
+                            raise ClaudeRefusalError(
+                                "Claude declined to continue this response."
+                            )
+        except Exception:
+            # A stream that breaks off is billed for what it had produced.
+            if not usage_reported:
+                yield StreamChunk(usage=usage_so_far())
+            raise

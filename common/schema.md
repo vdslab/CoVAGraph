@@ -233,6 +233,12 @@ erDiagram
         FLOAT estimated_cost_usd "nullable"
         DATETIME created_at "nullable"
     }
+    usage_tags {
+        INTEGER id PK
+        STRING name
+        DATETIME starts_at
+        DATETIME created_at "nullable"
+    }
 ```
 
 ## 会話中の入力

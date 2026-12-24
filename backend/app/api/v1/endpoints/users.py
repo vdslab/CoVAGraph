@@ -1,15 +1,14 @@
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from app import schemas
 from app.api.v1.endpoints.auth import get_current_user
 from app.core import database
-from app.services import usage_export, usage_report
-from app.services.llm.catalog import get_available_provider_catalog, read_policy
+from app.services import usage_export, usage_report, user_settings
 from common import models
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -41,36 +40,10 @@ def update_settings(
     The provider and model must be a pair `GET /chat/providers` currently
     offers; send both as null to fall back to the server default.
     """
-    if "language" in body.model_fields_set:
-        current_user.language = body.language
-    if body.model_fields_set & {"default_provider", "default_model"}:
-        _set_default_model(db, current_user, body)
+    user_settings.apply(db, current_user, body)
     db.commit()
     db.refresh(current_user)
     return _settings(current_user)
-
-
-def _set_default_model(
-    db: Session, user: models.User, body: schemas.UserSettingsUpdate
-) -> None:
-    provider, model = body.default_provider, body.default_model
-    if (provider is None) != (model is None):
-        raise HTTPException(
-            status_code=422, detail="Set both provider and model, or neither"
-        )
-    if provider is not None:
-        offered = {
-            (p["id"], m["id"])
-            for p in get_available_provider_catalog(read_policy(db))
-            for m in p["models"]
-        }
-        if (provider, model) not in offered:
-            raise HTTPException(
-                status_code=422, detail=f"Unavailable model: {provider}/{model}"
-            )
-
-    user.default_provider = provider
-    user.default_model = model
 
 
 @router.get("/me/usage", response_model=schemas.UserUsageReport)

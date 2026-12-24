@@ -4,19 +4,21 @@ Read only. A chat's record is the study export's (ADR 0072), with the owner's
 name, which the export leaves out.
 """
 
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from app.services import study_export
+from app.services import study_export, usage_report
 from common import models
 
 CHAT_LIMIT = 500
 
 
-def list_chats(db: Session, limit: int = CHAT_LIMIT) -> List[Dict[str, Any]]:
-    """The most recently active chats, newest first, with their counts."""
+def list_chats(
+    db: Session, limit: int = CHAT_LIMIT, user_id: Optional[int] = None
+) -> List[Dict[str, Any]]:
+    """The most recently active chats, of everyone or one user, with their counts."""
     turns = (
         db.query(
             models.ChatMessage.chat_id,
@@ -52,7 +54,7 @@ def list_chats(db: Session, limit: int = CHAT_LIMIT) -> List[Dict[str, Any]]:
     last = func.coalesce(turns.c.last_message_at, models.Chat.created_at)
     chat = models.Chat
     # Columns, not the entity: a chat's visualization_state is large.
-    rows = (
+    query = (
         db.query(
             chat.id,
             chat.name,
@@ -60,6 +62,7 @@ def list_chats(db: Session, limit: int = CHAT_LIMIT) -> List[Dict[str, Any]]:
             chat.provider,
             chat.model,
             chat.created_at,
+            models.User.id.label("user_id"),
             models.User.username,
             models.Network.name.label("network_name"),
             turns.c.turns,
@@ -74,14 +77,15 @@ def list_chats(db: Session, limit: int = CHAT_LIMIT) -> List[Dict[str, Any]]:
         .outerjoin(turns, turns.c.chat_id == models.Chat.id)
         .outerjoin(usage, usage.c.chat_id == models.Chat.id)
         .outerjoin(tools, tools.c.chat_id == models.Chat.id)
-        .order_by(last.desc(), models.Chat.id.desc())
-        .limit(limit)
-        .all()
     )
+    if user_id is not None:
+        query = query.filter(chat.user_id == user_id)
+    rows = query.order_by(last.desc(), chat.id.desc()).limit(limit).all()
     return [
         {
             "id": chat_id,
             "name": name,
+            "user_id": owner_id,
             "username": username,
             "presentation_mode": mode,
             "network": network_name,
@@ -102,6 +106,7 @@ def list_chats(db: Session, limit: int = CHAT_LIMIT) -> List[Dict[str, Any]]:
             provider,
             model,
             created_at,
+            owner_id,
             username,
             network_name,
             turn_count,
@@ -120,5 +125,6 @@ def chat_detail(db: Session, chat_id: int) -> Dict[str, Any] | None:
         return None
     return {
         "chat": {"id": chat.id, "name": chat.name, "username": chat.user.username},
+        "usage": usage_report.chat_usage(db, chat_id)["totals"],
         "record": study_export.chat_record(db, chat_id),
     }

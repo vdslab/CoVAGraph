@@ -189,7 +189,7 @@ export const exportChatUsage = (chatId) =>
 export const exportUserUsage = () => api.get('/users/me/usage/export', { responseType: 'blob' });
 
 // Every chat, read only, for the users ADMIN_USERNAMES names (ADR 0075).
-export const getAdminChats = () => api.get('/admin/chats');
+export const getAdminChats = (userId) => api.get('/admin/chats', { params: { user_id: userId } });
 export const getAdminChat = (chatId) => api.get(`/admin/chats/${chatId}`);
 export const exportAdminChat = (chatId) =>
   api.get(`/admin/chats/${chatId}/export`, { responseType: 'blob' });
@@ -198,9 +198,18 @@ export const adminViewVersionImageUrl = (chatId, number) =>
 export const getAdminViewVersionThumbnail = (chatId, number) =>
   api.get(`/admin/chats/${chatId}/view-versions/${number}/thumbnail`);
 export const getAdminUsers = () => api.get('/admin/users');
+export const getAdminUser = (userId) => api.get(`/admin/users/${userId}`);
 export const createAdminUser = (username, password, language) =>
   api.post('/admin/users', { username, password, language });
 export const updateAdminUser = (userId, data) => api.patch(`/admin/users/${userId}`, data);
+
+// Spending of everyone or one user, and the tags that split it (ADR 0093).
+export const getAdminUsage = ({ since, until, tz, userId } = {}) =>
+  api.get('/admin/usage', { params: { since, until, tz, user_id: userId } });
+export const saveUsageTag = (tag) => (tag.id
+  ? api.put(`/admin/usage/tags/${tag.id}`, tag)
+  : api.post('/admin/usage/tags', tag));
+export const deleteUsageTag = (tagId) => api.delete(`/admin/usage/tags/${tagId}`);
 
 // Current user's settings, usage report and password
 export const getUserSettings = () => api.get('/users/me/settings');

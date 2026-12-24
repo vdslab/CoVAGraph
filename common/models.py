@@ -464,6 +464,20 @@ class LlmUsage(Base):
     message = relationship("ChatMessage", back_populates="usage")
 
 
+class UsageTag(Base):
+    """A named moment an administrator splits LLM spending at (ADR 0093).
+
+    A tag has no end: its section runs until the next tag's `starts_at`.
+    """
+
+    __tablename__ = "usage_tags"
+
+    id = Column(Integer, primary_key=True)
+    name = Column(String(100), nullable=False)
+    starts_at = Column(DateTime(timezone=True), nullable=False, index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
 class AnalysisInput(Base):
     """One conversational input request with a durable submission state."""
 

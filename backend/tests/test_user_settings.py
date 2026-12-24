@@ -78,7 +78,7 @@ async def test_change_password_requires_current_password(async_client):
 async def test_default_model_setting_is_validated(async_client):
     token = await _register(async_client)
     with patch(
-        "app.api.v1.endpoints.users.get_available_provider_catalog",
+        "app.services.user_settings.get_available_provider_catalog",
         return_value=CATALOG,
     ):
         ok = await async_client.patch(

@@ -25,6 +25,7 @@ export const formatTotalCost = (totals) => {
 export const PURPOSE_LABELS = {
   agent_turn: 'Turn',
   title: 'Chat title',
+  model_test: 'Model test',
 };
 
 // The same counts, summed. Works for the stored totals and the live turn.

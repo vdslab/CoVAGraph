@@ -162,7 +162,7 @@ describe('Admin view enhancements', () => {
     expect(within(gallery).getByText('#2 · agent')).toBeInTheDocument();
     expect(within(gallery).getByText('#3 · panel')).toBeInTheDocument();
 
-    const turn1Views = screen.getByLabelText('Visualizations for Turn 1');
+    const turn1Views = screen.getByLabelText('Visualizations for turn 1');
     expect(within(turn1Views).getByText('#2 · agent')).toBeInTheDocument();
     expect(within(turn1Views).getByText('#3 · panel')).toBeInTheDocument();
 

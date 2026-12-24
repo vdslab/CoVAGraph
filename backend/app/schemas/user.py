@@ -60,9 +60,3 @@ class UserSettingsUpdate(BaseModel):
     default_provider: Optional[str] = None
     default_model: Optional[str] = None
     language: Language = "ja"
-
-
-class AdminUserUpdate(BaseModel):
-    """What an administrator may change on another account."""
-
-    language: Language

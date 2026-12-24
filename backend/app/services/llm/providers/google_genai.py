@@ -271,40 +271,46 @@ class GoogleGenAIProvider(LLMProvider):
 
         last_usage = None
 
-        async for chunk in response:
-            if getattr(chunk, "usage_metadata", None):
-                last_usage = chunk.usage_metadata
+        try:
+            async for chunk in response:
+                if getattr(chunk, "usage_metadata", None):
+                    last_usage = chunk.usage_metadata
 
-            if not chunk.candidates:
-                continue
-            cand = chunk.candidates[0]
-            if not (cand.content and cand.content.parts):
-                continue
+                if not chunk.candidates:
+                    continue
+                cand = chunk.candidates[0]
+                if not (cand.content and cand.content.parts):
+                    continue
 
-            for part in cand.content.parts:
-                if part.thought:
+                for part in cand.content.parts:
+                    if part.thought:
+                        if part.text:
+                            yield StreamChunk(thought=part.text)
+                        continue
+
                     if part.text:
-                        yield StreamChunk(thought=part.text)
-                    continue
+                        yield StreamChunk(text=part.text)
+                        continue
 
-                if part.text:
-                    yield StreamChunk(text=part.text)
-                    continue
-
-                if part.function_call:
-                    fc = part.function_call
-                    yield StreamChunk(
-                        function_calls=[
-                            FunctionCallData(
-                                name=fc.name,
-                                args=dict(fc.args),
-                                call_id=getattr(fc, "id", None),
-                                thought_signature=getattr(
-                                    part, "thought_signature", None
-                                ),
-                            )
-                        ]
-                    )
+                    if part.function_call:
+                        fc = part.function_call
+                        yield StreamChunk(
+                            function_calls=[
+                                FunctionCallData(
+                                    name=fc.name,
+                                    args=dict(fc.args),
+                                    call_id=getattr(fc, "id", None),
+                                    thought_signature=getattr(
+                                        part, "thought_signature", None
+                                    ),
+                                )
+                            ]
+                        )
+        except Exception:
+            # A stream that breaks off is billed for what it had produced.
+            if last_usage is not None:
+                yield StreamChunk(usage=usage_from_metadata(last_usage))
+            raise
 
         if last_usage is not None:
             yield StreamChunk(usage=usage_from_metadata(last_usage))

@@ -39,6 +39,19 @@ def _record_usage(
         db.commit()
 
 
+def _record_lost_usage(
+    chat_id: int, usage: UsageData, provider_name: str, model_name: str
+) -> None:
+    """Keep the usage of a turn whose reply could not be stored."""
+    db = database.SessionLocal()
+    try:
+        _record_usage(db, usage, provider_name, model_name, chat_id)
+    except SQLAlchemyError as e:
+        logger.error(f"Failed to record usage for chat {chat_id}: {e}")
+    finally:
+        db.close()
+
+
 async def _apply_chat_name(db: Session, chat: models.Chat, name: str) -> None:
     """Persist an auto-generated chat name and tell the open UI about it.
 
@@ -224,6 +237,7 @@ async def handle_process_background(
     db = database.SessionLocal()
     # Stored with the reply, once it is (ADR 0075).
     trace = TurnTrace(chat_id=chat_id)
+    unrecorded = None  # (usage, provider, model) spent but not stored yet
     try:
         try:
             (
@@ -240,6 +254,7 @@ async def handle_process_background(
                 answer_channel=answer_channel,
                 trace=trace,
             )
+            unrecorded = (total_usage, provider_name, model_name)
             queue = await llm_service.get_event_queue(chat_id)
 
             if not reply_text:
@@ -248,6 +263,7 @@ async def handle_process_background(
                 logger.warning(f"Empty LLM response for chat_id={chat_id}")
                 # The tokens were still spent; keep them attributed to the chat.
                 _record_usage(db, total_usage, provider_name, model_name, chat_id)
+                unrecorded = None
                 agent_turns.store(db, trace, None)
                 await emitters.emit_message_complete(
                     queue, {"id": None, "content": None, "tool_executions": []}
@@ -263,6 +279,7 @@ async def handle_process_background(
                 provider_name,
                 model_name,
             )
+            unrecorded = None
             logger.info(f"Saved assistant message for chat_id={chat_id}")
             agent_turns.store(db, trace, message_id)
             if view_versions.drew_something(
@@ -274,6 +291,8 @@ async def handle_process_background(
             # A background task has no caller to raise to: the user is told,
             # and the failure is kept in the chat.
             await _report_turn_failure(chat_id, e, trace)
+            if unrecorded is not None and not unrecorded[0].is_empty:
+                _record_lost_usage(chat_id, *unrecorded)
             return
 
         # The reply is stored: nothing from here on may report the turn as
