@@ -4,6 +4,8 @@ import pytest
 from test_parameter_tuning import COLOR, LOUVAIN, _turn, chat  # noqa: F401
 
 from app.services.llm import inputs, tuning
+from app.services.llm.history import build_history
+from app.services.llm.providers.types import LLMFunctionCallPart
 from common import models
 
 
@@ -119,3 +121,81 @@ def test_layout_previews_map_options_to_layout_names(db, chat):  # noqa: F811
 def test_layout_previews_are_validated(field, message):
     with pytest.raises(ValueError, match=message):
         inputs.InputForm.model_validate(_question(**field))
+
+
+DETAILS = [
+    {"calculation": "力学モデルで配置する", "display": "近さでつながりを示す"},
+    {"calculation": "計算しない", "display": "円周上に並べる"},
+]
+
+
+def test_option_details_are_stored_and_replayed_to_the_model(db, chat):  # noqa: F811
+    question = _question(option_details=DETAILS)
+    request = inputs.present_question(chat.id, db, question, {})["input_request"]
+    assert request["fields"][0]["option_details"] == DETAILS
+
+    # The answer stays the option's own text.
+    text = inputs.accept_answer(chat, db, request["id"], None, "2")
+    assert text.endswith("レイアウト: 円形に並べる")
+
+    # The next turn still sees what each option meant: the call is replayed.
+    message = models.ChatMessage(chat_id=chat.id, role="model", content="選んでください")
+    message.tool_executions.append(
+        models.ToolExecution(
+            tool_name="ask_user",
+            arguments=question,
+            status="completed",
+            result={"input_request": request},
+        )
+    )
+    db.add(message)
+    db.commit()
+    calls = [
+        part
+        for entry in build_history(chat.id, text, db)
+        for part in entry.parts
+        if isinstance(part, LLMFunctionCallPart)
+    ]
+    assert calls[0].args["fields"][0]["option_details"] == DETAILS
+
+
+def test_option_details_are_optional():
+    form = inputs.InputForm.model_validate(_question())
+    assert form.fields[0].option_details is None
+
+
+@pytest.mark.parametrize(
+    "field, message",
+    [
+        ({"option_details": DETAILS[:1]}, "one entry per option"),
+        (
+            {"option_details": [DETAILS[0], {"calculation": " ", "display": "色"}]},
+            "calculation",
+        ),
+        (
+            {"kind": "text", "options": [], "option_details": DETAILS},
+            "Only selection controls",
+        ),
+    ],
+)
+def test_option_details_are_validated(field, message):
+    with pytest.raises(ValueError, match=message):
+        inputs.InputForm.model_validate(_question(**field))
+
+
+def test_option_details_survive_merging_split_selects():
+    fields = [
+        {
+            "id": f"goal_{i}",
+            "label": "目的",
+            "kind": "select",
+            "options": [option],
+            "option_details": [detail],
+        }
+        for i, (option, detail) in enumerate(zip(["A", "B"], DETAILS), 1)
+    ]
+    form = inputs.InputForm.model_validate({"question": "どれ？", "fields": fields})
+    assert [d.model_dump() for d in form.fields[0].option_details] == DETAILS
+    del fields[1]["option_details"]
+    form = inputs.InputForm.model_validate({"question": "どれ？", "fields": fields})
+    assert form.fields[0].option_details is None

@@ -24,8 +24,9 @@ For open-ended analysis requests ("analyze this network", "what can you tell me?
    - Never classify goals with technical labels like "positional", "structural", or "位置ベース".
    - Propose a whole view (e.g. recorded group on color × structural metric on size; see `visual-encoding`).
 4. **Formulate Choice via `ask_user`**:
-   - Provide explanation text and the `ask_user` call in the **same response**. Never send a bare form without explanatory text.
-   - Use `fields=[{"id": "analysis_goal", "label": "Analysis goal", "kind": "select", "options": [...]}]`.
+   - Write one or two sentences on what the data supports and the `ask_user` call in the **same response**. Never send a bare form without text.
+   - Put what each option would calculate and show in `option_details`, one entry per option in the same order. Do not repeat those details in the text.
+   - Use `fields=[{"id": "analysis_goal", "label": "Analysis goal", "kind": "select", "options": [...], "option_details": [{"calculation": "...", "display": "..."}, ...]}]`.
    - Keep `allow_other=true` (free-text is added automatically). Do not add a separate text input field.
    - Match the user's conversation language.
 
@@ -33,8 +34,8 @@ For open-ended analysis requests ("analyze this network", "what can you tell me?
 
 Requests for "important", "key", "central", or "stand-out" nodes ("find important nodes", "highlight key items", "重要なノードを目立たせて", "中心的なものはどれ") have multiple valid structural meanings. Do not silently compute one metric:
 
-1. Inspect `[Current Network Context]` and explain 2–3 concrete options in plain language (for example, most direct ties via degree centrality, bridging between groups via betweenness centrality, or ties to well-connected nodes via PageRank), describing what each would show on screen.
-2. Call `ask_user` in the same response with a single `select` field (`allow_other=true`) and wait.
+1. Inspect `[Current Network Context]` and prepare 2–3 concrete options in plain language (for example, most direct ties via degree centrality, bridging between groups via betweenness centrality, or ties to well-connected nodes via PageRank). For each, decide what is calculated and which visual channel shows it.
+2. Introduce the choice in one or two sentences and call `ask_user` in the same response with a single `select` field (`allow_other=true`), giving the calculation and display of each option in `option_details`. Then wait.
 3. For requests to "group" or "split into groups" ("グループ分けしたい", "まとまりを見たい") when the network has both recorded categorical attribute(s) and graph links, propose with `ask_user` whether to colour by a recorded categorical attribute or detect link-based communities, unless the user already specified one (for example, "communities based on links" or a named attribute).
 4. Once the user chooses — or explicitly delegates ("おまかせ" / "you choose") — execute immediately and offer at most one concrete next step to keep the conversational analysis flowing.
 

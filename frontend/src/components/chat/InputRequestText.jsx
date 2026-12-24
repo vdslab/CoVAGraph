@@ -1,5 +1,6 @@
 import { answersByNumber } from '../../utils/chatInteraction';
 import { useStrings } from '../../i18n';
+import OptionDetail from './OptionDetail';
 
 /** The only words this adds to what the agent wrote (ADR 0069): short and neutral. */
 const STRINGS = {
@@ -19,7 +20,7 @@ const STRINGS = {
  * An ask_user question written out as text, for a chat in the text
  * presentation mode (ADR 0069).
  *
- * The question, labels and options are the ones the choice card shows, in the
+ * The question, labels, options and option details are the ones the choice card shows, in the
  * same order; the backend maps a typed option number to that option. No
  * controls, no layout previews: the answer is typed in the chat.
  */
@@ -34,6 +35,9 @@ export default function InputRequestText({ request }) {
       {(request.fields ?? []).map((field) => {
         const options = field.options ?? [];
         const hasOptions = ['select', 'multiselect'].includes(field.kind) && options.length > 0;
+        const items = options.map((option, index) => (
+          <li key={option}>{option}<OptionDetail detail={field.option_details?.[index]} /></li>
+        ));
         const range = field.minimum != null && field.maximum != null
           ? text.range(field.minimum, field.maximum) : '';
         return (
@@ -41,11 +45,11 @@ export default function InputRequestText({ request }) {
             <p className="text-presentation__label">{field.label}{hasOptions ? '' : range}</p>
             {hasOptions && (numbered ? (
               <ol className="text-presentation__options">
-                {options.map((option) => <li key={option}>{option}</li>)}
+                {items}
               </ol>
             ) : (
               <ul className="text-presentation__options">
-                {options.map((option) => <li key={option}>{option}</li>)}
+                {items}
               </ul>
             ))}
           </div>

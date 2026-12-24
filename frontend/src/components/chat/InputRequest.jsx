@@ -5,6 +5,7 @@ import { useChatStore } from '../../stores/chatStore';
 import { useLiveInteraction } from '../../hooks/useLiveInteraction';
 import { STRINGS, answerContent, formatAnswer } from './inputRequestStrings';
 import LayoutPreview from './LayoutPreview';
+import OptionDetail from './OptionDetail';
 import { useStrings } from '../../i18n';
 
 /** A persisted question. Server state, never initial UI values, proves submission. */
@@ -74,18 +75,25 @@ export default function InputRequest({ request }) {
                 <fieldset key={field.id} className="input-request__choices" role="group" aria-label={field.label}>
                   <legend className="input-request__legend">{field.label}</legend>
                   <div className="input-request__card-list">
-                    {field.options.map((option) => {
+                    {field.options.map((option, index) => {
+                      const detail = field.option_details?.[index];
+                      const detailId = detail ? `${id}-detail-${index}` : undefined;
                       const isChecked = Array.isArray(values[field.id]) && values[field.id].includes(option);
                       return (
                         <label key={option} className={clsx('input-request__choice-card', isChecked && 'is-selected')}>
                           <input
                             type="checkbox"
+                            aria-label={detail && option}
+                            aria-describedby={detailId}
                             checked={isChecked}
                             onChange={(event) => update(field.id, event.target.checked
                               ? [...values[field.id], option] : values[field.id].filter((v) => v !== option))}
                           />
                           <span className="input-request__indicator input-request__indicator--checkbox" aria-hidden="true" />
-                          <span className="input-request__choice-text">{option}</span>
+                          <span className="input-request__choice-text">
+                            {option}
+                            <OptionDetail detail={detail} id={detailId} />
+                          </span>
                         </label>
                       );
                     })}
@@ -118,7 +126,9 @@ export default function InputRequest({ request }) {
                 <fieldset key={field.id} className="input-request__choices" role="radiogroup" aria-label={field.label}>
                   <legend className="input-request__legend">{field.label}</legend>
                   <div className={clsx('input-request__card-list', previews && 'input-request__card-list--previews')}>
-                    {field.options.map((option) => {
+                    {field.options.map((option, index) => {
+                      const detail = field.option_details?.[index];
+                      const detailId = detail ? `${id}-detail-${index}` : undefined;
                       const isSelected = value === option;
                       const layout = previews?.[option];
                       return (
@@ -131,12 +141,17 @@ export default function InputRequest({ request }) {
                             type="radio"
                             name={id}
                             value={option}
+                            aria-label={detail && option}
+                            aria-describedby={detailId}
                             checked={isSelected}
                             required={!value}
                             onChange={() => update(field.id, option)}
                           />
                           <span className="input-request__indicator input-request__indicator--radio" aria-hidden="true" />
-                          <span className="input-request__choice-text">{option}</span>
+                          <span className="input-request__choice-text">
+                            {option}
+                            <OptionDetail detail={detail} id={detailId} />
+                          </span>
                         </label>
                       );
                     })}

@@ -34,7 +34,7 @@ If the user says a result or step is unclear, explain that specific part in the 
 
 ## User Interaction with `ask_user`
 
-- **Text with Form**: Always output explanation text in the **same response** as `ask_user`. A form alone is never permitted.
+- **Text with Form**: Always introduce the choice in one or two sentences in the **same response** as `ask_user`. A form alone is never permitted. What each option would calculate and show goes in `option_details`, not in the text.
 - **When to Use Form**: Only for genuine decision points with distinct choices — including ambiguous importance criteria, ambiguous grouping (recorded category vs computed communities), unspecified attributes when multiple fit, and open-ended exploration. Do not use forms for direct instructions, slight refinements ("make nodes slightly bigger"), or questions you can answer.
 - **Interpreting User Input**:
   - "おまかせ" / "you choose": Select the most suitable option, execute it, and state why.

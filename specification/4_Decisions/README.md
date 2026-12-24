@@ -98,3 +98,4 @@
 | [0089](./0089-automatic-backup.md) | DB を 12 時間ごとに自動でバックアップする | 採用 |
 | [0090](./0090-privacy-page.md) | データの扱いをプライバシーのページで説明する | 採用 |
 | [0091](./0091-show-waiting-for-a-tool-slot.md) | 計算の順番待ちを画面に出す | 採用 |
+| [0092](./0092-option-details-in-choice-ui.md) | 選択肢ごとに計算と表示の説明を持たせる | 採用 |
