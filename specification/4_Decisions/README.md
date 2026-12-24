@@ -93,3 +93,4 @@
 | [0084](./0084-create-users-from-csv.md) | アカウントを CSV からまとめて発行する | 採用 |
 | [0085](./0085-account-language.md) | アカウントに言語を持たせ、画面を日本語と英語で表示する | 採用 |
 | [0086](./0086-drop-graphml.md) | GraphML をドラッグ＆ドロップでアップロードできるようにする | 採用 |
+| [0087](./0087-december-2026-models.md) | Claude Sonnet 5.6、Fable 5.2 と DeepSeek V4.1 Flash を選べるようにする | 採用 |

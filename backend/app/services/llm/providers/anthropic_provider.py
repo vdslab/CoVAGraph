@@ -38,8 +38,12 @@ BUDGET_THINKING_MODELS = ("claude-haiku-4-5", "claude-sonnet-4-5", "claude-opus-
 
 # Models that reject a replayed thinking block when the tools, system prompt or
 # messages before it have changed. skill_load adds tools inside a turn, so for
-# these the API is asked to drop such blocks instead (ADR 0082).
-PREFIX_CHECKED_MODELS = ("claude-opus-5-6",)
+# these the API is asked to drop such blocks instead (ADR 0082, 0087).
+PREFIX_CHECKED_MODELS = (
+    "claude-fable-5-2",
+    "claude-opus-5-6",
+    "claude-sonnet-5-6",
+)
 THINKING_BINDING_BETA = "thinking-binding-controls-2026-08-01"
 
 

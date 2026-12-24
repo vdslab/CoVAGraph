@@ -40,7 +40,7 @@ ingress:
 
 `~/cova/.env` の `ADMIN_USERNAMES` に発行済みのユーザー名をカンマ区切りで設定する。管理者は全員の会話を閲覧できる。変更後は下記の cova 関数で `cova up -d --no-build backend` を実行し、コンテナを再作成する。
 
-初回保存までは `LLM_ALLOWED_MODELS` と環境の既定モデルを使う。未指定時の本番用許可リストには Claude Opus 5.5 と 5.6 も含む。既存の環境変数はそのまま優先される。管理者でログインし、`/admin/models` で Allow と Default を選び Save changes を押すと、以後は DB の設定が優先される。List provider models は提供元の一覧を取得する。Test は短い推論を実行し、料金が発生する場合がある。
+初回保存までは `LLM_ALLOWED_MODELS` と環境の既定モデルを使う。未指定時の本番用許可リストには Claude Sonnet 5.6、Opus 5.5、Opus 5.6 も含む。Claude Fable 5.2 は含まないので、使うときは `/admin/models` で許可する。Sonnet 5.6 と Fable 5.2 は Model Garden で有効にするまで失敗し、Fable 5.2 は Opus 5.6 と同じくデータ共有の設定も要る。既存の環境変数はそのまま優先される。管理者でログインし、`/admin/models` で Allow と Default を選び Save changes を押すと、以後は DB の設定が優先される。List provider models は提供元の一覧を取得する。Test は短い推論を実行し、料金が発生する場合がある。
 
 ## 起動とアカウント発行
 

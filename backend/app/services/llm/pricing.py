@@ -91,12 +91,14 @@ def _openai(input: float, output: float, cached: float, long_output: float) -> P
 # Prices of each model in date order.
 MODEL_PRICING: Dict[str, Tuple[Price, ...]] = {
     # Anthropic
+    "claude-fable-5-2": (_claude(8.00, 40.00, 0.20, 10.00),),
     "claude-opus-5-6": (_claude(4.00, 20.00, 0.20, 5.00),),
     "claude-opus-5-5": (_claude(4.00, 20.00, 0.20, 5.00),),
     "claude-opus-5": (_OPUS_5,),
     "claude-opus-4-8": (_OPUS_5,),
     "claude-opus-4-7": (_OPUS_5,),
     "claude-opus-4-6": (_OPUS_5,),
+    "claude-sonnet-5-6": (_claude(2.00, 10.00, 0.10, 2.50),),
     "claude-sonnet-5-5": (_claude(2.00, 10.00, 0.10, 2.50),),
     "claude-sonnet-5": (_claude(2.00, 10.00, 0.20, 2.50),),
     "claude-sonnet-4-6": (_claude(3.00, 15.00, 0.30, 3.75),),
@@ -146,7 +148,8 @@ MODEL_PRICING: Dict[str, Tuple[Price, ...]] = {
 }
 
 # Open models on Vertex AI's managed API: standard online rates, checked on
-# 2026-12-22 (ADR 0080). gpt-oss has no cached rate.
+# 2026-12-22 (ADR 0080), DeepSeek on 2026-12-24 in the Cloud Billing Catalog
+# (ADR 0087). gpt-oss has no cached rate.
 MODEL_PRICING.update(
     {
         "google/gemma-4-26b-a4b-it-maas": (
@@ -154,6 +157,9 @@ MODEL_PRICING.update(
         ),
         "openai/gpt-oss-120b-maas": (Price(Rates(0.09, 0.36)),),
         "zai-org/glm-5.2-maas": (Price(Rates(1.40, 4.40, cached_input=0.14)),),
+        "deepseek-ai/deepseek-v4.1-flash-1017-maas": (
+            Price(Rates(0.30, 1.20, cached_input=0.006)),
+        ),
     }
 )
 

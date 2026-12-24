@@ -21,11 +21,13 @@ logger = get_logger(__name__)
 DEFAULT_LOCATION = "global"
 _SCOPES = ["https://www.googleapis.com/auth/cloud-platform"]
 
-# Extra request fields per model. Gemma answers without reasoning unless asked.
+# Extra request fields per model. Gemma and DeepSeek answer without reasoning
+# unless asked, each in its own way.
 _REQUEST_EXTRAS: Dict[str, Dict[str, Any]] = {
     "google/gemma-4-26b-a4b-it-maas": {
         "chat_template_kwargs": {"enable_thinking": True}
     },
+    "deepseek-ai/deepseek-v4.1-flash-1017-maas": {"reasoning_effort": "high"},
 }
 
 

@@ -80,6 +80,14 @@ async def test_reasoning_is_streamed_apart_from_the_answer():
 
 
 @pytest.mark.asyncio
+async def test_deepseek_is_asked_to_reason():
+    create = AsyncMock(return_value=_stream({"content": "hi"}))
+    await _collect(_provider(create, "deepseek-ai/deepseek-v4.1-flash-1017-maas"))
+
+    assert create.await_args.kwargs["extra_body"] == {"reasoning_effort": "high"}
+
+
+@pytest.mark.asyncio
 async def test_no_tool_choice_without_tools_and_no_gemma_field_for_others():
     create = AsyncMock(return_value=_stream({"content": "hi"}))
     await _collect(_provider(create, "openai/gpt-oss-120b-maas"))
