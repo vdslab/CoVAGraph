@@ -38,7 +38,7 @@ class SampleNetwork:
         return data
 
 
-SYLLABUS_SOURCE_URL = "https://syllabus.chs.nihon-u.ac.jp/op/bunri.html"
+SYLLABUS_URL = "https://syllabus.chs.nihon-u.ac.jp/"
 
 
 def _syllabus_network(
@@ -48,6 +48,7 @@ def _syllabus_network(
     nodes: int,
     edges: int,
     group: Literal["experiment", "more"] = "more",
+    source_page: str = "bunri.html",
 ):
     return SampleNetwork(
         id=f"syllabus-{program}",
@@ -56,7 +57,7 @@ def _syllabus_network(
         asset_filename=f"syllabus-{program}.graphml.gz",
         node_count=nodes,
         edge_count=edges,
-        source_url=SYLLABUS_SOURCE_URL,
+        source_url=SYLLABUS_URL + source_page,
         group=group,
         # The evaluation's networks ship their initial layout (ADR 0070).
         layout_filename=(
@@ -90,6 +91,7 @@ SAMPLE_NETWORKS = (
         690,
         10208,
         group="experiment",
+        source_page="previous.html",
     ),
     SampleNetwork(
         id="karate-club",

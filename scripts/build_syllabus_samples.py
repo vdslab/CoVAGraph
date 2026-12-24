@@ -23,17 +23,18 @@ from pathlib import Path
 
 NS = "http://graphml.graphdrawing.org/xmlns"
 Q = f"{{{NS}}}"
-SOURCE_URL = "https://syllabus.chs.nihon-u.ac.jp/op/bunri.html"
-SOURCE_LINE = f"出典: 日本大学文理学部 シラバス検索（{SOURCE_URL}）の2026年度シラバス。"
+SITE_URL = "https://syllabus.chs.nihon-u.ac.jp/"
 OUTPUT_DIR = (
     Path(__file__).resolve().parents[1] / "backend" / "app" / "data" / "samples"
 )
 
-WHOLE_NETWORKS = (
-    "info-sci",
-    "bachelor-science",
-    "master-division",
-)
+# Each network and the page of the site that lists its courses; the same pages as
+# `source_url` in `backend/app/services/sample_networks.py`.
+WHOLE_NETWORKS = {
+    "info-sci": "bunri.html",
+    "bachelor-science": "bunri.html",
+    "master-division": "previous.html",
+}
 
 ET.register_namespace("", NS)
 ET.register_namespace("xsi", "http://www.w3.org/2001/XMLSchema-instance")
@@ -66,9 +67,13 @@ def main(source_dir: Path) -> None:
     def load(program: str) -> ET.Element:
         return ET.parse(source_dir / program / f"syllabus-{program}.graphml").getroot()
 
-    for program in WHOLE_NETWORKS:
+    for program, page in WHOLE_NETWORKS.items():
         root = load(program)
-        _append_to_description(_graph(root), SOURCE_LINE)
+        _append_to_description(
+            _graph(root),
+            f"出典: 日本大学文理学部 シラバス検索（{SITE_URL}{page}）の"
+            "2026年度シラバス。",
+        )
         graph = _graph(root)
         nodes, edges = len(graph.findall(f"{Q}node")), len(graph.findall(f"{Q}edge"))
         print(
