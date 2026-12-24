@@ -7,6 +7,7 @@ from typing import Any, AsyncIterator, Dict, List, Optional, Tuple
 
 from dotenv import load_dotenv
 
+from app.core import database
 from app.core.logging import get_logger
 from app.core.ui_text import say
 
@@ -131,6 +132,7 @@ class CoVAGraphAgent:
         usage = UsageData()
         thinking_parts: List[LLMThinkingPart] = []
 
+        database.end_transaction(self.db)  # the model may take minutes
         async for chunk in stream:
             if chunk.thought:
                 thought_content += chunk.thought
@@ -276,6 +278,7 @@ class CoVAGraphAgent:
             )
 
             # 3. Enter Tool Execution Loop within Session Scope
+            database.end_transaction(self.db)  # connecting may take seconds
             async with mcp_client.ResilientSession() as session:
                 final_text, execution_log, total_usage = await self._execute_tool_loop(
                     initial_stream=initial_stream,

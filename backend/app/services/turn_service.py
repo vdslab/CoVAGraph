@@ -87,14 +87,16 @@ async def _maybe_autoname_chat(
             return
 
         title_usage = UsageData()
+        current_name, policy = chat.name, read_policy(db)
+        database.end_transaction(db)
         title = await titles.generate_chat_title(
             user_message=user_message,
             assistant_message=assistant_message,
             provider_name=provider_name or None,
             model_name=model_name or None,
-            current_name=chat.name,
+            current_name=current_name,
             usage=title_usage,
-            policy=read_policy(db),
+            policy=policy,
         )
         _record_usage(
             db,

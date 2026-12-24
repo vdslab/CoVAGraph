@@ -246,6 +246,8 @@ async def upload_network(
         file.filename,
         language=current_user.language,
     )
+    # The request's session stays open until the background task ends.
+    database.end_transaction(db)
 
     return {"status": "accepted"}
 
@@ -273,6 +275,8 @@ async def load_sample_network(
         saved_layout=sample_networks.load_saved_layout(sample),
         language=current_user.language,
     )
+    # The request's session stays open until the background task ends.
+    database.end_transaction(db)
 
     return {"status": "accepted"}
 
@@ -305,6 +309,8 @@ def process_message(
         accepted.resumed_from_input,
         accepted.answer_channel,
     )
+    # The request's session stays open until the background task ends.
+    database.end_transaction(db)
     return {"status": "accepted"}
 
 

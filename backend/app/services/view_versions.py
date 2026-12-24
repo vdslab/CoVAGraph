@@ -12,6 +12,7 @@ from typing import Any, Dict, Iterable, List, Optional
 
 from sqlalchemy.orm import Session
 
+from app.core import database
 from app.core.logging import get_logger
 from app.services import network_service
 from app.services.llm import drawing
@@ -116,7 +117,9 @@ async def record(
         chat = db.get(models.Chat, chat_id)
         if chat is None:
             return None
-        snapshot = await network_service.view_snapshot(chat.network_id)
+        network_id = chat.network_id
+        database.end_transaction(db)
+        snapshot = await network_service.view_snapshot(network_id)
         content_hash = _hash(snapshot)
         previous = latest(db, chat_id)
         if previous is not None and previous.content_hash == content_hash:
@@ -126,7 +129,7 @@ async def record(
             return previous if source == "restore" else None
         version = models.ViewVersion(
             chat_id=chat_id,
-            network_id=chat.network_id,
+            network_id=network_id,
             message_id=message_id,
             number=(previous.number + 1) if previous else 1,
             source=source,
@@ -261,15 +264,15 @@ async def restore(
     version = get(db, chat_id, number)
     if version is None:
         raise RestoreError(f"Version {number} does not exist in this chat.")
-    chat = db.get(models.Chat, chat_id)
+    network_id, snapshot = version.network_id, version.snapshot
+    database.end_transaction(db)
     try:
-        await network_service.restore_view_snapshot(
-            version.network_id, version.snapshot
-        )
-        payload = await drawing.fetch(version.network_id)
+        await network_service.restore_view_snapshot(network_id, snapshot)
+        payload = await drawing.fetch(network_id)
     except network_service.NetworkPipelineError as exc:
         raise RestoreError(str(exc)) from exc
-    chat.network_id = version.network_id
+    chat = db.get(models.Chat, chat_id)
+    chat.network_id = network_id
     if drawing.is_drawing(payload):
         chat.visualization_state = payload
     db.commit()

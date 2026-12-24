@@ -2,6 +2,7 @@ from typing import Any, List, Optional, Tuple
 
 from sqlalchemy.orm import Session
 
+from app.core import database
 from app.core.logging import get_logger
 from app.core.ui_text import say
 from common import models
@@ -82,6 +83,7 @@ async def process_chat(
         network_id = chat.network_id
 
         chat_history = history.build_history(chat_id, user_message, db)
+        database.end_transaction(db)
 
         # The summary is appended to the system prompt (see engine.process_turn)
         # so the agent always knows the current network's contents, regardless
