@@ -116,8 +116,6 @@ services:
       target: production
       args:
         VITE_ALLOW_REGISTRATION: "false"
-        # Read when the image is built; rebuild `web` after changing it (ADR 0072).
-        VITE_STUDY_FORM_URL: ${VITE_STUDY_FORM_URL:-}
     depends_on:
       backend: {condition: service_healthy}
     ports:

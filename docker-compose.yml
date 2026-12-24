@@ -157,7 +157,6 @@ services:
       - "5173:5173"
     environment:
       - VITE_API_URL=http://backend:8000
-      - VITE_STUDY_FORM_URL=${VITE_STUDY_FORM_URL:-}
       # Development only: page actions as WebMCP tools (ADR 0076).
       - VITE_WEBMCP=${VITE_WEBMCP:-}
     depends_on:

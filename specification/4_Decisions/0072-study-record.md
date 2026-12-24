@@ -1,6 +1,6 @@
 # 0072. 回答フォームにチャット ID を渡し、実験の記録をあとから書き出す
 
-- **状態**: 採用
+- **状態**: 採用（決定 1 と 2 は廃止 → [0094](./0094-remove-study-display.md)）
 - **日付**: 2026-12-15
 - **関連**: [0016](./0016-parameter-tuning.md)（調整の履歴）、[0032](./0032-agent-turn-trace.md)（ターンのトレース）、[0065](./0065-usage-export.md)（使用量の書き出し）、[0069](./0069-text-presentation-mode.md)（文章で示すモード）
 
@@ -67,5 +67,4 @@ CoVAGraph（`ui`）の 3 条件があり、参加者は条件ごとに Google �
 - 失敗したパネルの適用は、値が変わらないため履歴に残らない。
 - 実装: `backend/app/study_export.py`、`backend/app/services/study_export.py`、
   `backend/app/services/chat_service.py`、`backend/app/services/turn_service.py`、
-  `backend/app/services/llm/tuning/`、`backend/app/services/llm/skills/definitions/`、
-  `frontend/src/components/StudyRecord.jsx`、`frontend/src/utils/studyForm.js`。
+  `backend/app/services/llm/tuning/`、`backend/app/services/llm/skills/definitions/`。

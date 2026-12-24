@@ -6,7 +6,6 @@ RUN npm ci
 FROM dependencies AS build
 COPY . .
 ARG VITE_ALLOW_REGISTRATION=true
-ARG VITE_STUDY_FORM_URL=
 RUN npm run build
 
 FROM nginx:stable-alpine AS production
