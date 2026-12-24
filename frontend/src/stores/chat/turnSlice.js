@@ -16,6 +16,7 @@ const IDLE_TURN = {
   toolWaiting: false,
   pendingToolExecutions: [],
   interruptedMessageId: null,
+  isImportTurn: false,
 };
 
 // The turn's streamed reply stops streaming with it. One left flagged after an
@@ -49,6 +50,8 @@ export const createTurnSlice = (set, get) => ({
   // Backend pipeline steps for the turn in progress. Kept apart from
   // thinkingMessage on purpose: these are our labels, not model reasoning.
   progressSteps: [],
+  // The turn in progress loads a network rather than answering a message.
+  isImportTurn: false,
   // Bumped whenever a turn begins, ends or is abandoned, so async work that
   // awaited across one (a resync) can tell the turn it saw is gone.
   turnSeq: 0,
@@ -58,7 +61,9 @@ export const createTurnSlice = (set, get) => ({
   })),
 
   endTurn: () => {
+    const wasImport = get().isImportTurn;
     set(closedTurn);
+    if (wasImport) get().failQueuedWithoutNetwork();
     // A message the user wrote while this turn was running goes out now.
     get().dispatchQueued();
   },

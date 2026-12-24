@@ -6,10 +6,21 @@ import { useT } from '../../i18n';
 const MAX_HEIGHT = 160;
 
 const placeholderFor = ({ importing, busy, answering }) => {
-  if (importing) return 'Loading… you can send once it finishes.';
+  if (importing) return 'Loading… your message will be sent once it finishes.';
   if (busy) return 'Add another message…';
   if (answering) return 'Answer the question…';
   return 'Ask about this network…';
+};
+
+const queuedLabel = (importing, count) => {
+  if (importing) {
+    return count > 1
+      ? '{count} messages waiting for the network to load'
+      : '{count} message waiting for the network to load';
+  }
+  return count > 1
+    ? '{count} messages waiting for the current turn to finish'
+    : '{count} message waiting for the current turn to finish';
 };
 
 /**
@@ -22,8 +33,8 @@ const placeholderFor = ({ importing, busy, answering }) => {
  * store and dispatched when the turn ends — see `chatStore.sendMessage` —
  * unless that turn ended with a question, which holds it (ADR 0039).
  *
- * `importing` is the exception: a message sent before the network arrives would
- * be answered about an empty one. Typing still works; only sending waits.
+ * While the network loads (`importing`) a message queues in the same way. Only
+ * before the chat exists (`canSend` false) is there nothing to queue it in.
  */
 const Composer = ({
   value,
@@ -36,6 +47,7 @@ const Composer = ({
   busy,
   answering = false,
   importing = false,
+  canSend = true,
 }) => {
   const t = useT();
   const textareaRef = useRef(null);
@@ -74,9 +86,7 @@ const Composer = ({
 
       {queuedCount > 0 && (
         <div className="composer__queued">
-          {t(queuedCount > 1
-            ? '{count} messages waiting for the current turn to finish'
-            : '{count} message waiting for the current turn to finish', { count: queuedCount })}
+          {t(queuedLabel(importing, queuedCount), { count: queuedCount })}
         </div>
       )}
 
@@ -103,7 +113,7 @@ const Composer = ({
         <button
           type="submit"
           className="composer__send"
-          disabled={importing || !value.trim()}
+          disabled={!canSend || !value.trim()}
           title={t('Send')}
         >
           <ArrowUp size={16} aria-hidden />

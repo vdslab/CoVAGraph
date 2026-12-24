@@ -26,6 +26,7 @@ export const createSessionSlice = (set, get) => {
   const startImport = async (request, failureLabel) => {
     const chatId = get().chatId;
     get().beginTurn();
+    set({ isImportTurn: true });
     try {
       await request();
     } catch (error) {
@@ -120,7 +121,13 @@ export const createSessionSlice = (set, get) => {
       const res = await getChatMessages(id);
       if (get().chatId !== id) return;
 
-      set((state) => ({ messages: carryRenderKeys(state.messages, res.data) }));
+      // A message queued while the chat was loading is not stored yet.
+      set((state) => ({
+        messages: [
+          ...carryRenderKeys(state.messages, res.data),
+          ...state.messages.filter((m) => m.status === 'queued'),
+        ],
+      }));
       // Usage is loaded on its own so a failure there never hides the messages.
       get().fetchChatUsage(id).catch((error) => {
         console.warn('Failed to load chat usage:', error);

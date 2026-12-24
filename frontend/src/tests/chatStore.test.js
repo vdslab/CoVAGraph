@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { useChatStore } from '../stores/chatStore';
+import { useNetworkStore } from '../stores/networkStore';
 import * as api from '../services/api';
 
 vi.mock('../services/api');
@@ -284,6 +285,37 @@ describe('chatStore sample networks', () => {
     await expect(state().loadSampleNetwork(1, 'karate-club')).rejects.toThrow('offline');
 
     expect(state().isLoading).toBe(false);
+  });
+});
+
+describe('chatStore sending while the network loads', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    useNetworkStore.getState().reset();
+    useChatStore.setState({ chatId: 1, messages: [], isLoading: false, importing: false });
+    api.processMessage.mockResolvedValue({ status: 202 });
+    api.loadSampleNetwork.mockResolvedValue({ status: 202 });
+  });
+
+  it('keeps a queued message when the stored messages arrive', async () => {
+    state().setImporting(true);
+    await state().sendMessage('early');
+    api.getChatMessages.mockResolvedValue({ data: [] });
+    api.getChatUsage?.mockResolvedValue({ data: {} });
+    await state().fetchMessages(1);
+    expect(state().messages).toMatchObject([{ content: 'early', status: 'queued' }]);
+    expect(api.processMessage).not.toHaveBeenCalled();
+  });
+
+  it('hands the message back when the import brings no network', async () => {
+    state().setImporting(true);
+    await state().loadSampleNetwork(1, 'karate-club');
+    await state().sendMessage('early');
+    state().addMessage({ id: 5, role: 'assistant', content: 'Import failed' });
+    state().setImporting(false);
+    await flush();
+    expect(state().messages.find((m) => m.content === 'early').status).toBe('failed');
+    expect(api.processMessage).not.toHaveBeenCalled();
   });
 });
 

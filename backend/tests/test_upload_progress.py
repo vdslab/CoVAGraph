@@ -120,6 +120,16 @@ async def test_last_step_is_reported_finished():
 
 
 @pytest.mark.asyncio
+async def test_network_is_drawn_before_the_message_ends_the_turn():
+    """The frontend sends a request queued behind the import when the message
+    arrives, and treats an import without a network as failed."""
+    events, _, _ = await _run_upload()
+
+    names = [e["event"] for e in events]
+    assert names.index("render_update") < names.index("message")
+
+
+@pytest.mark.asyncio
 async def test_saved_message_records_steps_without_claiming_they_were_thought():
     _, content, _ = await _run_upload()
 

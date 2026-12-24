@@ -1,11 +1,22 @@
 import { processMessage } from '../../services/api';
 import { latestInteraction } from '../../utils/chatInteraction';
+import { useNetworkStore } from '../networkStore';
 
 const newLocalId = () => `local-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 const updateMessage = (messages, localId, changes) => messages.map(
   (message) => (message.localId === localId ? { ...message, ...changes } : message),
 );
+
+// Where a queued message is really said: after everything that arrived while
+// it waited, before the ones still waiting.
+const toDispatchPosition = (messages, localId) => {
+  const message = messages.find((m) => m.localId === localId);
+  if (message?.status !== 'queued') return messages;
+  const others = messages.filter((m) => m !== message);
+  const last = others.findLastIndex((m) => m.status !== 'queued' && m.status !== 'held');
+  return [...others.slice(0, last + 1), message, ...others.slice(last + 1)];
+};
 
 /**
  * Sending user messages.
@@ -14,8 +25,19 @@ const updateMessage = (messages, localId, changes) => messages.map(
  * ('sending' | 'sent' | 'queued' | 'held' | 'failed'). Sending during a turn
  * is allowed: one turn at a time is a backend constraint (a turn reads the
  * history it is about to extend), not a reason to take the keyboard away.
+ * Opening a chat and loading its network queue in the same way: a message that
+ * overtook the network would be answered about an empty one.
  */
 export const createSendingSlice = (set, get) => ({
+  // From opening a chat until its network is in; the page derives it, because
+  // a sample link is waiting before any import turn has begun.
+  importing: false,
+
+  setImporting: (importing) => {
+    set({ importing });
+    if (!importing) get().dispatchQueued();
+  },
+
   setMessageStatus: (localId, status) => set((state) => ({
     messages: updateMessage(state.messages, localId, { status }),
   })),
@@ -23,7 +45,7 @@ export const createSendingSlice = (set, get) => ({
   /** Show the user's message immediately, then send it or queue it. */
   sendMessage: async (content, inputResponse = null) => {
     const localId = newLocalId();
-    const busy = get().isLoading;
+    const busy = get().isLoading || get().importing;
 
     set((state) => ({
       messages: [...state.messages, {
@@ -49,6 +71,7 @@ export const createSendingSlice = (set, get) => ({
 
     const chatId = get().chatId;
     get().beginTurn();
+    set((state) => ({ messages: toDispatchPosition(state.messages, localId) }));
     get().setMessageStatus(localId, 'sending');
 
     try {
@@ -92,7 +115,7 @@ export const createSendingSlice = (set, get) => ({
    * it is an answer or a new request (ADR 0039). Released messages go out.
    */
   dispatchQueued: () => {
-    if (get().isLoading) return;
+    if (get().isLoading || get().importing) return;
     if (!get().messages.some((message) => message.status === 'queued')) return;
     if (latestInteraction(get().messages)) {
       set((state) => ({
@@ -105,6 +128,19 @@ export const createSendingSlice = (set, get) => ({
     }
     const next = get().messages.find((message) => message.status === 'queued');
     if (next) get().dispatchMessage(next.localId);
+  },
+
+  /**
+   * An import that brought no network leaves nothing to ask about: what was
+   * queued behind it is handed back as unsent, for the user to retry.
+   */
+  failQueuedWithoutNetwork: () => {
+    if (useNetworkStore.getState().nodes.length > 0) return;
+    set((state) => ({
+      messages: state.messages.map((message) => (
+        message.status === 'queued' ? { ...message, status: 'failed' } : message
+      )),
+    }));
   },
 
   /**
@@ -134,7 +170,7 @@ export const createSendingSlice = (set, get) => ({
   })),
 
   retryMessage: async (message) => {
-    if (get().isLoading) {
+    if (get().isLoading || get().importing) {
       get().setMessageStatus(message.localId, 'queued');
       return;
     }

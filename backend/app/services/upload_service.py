@@ -149,6 +149,9 @@ async def _save_result(
         if renamed_to:
             logger.info(f"Named chat {chat_id} after upload: {renamed_to!r}")
             await emitters.emit_chat_renamed(queue, chat_id, renamed_to)
+        # Before the message, which ends the turn: a request queued behind the
+        # import goes out then, and must find the network on screen.
+        await emitters.emit_render_update(queue, vis_data)
         await emitters.emit_stored_message(queue, message)
     finally:
         db.close()
@@ -215,7 +218,6 @@ async def handle_upload_background(
             filename,
             _success_content(language, steps.labels, overview_title, overview),
         )
-        await emitters.emit_render_update(queue, vis_data)
     except Exception as e:
         # A background task has no caller to raise to: the user is the one to
         # tell, and the failure is kept in the chat.

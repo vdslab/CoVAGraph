@@ -20,6 +20,7 @@ const apiMocks = vi.hoisted(() => ({
   getSampleNetworks: vi.fn(),
   loadSampleNetwork: vi.fn(),
   getChats: vi.fn(),
+  processMessage: vi.fn(),
 }));
 
 vi.mock('../services/api', async (importOriginal) => ({
@@ -35,7 +36,7 @@ vi.mock('../hooks/useChatConnection', () => ({
 
 vi.mock('../components/NetworkGraph', () => ({ default: () => <div data-testid="graph" /> }));
 vi.mock('../components/LegendPanel', () => ({ default: () => null }));
-vi.mock('../components/ChatInterface', () => ({ 
+vi.mock('../components/ChatInterface', () => ({
   default: ({ importing }) => <div data-testid="chat" data-importing={String(importing)} />,
 }));
 vi.mock('../components/NodeDetailsPanel', () => ({ default: () => null }));
@@ -65,6 +66,7 @@ beforeEach(() => {
     chatPresentation: 'ui',
     messages: [],
     isLoading: false,
+    importing: false,
     sampleNetworks: [
       {
         id: 'syllabus-info-sci',
@@ -151,8 +153,10 @@ describe('auto-loading sample from /chat/new', () => {
       expect(screen.getByTestId('location-probe')).toHaveAttribute('data-initial-sample', 'syllabus-info-sci');
     });
     expect(apiMocks.loadSampleNetwork).not.toHaveBeenCalled();
-    // Nothing may be sent before the sample has even been requested.
+    // A message sent before the sample has even been requested waits for it.
     expect(screen.getByTestId('chat')).toHaveAttribute('data-importing', 'true');
+    apiMocks.processMessage.mockResolvedValue({ status: 202 });
+    act(() => { useChatStore.getState().sendMessage('Colour the groups'); });
 
     connectionState.isConnected = true;
     await act(async () => {
@@ -172,9 +176,16 @@ describe('auto-loading sample from /chat/new', () => {
     });
     expect(screen.getByTestId('chat')).toHaveAttribute('data-importing', 'true');
 
-    // The import's turn ends: sending opens.
-    act(() => useChatStore.setState({ isLoading: false }));
+    // The import's turn ends: the message goes out, after the import's reply.
+    expect(apiMocks.processMessage).not.toHaveBeenCalled();
+    await act(async () => {
+      useNetworkStore.setState({ nodes: [{ id: '1' }] });
+      useChatStore.getState().addMessage({ id: 9, role: 'assistant', content: 'Loaded' });
+    });
     expect(screen.getByTestId('chat')).toHaveAttribute('data-importing', 'false');
+    expect(apiMocks.processMessage).toHaveBeenCalledExactlyOnceWith(42, 'Colour the groups');
+    expect(useChatStore.getState().messages.map((m) => m.content))
+      .toEqual(['Loaded', 'Colour the groups']);
   });
 });
 
