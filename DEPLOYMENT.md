@@ -161,7 +161,7 @@ git archive "$release" | tar -x -C ~/cova/"$release"
 cd ~/cova
 cova --profile public stop tunnel
 cova stop web backend networkx-api
-cova exec -T db pg_dump -U cova -Fc cova > "backups/$stamp.dump"
+cova exec -T db pg_dump -U cova -Fc cova < /dev/null > "backups/$stamp.dump"
 cova exec -T db pg_restore -l < "backups/$stamp.dump" > /dev/null
 mv app "previous-$stamp"
 mv "$release" app
@@ -171,6 +171,8 @@ cova up -d --no-build --wait
 curl -fsS http://127.0.0.1:18080/api/health
 cova --profile public up -d --no-build --wait
 ```
+
+`< /dev/null` は省かない。`cova exec -T` は標準入力を読むので、まとめて貼り付けたり `ssh SERVER 'bash -s'` に渡したりすると、続きのコマンドが読み捨てられ、公開が止まったまま終わる。
 
 起動時に Alembic が DB を移行する。更新後は初回と同じ動作確認を行う。
 
@@ -195,9 +197,9 @@ set -eo pipefail
 cd ~/cova
 cova --profile public stop tunnel
 cova stop web backend networkx-api backup
-cova exec -T db createdb -U cova cova_restore
+cova exec -T db createdb -U cova cova_restore < /dev/null
 cova exec -T db pg_restore -U cova --exit-on-error -d cova_restore < "backups/$stamp.dump"
-cova exec -T db psql -U cova -d cova_restore -c 'SELECT count(*) FROM chats'
+cova exec -T db psql -U cova -d cova_restore -c 'SELECT count(*) FROM chats' < /dev/null
 ```
 
 件数を確認し、cova_previous が未使用であることを確認してから実行する。
