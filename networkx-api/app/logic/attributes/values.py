@@ -5,6 +5,7 @@ from typing import Any, Dict, List, Type
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from app.core.database import lock_attribute_writes
 from app.core.logging import get_logger
 from common import models
 
@@ -155,14 +156,19 @@ def _bulk_save(tables, network_id, attr_name, attr_type, data_map, db, commit):
     parent_fk = child_fk(value_model, child_model).key
 
     finish = db.commit if commit else db.flush
+    # Deleting and inserting is not safe beside another save of the attribute.
+    lock_attribute_writes(db, network_id)
     attr = get_or_create_attribute(
         network_id,
         attr_name,
         tables.attribute,
         db,
         data_type=attr_type,
-        commit=commit,
+        commit=False,  # a commit here would release the lock
     )
+    # The session may have read the row before a concurrent save changed its
+    # stamp; writing the old value again would then be skipped as no change.
+    db.refresh(attr)
     delete_attribute_values(network_id, attr.id, value_model, db, commit=False)
     if not data_map:
         finish()
