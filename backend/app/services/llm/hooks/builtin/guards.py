@@ -184,9 +184,18 @@ CROSS_TENANT_TOOLS = {
 }
 
 
+# How an argument that names a network ends: `network_id`, `source_network_id`,
+# `subgraph_id` (a subgraph is a network).
+NETWORK_ARGUMENT_SUFFIXES = ("network_id", "subgraph_id")
+
+
 def _network_id_args(args: Dict[str, Any]) -> Dict[str, Any]:
-    """Every argument naming a network (`network_id`, `source_network_id`, ...)."""
-    return {k: v for k, v in args.items() if k.endswith("network_id") and v is not None}
+    """Every argument naming a network."""
+    return {
+        k: v
+        for k, v in args.items()
+        if k.endswith(NETWORK_ARGUMENT_SUFFIXES) and v is not None
+    }
 
 
 def _owns_network(ctx: HookContext, network_id: int) -> bool:
@@ -217,11 +226,8 @@ def guard_network_ownership(ctx: HookContext) -> Optional[ToolCallDecision]:
             f"{CROSS_TENANT_TOOLS[ctx.tool_name]}"
         )
 
-    targets = _network_id_args(ctx.args)
-    if not targets:
-        return None
-
     try:
+        targets = _network_id_args(ctx.args)
         for name, value in targets.items():
             network_id = int(value)
             if not _owns_network(ctx, network_id):

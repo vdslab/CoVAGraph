@@ -11,6 +11,7 @@ from typing import Any, Dict, List, NamedTuple, Optional
 
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.core import database
 from app.core.logging import get_logger
 
 from . import emitters, hooks, local_tools, mcp_client
@@ -276,6 +277,7 @@ class ToolExecutor:
                 )
                 result = await local_tools.execute_local_tool(name, args, context)
             else:
+                database.end_transaction(self.db)  # a layout may take minutes
                 result = await mcp_client.execute_tool(name, args, session=session)
         except Exception as e:
             logger.exception("Tool execution failed: %s", e)

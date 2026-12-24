@@ -5,6 +5,7 @@ const HomePage = lazy(() => import('./pages/HomePage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const NetworkChatPage = lazy(() => import('./pages/NetworkChatPage'));
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const ModelAdminPage = lazy(() => import('./pages/ModelAdminPage'));
 const UserAdminPage = lazy(() => import('./pages/UserAdminPage'));
@@ -107,6 +108,7 @@ function App() {
       <Suspense fallback={<div role="status" className="page-loading">{t('Loading…')}</div>}>
       <Routes>
         <Route path="/" element={<Layout><HomePage /></Layout>} />
+        <Route path="/privacy" element={<Layout><PrivacyPage /></Layout>} />
         <Route path="/login" element={<LoginPage />} />
         {import.meta.env.VITE_ALLOW_REGISTRATION !== 'false' && (
           <Route path="/register" element={<RegisterPage />} />

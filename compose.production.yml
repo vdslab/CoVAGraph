@@ -21,6 +21,42 @@ services:
       test: ["CMD", "pg_isready", "-U", "cova"]
       interval: 5s
       retries: 12
+  # Dumps the database every 12 hours (ADR 0089).
+  backup:
+    <<: *runtime
+    image: postgres:15.19
+    init: true
+    # The user who owns ~/cova; the same as for the tunnel.
+    user: "${TUNNEL_UID:-1000}"
+    entrypoint: ["bash", "/backup.sh"]
+    command: [loop]
+    environment:
+      PGHOST: db
+      PGUSER: cova
+      PGDATABASE: cova
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      TZ: Asia/Tokyo
+      BACKUP_INTERVAL_HOURS: ${BACKUP_INTERVAL_HOURS:-12}
+      BACKUP_KEEP: ${BACKUP_KEEP:-60}
+      BACKUP_COPY: ${BACKUP_COPY_DIR:-}
+    volumes:
+      - ./deploy/backup.sh:/backup.sh:ro
+      - type: bind
+        source: ${BACKUP_DIR:-../backups}
+        target: /backups
+        bind: {create_host_path: false}
+      # Without BACKUP_COPY_DIR this is the same directory, and is not used.
+      - type: bind
+        source: ${BACKUP_COPY_DIR:-${BACKUP_DIR:-../backups}}
+        target: /copy
+        bind: {create_host_path: false}
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "bash", "/backup.sh", "healthy"]
+      interval: 10s
+      start_period: 10m
+      retries: 3
   networkx-api:
     <<: *runtime
     build:
@@ -49,6 +85,8 @@ services:
       CORS_ORIGINS: https://cova.shirashoji.com
       SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY}
       COOKIE_SECURE: "true"
+      # One day: the 30-minute default signed people out in mid-analysis.
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-1440}
       ALLOW_REGISTRATION: "false"
       NETWORKX_API_URL: http://networkx-api:8001
       ADMIN_USERNAMES: ${ADMIN_USERNAMES:-}

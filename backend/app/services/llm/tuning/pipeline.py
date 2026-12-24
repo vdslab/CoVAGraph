@@ -150,8 +150,9 @@ def _plan(row, changes, *, source, schemas) -> dict:
                 raise TuningError(
                     f"'{tool}' is not part of this pipeline ({', '.join(by_tool)})"
                 )
-            if argument == "network_id":
-                raise TuningError("network_id cannot be tuned")
+            # These calls skip the ownership guard, so what they act on is fixed.
+            if argument.endswith(("network_id", "subgraph_id")):
+                raise TuningError(f"{argument} cannot be tuned")
             if schemas is not None and argument not in schemas.get(tool, {}):
                 raise TuningError(f"'{tool}' has no argument '{argument}'")
             before = by_tool[tool]["arguments"].get(argument)

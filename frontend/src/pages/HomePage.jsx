@@ -4,6 +4,17 @@ import ChatList from '../components/ChatList';
 import Logo from '../components/Logo';
 import { Plus } from 'lucide-react';
 import { useT } from '../i18n';
+import './HomePage.css';
+
+const HomeFooter = () => {
+  const t = useT();
+  return (
+    <footer className="home-footer">
+      <span>{t("CoVAGraph — Master's Thesis Network Analytics")}</span>
+      <Link to="/privacy">{t('Privacy')}</Link>
+    </footer>
+  );
+};
 
 /**
  * Signed in, Home is a workspace: the chats, one click from a new analysis.
@@ -16,7 +27,16 @@ const HomePage = () => {
 
   if (isAuthenticated) {
     return (
-      <div className="container home" style={{ maxWidth: '860px', padding: '2.5rem 1.5rem' }}>
+      <div
+        className="container home"
+        style={{
+          maxWidth: '860px',
+          minHeight: '100%',
+          padding: '2.5rem 1.5rem 0',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
         <div
           style={{
             display: 'flex',
@@ -48,6 +68,7 @@ const HomePage = () => {
         >
           <ChatList showHeader={false} />
         </div>
+        <HomeFooter />
       </div>
     );
   }
@@ -86,9 +107,7 @@ const HomePage = () => {
         </div>
       </div>
 
-      <footer style={{ padding: '1.5rem 0', color: 'var(--md-sys-color-outline)', fontSize: '0.8125rem' }}>
-        {t("CoVAGraph — Master's Thesis Network Analytics")}
-      </footer>
+      <HomeFooter />
     </div>
   );
 };

@@ -29,6 +29,7 @@ export default {
   'Upload a GraphML file and ask questions about it. An agent runs the NetworkX analysis and redraws the network as you go.':
     'GraphML ファイルをアップロードして、知りたいことを質問してください。エージェントが NetworkX で分析し、結果に合わせてネットワークを描き直します。',
   "CoVAGraph — Master's Thesis Network Analytics": 'CoVAGraph｜修士論文のためのネットワーク分析ツール',
+  Privacy: 'プライバシー',
   Chats: 'チャット',
   'Loading analyses...': 'チャットを読み込んでいます…',
   'Your Chats': 'チャット一覧',

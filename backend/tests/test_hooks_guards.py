@@ -799,6 +799,15 @@ def test_invented_tool_name_gets_similar_live_names():
 # --------------------------------------------------------------------------
 
 
+def _manifest():
+    import json
+    from pathlib import Path
+
+    import common
+
+    return json.loads((Path(common.__path__[0]) / "mcp_tools.json").read_text())
+
+
 class TestGuardNetworkOwnership:
     """The model can be told any network ID; only the owner's tree may run."""
 
@@ -842,6 +851,51 @@ class TestGuardNetworkOwnership:
         c = self._ctx(
             owned, "subgraph_future", {"network_id": 11, "source_network_id": 20}
         )
+        assert guards.guard_network_ownership(c).action == "deny"
+
+    def test_denies_a_foreign_subgraph(self, owned):
+        """`subgraph_id` names a network too, on `visualization_highlight`."""
+        args = {"network_id": 11, "subgraph_id": 20}
+        c = self._ctx(owned, "visualization_highlight", args)
+        assert guards.guard_network_ownership(c).action == "deny"
+
+    @pytest.mark.parametrize("value", [20, "20", " 20 ", 20.0, [20], {"id": 20}])
+    async def test_no_tool_reaches_another_users_network(self, owned, value):
+        """Every tool, through the real hook chain, however the ID is written."""
+        from app.services.llm.hooks import load_builtin_hooks
+
+        registry = load_builtin_hooks()
+        for tool, parameters in _manifest().items():
+            names = [
+                p for p in parameters if p.endswith(guards.NETWORK_ARGUMENT_SUFFIXES)
+            ]
+            for name in names:
+                c = self._ctx(owned, tool, {"network_id": 11, name: value})
+                decision = await registry.run_pre_tool(c)
+                assert decision.action in {"deny", "defer"}, (tool, name, value)
+
+    def test_every_id_argument_is_known(self):
+        """A new ID argument must be checked by the guard or be local to a network."""
+        inside_a_network = {
+            "node_id",
+            "source_node_id",
+            "target_node_id",
+            "center_node_id",
+            "community_id",
+        }
+        unknown = {
+            (tool, p)
+            for tool, parameters in _manifest().items()
+            for p in parameters
+            if p.endswith("_id")
+            and not p.endswith(guards.NETWORK_ARGUMENT_SUFFIXES)
+            and p not in inside_a_network
+        }
+        assert not unknown
+
+    def test_fails_closed_on_malformed_arguments(self, owned):
+        c = self._ctx(owned, "layout_spring", {})
+        c.args = ["network_id", 20]
         assert guards.guard_network_ownership(c).action == "deny"
 
     def test_denies_missing_network(self, owned):

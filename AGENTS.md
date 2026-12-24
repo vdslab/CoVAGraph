@@ -123,7 +123,6 @@ package's `__init__` `__all__`; no schema is registered by hand. Run
 skill's `related_tools` (or `SEARCH_ONLY` in
 `backend/tests/test_skill_tool_references.py`, with a reason), or tests fail (ADR 0027).
 Add a skill *only* for procedural guidance, a hook *only* for enforcement.
-The MCP server serves no prompts.
 The backend caches tool definitions (`MCP_TOOLS_CACHE_TTL`).
 
 ### Invariants that are easy to get wrong
@@ -162,6 +161,8 @@ Rationale: `specification/2_Technical_Details/3_NetworkXAPI.md`.
   is the only coordinate transform; the renderer calls it too.
 - **Strength weights are median-normalized** before networkx sees them.
   Distance weights are not.
+- **No DB connection across an await** (ADR 0088): first
+  `database.end_transaction(db)` (commits).
 
 ### Layout rules (ADR 0017)
 
@@ -205,8 +206,8 @@ cd frontend      && npm run test:ci && npm run lint
 Schema changes need an Alembic revision in `backend/alembic/versions/` and
 `python -m common.schema_doc` (from `backend/`) to regenerate the ER diagram
 `common/schema.md`; a test fails otherwise (ADR 0031). Lint: root
-`pyproject.toml` (ruff check and format; its per-file exceptions say why).
-CI runs unit, PostgreSQL lock and browser tests; see `QUICKSTART.md`.
+`pyproject.toml` (ruff check and format).
+CI: `QUICKSTART.md`.
 
 ## Known rough edges
 
