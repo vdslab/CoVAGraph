@@ -4,6 +4,7 @@ import ParameterTuning from '../components/chat/ParameterTuning';
 import api from '../services/api';
 import { useChatStore } from '../stores/chatStore';
 import { useNetworkStore } from '../stores/networkStore';
+import { useViewVersionStore } from '../stores/viewVersionStore';
 import { setLanguage } from '../i18n';
 
 // The real request helpers, over a mocked HTTP client.
@@ -69,6 +70,14 @@ const applyButton = () => screen.getByRole('button', { name: '適用' });
 beforeEach(() => setLanguage('ja'));
 
 describe('ParameterTuning', () => {
+  it('follows the values an earlier display had once it is restored', async () => {
+    render(<ParameterTuning tuning={tuning} />);
+    await waitFor(() => expect(applyButton()).toBeEnabled());
+    api.get.mockResolvedValue({ data: { ...tuning, values: { [RES]: 0.4, [SIZE]: 50 } } });
+    act(() => useViewVersionStore.setState({ restoredCount: 1 }));
+    await waitFor(() => expect(screen.getByLabelText('resolution')).toHaveValue('0.4'));
+  });
+
   it('waits for the live state, then shows parameter names, ranges and direction', async () => {
     render(<ParameterTuning tuning={tuning} />);
     expect(applyButton()).toBeDisabled();

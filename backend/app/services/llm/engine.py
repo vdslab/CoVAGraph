@@ -11,7 +11,16 @@ from app.core import database
 from app.core.logging import get_logger
 from app.core.ui_text import say
 
-from . import emitters, hooks, inputs, language, local_tools, markup, mcp_client
+from . import (
+    emitters,
+    hooks,
+    inputs,
+    language,
+    local_tools,
+    markup,
+    mcp_client,
+    stale_drawing,
+)
 from .catalog import read_policy
 from .hooks.builtin.intent import missing_count_message, missing_group_count
 from .observations import truncate_tool_result
@@ -42,8 +51,10 @@ load_dotenv()
 # tools, or whose every call was deferred, prepares work rather than doing it
 # and does not count: in chat 280 seven of ten rounds went to preparation and
 # the turn ended mid-task. HARD_ITERATION_FACTOR bounds the total anyway.
-AGENT_MAX_ITERATIONS = int(os.getenv("AGENT_MAX_ITERATIONS") or 10)
+AGENT_MAX_ITERATIONS = int(os.getenv("AGENT_MAX_ITERATIONS") or 15)
 HARD_ITERATION_FACTOR = 2
+# With this many working rounds left, the tool results say so (ADR 0095).
+BUDGET_NOTICE_ROUNDS = 2
 PREPARATION_TOOLS = frozenset({"skill_load", "tool_search"})
 
 # Sent when the budget runs out, so the turn still ends with a report instead
@@ -54,6 +65,20 @@ BUDGET_EXHAUSTED_PROMPT = (
     "user: what was done, what the results show, and what is left "
     "undone, with the next step the user can ask for."
 )
+
+BUDGET_NOTICE = (
+    f"{BUDGET_NOTICE_ROUNDS} tool-calling rounds are left in this turn. Stop "
+    "exploring. If the display you will report is not the one on the canvas, "
+    "compute and draw it now, in one response."
+)
+
+
+def _add_budget_notice(history: List[LLMMessage]) -> None:
+    """Put the notice in the last tool result, where every provider accepts it."""
+    part = history[-1].parts[-1] if history and history[-1].parts else None
+    if isinstance(part, LLMFunctionResponsePart) and isinstance(part.response, dict):
+        # A copy: the stored tool record keeps the result as the tool gave it.
+        part.response = {**part.response, "turn_budget": BUDGET_NOTICE}
 
 
 def _language(turn_state: Dict[str, Any]) -> str:
@@ -550,6 +575,12 @@ class CoVAGraphAgent:
 
             if work_rounds >= max_iterations or iteration >= hard_cap:
                 break
+            if (
+                max_iterations - work_rounds == BUDGET_NOTICE_ROUNDS
+                and not turn_state.get("budget_notice_sent")
+            ):
+                turn_state["budget_notice_sent"] = True
+                _add_budget_notice(history)
 
             # Step F: Next Generation
             logger.info(f"--- LLM API Request (Iteration {iteration}) ---")
@@ -573,8 +604,10 @@ class CoVAGraphAgent:
             )
 
         # Step G: Budget exhausted with the last round's results still unread.
+        # Draw what the last round computed, so the report and canvas agree.
+        redrawn = await stale_drawing.refresh(self.db, chat_id, queue, turn_state)
         thought, text = await self._closing_report(
-            history, tool_catalog, turn_state, queue, total_usage, iteration
+            history, tool_catalog, turn_state, queue, total_usage, iteration, redrawn
         )
         if thought:
             full_transcript = markup.append_block(
@@ -603,6 +636,7 @@ class CoVAGraphAgent:
         queue: Any,
         total_usage: TurnUsage,
         iteration: int,
+        canvas_note: str = "",
     ) -> Tuple[str, str]:
         """One last generation that reports instead of acting: (thought, text).
 
@@ -624,6 +658,7 @@ class CoVAGraphAgent:
                 parts=[
                     LLMTextPart(
                         text=BUDGET_EXHAUSTED_PROMPT
+                        + canvas_note
                         + language.reminder(_language(turn_state))
                     )
                 ],

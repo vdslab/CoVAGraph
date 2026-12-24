@@ -58,8 +58,8 @@ async def view_restore(args: dict, ctx: LocalToolContext) -> dict:
     return {
         "content": (
             f"Restored the display of v{number}; it is now shown as v{new_number}. "
-            "Styles, layout and coordinates are as they were then; values of "
-            "attributes recomputed since are drawn as they are now."
+            "Styles, layout, coordinates and the computed attributes they show "
+            "(groups, centralities) are as they were then."
         ),
         "restored": number,
         "current": new_number,
@@ -83,8 +83,8 @@ TOOLS = [
         description=(
             "Show an earlier display of this chat again, exactly as it was: styles, "
             "layout coordinates and the network that was shown. Prefer this to "
-            "re-running tools when the user wants to go back, because a layout "
-            "recomputed since has overwritten the old coordinates."
+            "re-running tools when the user wants to go back, because a layout or "
+            "metric recomputed since has overwritten the old values."
         ),
         handler=view_restore,
         arguments=RestoreArguments,

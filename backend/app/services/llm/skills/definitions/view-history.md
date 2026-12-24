@@ -1,6 +1,6 @@
 ---
 name: view-history
-description: Going back to a display the chat showed earlier ("the view before the filter", "the colors from before"). Every reply that drew something is recorded as a numbered version; restoring one brings back its styles, layout coordinates and network exactly.
+description: Going back to a display the chat showed earlier ("the view before the filter", "the colors from before"). Every reply that drew something is recorded as a numbered version; restoring one brings back its styles, layout coordinates, computed groups and metrics, and network exactly.
 triggers: [previous view, earlier view, go back to the view, view history, undo the view, the view before, 前の表示, さっきの表示, 以前の表示, 表示の履歴, 前の状態に, さっきの色, 前の配置, 前の見た目, さっきの見た目]
 related_tools: [view_list_versions, view_restore, visualization_reset_style, visualization_set_viewport, visualization_generate]
 ---
@@ -18,4 +18,4 @@ A request for an earlier view is a restore, not a re-run.
 
 - Clearing one style ("remove the colors") is `visualization_reset_style`, not a restore: the rest of the current view stays.
 - Zooming back out is `visualization_set_viewport`; the viewport is never part of a version.
-- Restored colours and sizes use attribute values as they are now. If an attribute was recomputed with other parameters since, say so.
+- Restoring also puts back the computed attributes the view shows, so a grouping recomputed since returns to what it was then. Do not recompute it.

@@ -71,6 +71,7 @@ class VisualizationBuilder:
         self.focus_node_attr_map: Dict = {}
         self.focus_node_values: Dict = {}
         self.node_ids: Dict[int, str] = {}
+        self.node_color_is_saved = False
 
         self.node_size_stats = _NO_STATS
         self.node_color_stats = _NO_STATS
@@ -93,6 +94,7 @@ class VisualizationBuilder:
         self.network = get_network(self.db, self.network_id)
 
         # Styles persist: a config the caller omitted is the one saved last.
+        self.node_color_is_saved = self.node_color_config is None
         for channel, column in STYLE_COLUMNS.items():
             attr = f"{channel}_config"
             if getattr(self, attr) is None and getattr(self.network, column):
@@ -215,6 +217,10 @@ class VisualizationBuilder:
         self.ranking_color_map = StyleService.prepare_ranking_map(
             self.node_color_config, *node_table
         )
+        if self.node_color_is_saved:
+            self.node_color_config = StyleService.without_stale_color_map(
+                self.node_color_config, *node_table
+            )
         self.categorical_color_map = StyleService.prepare_categorical_map(
             self.node_color_config, *node_table
         )

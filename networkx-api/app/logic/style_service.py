@@ -1,7 +1,7 @@
 import math
 import unicodedata
 from bisect import bisect_left, bisect_right
-from typing import Any, Dict, List, NamedTuple, Set, Tuple
+from typing import Any, Dict, List, NamedTuple, Optional, Set, Tuple
 
 from app.logic import common_utils as utils
 
@@ -211,6 +211,34 @@ class StyleService:
                     if current_idx >= len(values_list):
                         break
         return ranking_color_map
+
+    @classmethod
+    def without_stale_color_map(
+        cls,
+        config: Optional[Dict[str, Any]],
+        attr_map: Dict[str, int],
+        values_map: Dict[int, Dict[int, Any]],
+    ) -> Optional[Dict[str, Any]]:
+        """A saved colour config, without a map made for other categories.
+
+        Recomputing a community attribute can leave fewer groups than the saved
+        map names. The caller supplied nothing wrong, so the colours are
+        assigned anew instead of rejecting the drawing.
+        """
+        if not config or config.get("scale_type") != "CATEGORICAL":
+            return config
+        attr_id = attr_map.get(config.get("attribute"))
+        color_map = config.get("color_map")
+        if attr_id is None or not isinstance(color_map, dict):
+            return config
+        actual = {
+            str(attrs[attr_id]) for attrs in values_map.values() if attr_id in attrs
+        }
+        try:
+            cls.reconcile_categorical_mapping(color_map, actual)
+        except ValueError:
+            return {**config, "color_map": None, "fixed_mapping": False}
+        return config
 
     @staticmethod
     def prepare_categorical_map(

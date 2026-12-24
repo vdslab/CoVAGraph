@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.core import database
 from app.core.logging import get_logger
 from app.services import network_service
-from app.services.llm import drawing
+from app.services.llm import drawing, tuning
 from common import models
 
 logger = get_logger(__name__)
@@ -169,6 +169,34 @@ def _summary(db: Session, version: models.ViewVersion) -> str:
     return ", ".join(dict.fromkeys(names))
 
 
+def restored_block(db: Session, chat_id: int, network_id: int) -> Optional[str]:
+    """What the agent must know when the user went back to an earlier display.
+
+    The button restores without a turn, so nothing in the conversation says
+    that the canvas no longer shows what the last reply describes.
+    """
+    version = latest(db, chat_id)
+    if (
+        version is None
+        or version.source != "restore"
+        or version.message_id is not None
+        or version.network_id != network_id
+    ):
+        return None
+    snapshot = version.snapshot or {}
+    lines = [
+        "# Restored Display",
+        f"The user went back to display v{version.restored_from}. The canvas shows "
+        "it now, not the display your last reply describes. Take relative requests "
+        "from it.",
+    ]
+    for attributes in (snapshot.get("attributes") or {}).values():
+        for name, attr in attributes.items():
+            params = (attr.get("cache") or {}).get("computation_params")
+            lines.append(f"- {name}: {json.dumps(params, ensure_ascii=False)}")
+    return "\n".join(lines)
+
+
 def describe(db: Session, version: models.ViewVersion) -> Dict[str, Any]:
     snapshot = version.snapshot or {}
     styles = snapshot.get("styles") or {}
@@ -275,6 +303,10 @@ async def restore(
     chat.network_id = network_id
     if drawing.is_drawing(payload):
         chat.visualization_state = payload
+    if version.created_at is not None:
+        tuning.rewind(
+            db, chat_id, network_id, version.created_at, note=f"Restored v{number}"
+        )
     db.commit()
     new_version = await record(db, chat_id, "restore", restored_from=number)
     return payload, new_version

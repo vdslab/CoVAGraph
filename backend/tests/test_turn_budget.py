@@ -101,3 +101,80 @@ def test_preparation_rounds_do_not_count():
         {"tool_calls": [{"name": "skill_load"}, {"name": "analysis_pagerank"}]}
     )
     assert not engine._is_preparation_step({"tool_calls": []})
+
+
+async def _run(agent, db, chat, first, budget, result):
+    state = {
+        "network_id": chat.network_id,
+        "language": "ja",
+        **engine.hooks.new_turn_state(budget),
+    }
+    history = []
+    queue = AsyncMock()
+    with (
+        patch.object(engine, "AGENT_MAX_ITERATIONS", budget),
+        patch(
+            "app.services.llm.mcp_client.execute_tool",
+            new_callable=AsyncMock,
+            return_value=result,
+        ),
+    ):
+        _, log, _ = await agent._execute_tool_loop(
+            _stream(first), history, [], queue, chat.id, chat.network_id, None, state
+        )
+    return history, log, queue
+
+
+def _louvain(resolution):
+    return StreamChunk(
+        text="",
+        function_calls=[
+            FunctionCallData(
+                name="analysis_louvain_communities", args={"resolution": resolution}
+            )
+        ],
+    )
+
+
+@pytest.mark.asyncio
+async def test_the_model_is_told_once_when_two_rounds_are_left(db, chat):
+    agent = _agent(
+        db, [_louvain(r) for r in (0.5, 1.5, 2.0)] + [StreamChunk(text="報告です。")]
+    )
+    history, log, _ = await _run(agent, db, chat, _louvain(1.0), 4, {"content": "ok"})
+    noticed = [
+        "turn_budget" in message.parts[-1].response
+        for message in history
+        if message.role == "tool"
+    ]
+    assert noticed == [False, True, False, False]
+    assert all("turn_budget" not in s["tool_calls"][0]["result"] for s in log)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("colored_by", ["louvain_community", "group"])
+async def test_exhausted_budget_redraws_what_was_recomputed(db, chat, colored_by):
+    network = db.get(models.Network, chat.network_id)
+    network.last_node_color_config = {"attribute": colored_by}
+    db.commit()
+    payload = {"nodes": [{"id": "a"}], "links": []}
+    agent = _agent(db, [StreamChunk(text="9個にしました。")])
+    with patch(
+        "app.services.llm.drawing.fetch", AsyncMock(return_value=payload)
+    ) as fetch:
+        _, _, queue = await _run(
+            agent,
+            db,
+            chat,
+            _louvain(1.0),
+            1,
+            {"content": "Saved as 'louvain_community'."},
+        )
+    prompt = agent.provider.generate.call_args_list[-1].args[0][-1].parts[0].text
+    stale = colored_by == "louvain_community"
+    assert fetch.await_count == stale
+    assert ("has been redrawn" in prompt) == stale
+    events = [call.args[0]["event"] for call in queue.put.await_args_list]
+    assert ("render_update" in events) == stale
+    db.refresh(chat)
+    assert (chat.visualization_state == payload) == stale

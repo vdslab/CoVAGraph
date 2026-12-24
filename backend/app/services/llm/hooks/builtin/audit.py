@@ -11,6 +11,7 @@ from typing import Any, List
 
 from app.core.logging import get_logger
 
+from ... import drawing
 from .. import dbinfo
 from ..registry import hook
 from ..types import HookContext, HookEvent
@@ -64,9 +65,19 @@ def audit_tool_success(ctx: HookContext) -> None:
         # Calls that read this attribute now see different values.
         network_id = ctx.args.get("network_id", ctx.network_id)
         revisions = ctx.turn_state.setdefault("attribute_revisions", {})
+        undrawn = ctx.turn_state.setdefault("undrawn_attributes", set())
         for name in _saved_attributes(ctx.result):
             key = (network_id, name)
             revisions[key] = revisions.get(key, 0) + 1
+            undrawn.add(key)
+    elif drawing.is_receipt(ctx.result) or drawing.is_drawing(ctx.result):
+        # The canvas now shows every value computed so far.
+        drawn_id = ctx.result.get("network_id")
+        ctx.turn_state["undrawn_attributes"] = {
+            key
+            for key in ctx.turn_state.get("undrawn_attributes", set())
+            if key[0] != drawn_id
+        }
 
     # Study counts (ADR 0069): panels put in front of the user, and panel
     # changes the agent carried out from the user's words.

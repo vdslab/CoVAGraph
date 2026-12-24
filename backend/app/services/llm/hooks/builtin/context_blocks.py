@@ -82,6 +82,18 @@ def inject_iteration_budget(ctx: HookContext) -> None:
     )
 
 
+@hook(HookEvent.TURN_START, priority=35, name="inject_restored_display")
+def inject_restored_display(ctx: HookContext) -> None:
+    """Say that the user restored an earlier display since the last reply."""
+    if ctx.db is None or not ctx.network_id:
+        return
+    from app.services import view_versions
+
+    block = view_versions.restored_block(ctx.db, ctx.chat_id, ctx.network_id)
+    if block:
+        ctx.add_context(block)
+
+
 @hook(HookEvent.TURN_START, priority=40, name="inject_active_tuning")
 def inject_active_tuning(ctx: HookContext) -> None:
     """Current values of the active tuning panel, and what the user changed there.

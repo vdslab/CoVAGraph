@@ -13,6 +13,7 @@ from typing import Any, Literal
 from pydantic import ValidationError
 
 from app.core.database import for_update
+from app.core.timeutil import as_utc
 from common import models
 
 from .. import drawing, emitters, mcp_client
@@ -218,6 +219,63 @@ def _record(db, row, plan, results, visualization, source, via=None) -> None:
     if source == "agent":
         # The agent made (and reports) this change itself.
         row.reported_at = now
+
+
+def rewind(db, chat_id, network_id, moment, note: str = "") -> list[dict]:
+    """Set the active panel back to the values it had at `moment` (ADR 0095).
+
+    Called when an earlier display is restored: the canvas goes back without
+    running the pipeline, so the values must follow or the next "a bit finer"
+    starts from a value the canvas no longer shows. Changes made after
+    `moment` are undone, newest first, and recorded as one more change, so
+    going back is itself undone the same way. Returns the changes; the caller
+    commits.
+    """
+    row = active_tuning(db, chat_id, network_id)
+    if row is None:
+        return []
+    row = (
+        for_update(db, db.query(models.ParameterTuning).filter_by(id=row.id))
+        .populate_existing()
+        .one()
+    )
+    earlier = {}
+    for entry in reversed(row.history or []):
+        if as_utc(entry["at"]) <= as_utc(moment):
+            break
+        for change in entry["changes"]:
+            earlier[change["param"]] = change["before"]
+
+    steps = copy.deepcopy(row.steps)
+    by_tool = {step["tool"]: step for step in steps}
+    values = dict(row.values)
+    changes = []
+    for param, value in earlier.items():
+        tool, _, argument = param.partition(".")
+        arguments = by_tool[tool]["arguments"]
+        before = values.get(param) if param in values else arguments.get(argument)
+        if value is None:
+            arguments.pop(argument, None)
+        else:
+            arguments[argument] = value
+        if param in values:
+            values[param] = value
+        if before != value:
+            changes.append({"param": param, "before": before, "after": value})
+    if changes:
+        row.steps = steps
+        row.values = values
+        row.last_result = None  # it describes the display just left
+        row.history = [
+            *(row.history or []),
+            {
+                "changes": changes,
+                "source": "restore",
+                "summary": note,
+                "at": datetime.now(timezone.utc).isoformat(),
+            },
+        ]
+    return changes
 
 
 async def apply_from_agent(

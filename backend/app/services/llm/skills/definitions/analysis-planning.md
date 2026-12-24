@@ -77,6 +77,15 @@ When the user is new to network analysis, phrase options as questions about the 
   - `analysis_edge_betweenness`: Shortest-path traffic on edges (interprets weight as distance); saves the edge attribute `edge_betweenness`, which edge width or colour can use.
   - `analysis_modularity`: Partition quality evaluation; one number, saves nothing.
 
+## Comparing Several Settings
+
+A community or metric tool saves under one name, so each run overwrites the last.
+To compare settings (several numbers of groups, several resolutions):
+
+1. Handle one setting per response, with its calls together and in this order: compute, measure (`analysis_modularity`, `analysis_attribute_distribution`), colour. Calls in one response run in order, so the colour shows that computation.
+2. Judge from the measured numbers. Call `visualization_describe` only for the setting you report.
+3. End on the setting you report: if a later one replaced it, compute it and colour it again in one response before writing the answer. Never describe a setting the canvas does not show.
+
 ## Ask Precise Questions, Read Small Answers
 
 Tool results are re-sent on every later request, so prefer the tool whose

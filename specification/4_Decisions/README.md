@@ -101,3 +101,4 @@
 | [0092](./0092-option-details-in-choice-ui.md) | 選択肢ごとに計算と表示の説明を持たせる | 採用 |
 | [0093](./0093-admin-usage-and-tags.md) | 管理者が使用額を期間・ユーザー・チャット・タグごとに見る | 採用 |
 | [0094](./0094-remove-study-display.md) | 実験用の表示を廃止する | 採用 |
+| [0095](./0095-display-matches-what-was-reported.md) | 戻した図と報告した図を、計算値まで一致させる | 採用 |

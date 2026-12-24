@@ -1,5 +1,6 @@
 """Recording and restoring the displays a chat showed (ADR 0028)."""
 
+from datetime import timedelta
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -200,3 +201,89 @@ async def test_put_image_answers_whether_the_version_has_a_picture(
     assert (stored.status_code, stored.json()) == (200, {"has_image": True})
     missing = await put(3)
     assert missing.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_restore_takes_the_tuning_values_back_and_tells_the_agent(db, chat):  # noqa: F811
+    """9 groups, then 6, back to 9: "a bit finer" must start from the 9."""
+    from app.services.llm import tuning
+
+    louvain = "analysis_louvain_communities"
+    param = f"{louvain}.resolution"
+    row = models.ParameterTuning(
+        id="t1",
+        chat_id=chat.id,
+        network_id=chat.network_id,
+        specification={"question": "", "fields": [{"id": param, "kind": "number"}]},
+        steps=[{"tool": louvain, "arguments": {"resolution": 1.0}}],
+        values={param: 1.0},
+        initial_values={param: 1.0},
+        suggested_values={param: 1.0},
+        history=[],
+    )
+    db.add(row)
+    first = _version(db, chat, 1)
+    first.created_at = first.created_at - timedelta(minutes=10)
+    db.commit()
+    start = first.created_at
+
+    def change(before, after, minutes):
+        row.history = [
+            *row.history,
+            {
+                "changes": [{"param": param, "before": before, "after": after}],
+                "source": "agent",
+                "summary": "",
+                "at": (start + timedelta(minutes=minutes)).isoformat(),
+            },
+        ]
+        row.values = {param: after}
+        row.steps = [{"tool": louvain, "arguments": {"resolution": after}}]
+        db.commit()
+
+    change(1.0, 0.6, 1)
+    change(0.6, 0.4, 2)
+    restored = {
+        **_snapshot({"attribute": "louvain_community"}),
+        "attributes": {
+            "node": {
+                "louvain_community": {
+                    "values": {},
+                    "cache": {"computation_params": {"resolution": 1.0}},
+                }
+            }
+        },
+    }
+    with (
+        patch.object(
+            view_versions.network_service, "restore_view_snapshot", AsyncMock()
+        ),
+        patch.object(view_versions.drawing, "fetch", AsyncMock(return_value=DRAWING)),
+        patch.object(
+            view_versions.network_service,
+            "view_snapshot",
+            AsyncMock(return_value=restored),
+        ),
+    ):
+        await view_versions.restore(db, chat.id, 1)
+
+    db.refresh(row)
+    assert row.values == {param: 1.0}
+    assert row.steps[0]["arguments"] == {"resolution": 1.0}
+    assert row.history[-1]["source"] == "restore"
+    assert row.history[-1]["changes"] == [{"param": param, "before": 0.4, "after": 1.0}]
+    # Going forward again undoes the restore itself.
+    assert tuning.rewind(db, chat.id, chat.network_id, start + timedelta(minutes=2))
+
+    block = view_versions.restored_block(db, chat.id, chat.network_id)
+    assert "display v1" in block and '"resolution": 1.0' in block
+    view_versions.latest(db, chat.id).message_id = _message(db, chat).id
+    db.commit()
+    assert view_versions.restored_block(db, chat.id, chat.network_id) is None
+
+
+def _message(db, chat):  # noqa: F811
+    message = models.ChatMessage(chat_id=chat.id, role="model", content="x")
+    db.add(message)
+    db.commit()
+    return message

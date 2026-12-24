@@ -3,6 +3,7 @@ import { Hourglass, SlidersHorizontal } from 'lucide-react';
 import { getApiErrorMessage, getParameterTuning } from '../../services/api';
 import { useChatStore } from '../../stores/chatStore';
 import { applyTuning } from '../../stores/tuningActions';
+import { useViewVersionStore } from '../../stores/viewVersionStore';
 import { useLiveInteraction } from '../../hooks/useLiveInteraction';
 import { formatValue, sameValues, snap } from '../../utils/parameterTuning';
 import { TUNING_STRINGS } from './tuningStrings';
@@ -52,6 +53,7 @@ export default function ParameterTuning({ tuning }) {
   const toolWaiting = useChatStore((state) => state.toolWaiting);
   const setToolWaiting = useChatStore((state) => state.setToolWaiting);
   const sendMessage = useChatStore((state) => state.sendMessage);
+  const restoredCount = useViewVersionStore((state) => state.restoredCount);
   const [current, setCurrent] = useState(tuning);
   // The values being edited; they start at the suggestion, never applied.
   const [draft, setDraft] = useState(() => ({ ...tuning.values, ...tuning.suggested_values }));
@@ -67,7 +69,7 @@ export default function ParameterTuning({ tuning }) {
     knownValues.current = latest.values;
   };
   const { verified, error, setError } = useLiveInteraction(
-    () => getParameterTuning(tuning.chat_id, tuning.id), follow, `${tuning.chat_id}:${tuning.id}`,
+    () => getParameterTuning(tuning.chat_id, tuning.id), follow, `${tuning.chat_id}:${tuning.id}:${restoredCount}`,
   );
 
   const fields = current.fields ?? [];

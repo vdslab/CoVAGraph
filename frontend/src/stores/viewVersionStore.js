@@ -21,6 +21,8 @@ export const useViewVersionStore = create((set, get) => ({
   versions: [],
   thumbnails: {},
   restoring: null,
+  // Counts restores: a tuning panel re-reads its values after one (ADR 0095).
+  restoredCount: 0,
   error: '',
 
   load: async (chatId) => {
@@ -89,6 +91,7 @@ export const useViewVersionStore = create((set, get) => ({
     try {
       const { data } = await restoreViewVersion(chatId, number);
       if (data.visualization) useNetworkStore.getState().setNetworkData(data.visualization);
+      set({ restoredCount: get().restoredCount + 1 });
       await get().load(chatId);
     } catch (failure) {
       set({ error: translateMessage(failure?.response?.data?.detail ?? 'Restore failed') });

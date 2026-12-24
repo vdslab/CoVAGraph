@@ -85,6 +85,9 @@ def offer_hint(pipeline: list[str]) -> str:
     )
 
 
+_CHANGED_BY = {"form": "the user", "restore": "restoring an earlier display"}
+
+
 def context_block(db, row) -> str:
     """What the agent must know about an active panel at the start of a turn.
 
@@ -121,7 +124,7 @@ def context_block(db, row) -> str:
                 f"{c['param']} {format_value(c['before'])} → {format_value(c['after'])}"
                 for c in entry["changes"]
             )
-            by = "the user" if entry["source"] == "form" else "you"
+            by = _CHANGED_BY.get(entry["source"], "you")
             lines.append(f"- {by}: {changed}")
 
     unreported = [

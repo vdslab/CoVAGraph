@@ -30,7 +30,7 @@ from .panel import (
     present_tuning,
     serialize_tuning,
 )
-from .pipeline import apply, apply_from_agent
+from .pipeline import apply, apply_from_agent, rewind
 from .scope import (
     APPLY_TOOL,
     OFFER_TOOL,
@@ -62,5 +62,6 @@ __all__ = [
     "offerable_pipeline",
     "unreported_confirmation",
     "present_tuning",
+    "rewind",
     "serialize_tuning",
 ]
