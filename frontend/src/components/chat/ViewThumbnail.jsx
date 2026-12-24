@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '../../i18n';
 
 const WIDTH = 160;
 const HEIGHT = 112;
@@ -7,16 +8,13 @@ const PAD = 6;
 const sx = (x) => PAD + ((x + 1000) / 2000) * (WIDTH - 2 * PAD);
 const sy = (y) => PAD + ((y + 1000) / 2000) * (HEIGHT - 2 * PAD);
 
-const shownNote = (shown, total, japanese) => (
-  japanese ? `${total} ノード中 ${shown} を表示` : `${shown} of ${total} nodes shown`
-);
-
 /**
  * How a recorded display looked. A picture of the canvas when the version
  * has one (ADR 0064); otherwise its largest nodes drawn from the recorded
  * thumbnail, saying how many of all it shows. For looking only.
  */
-export default function ViewThumbnail({ thumbnail, image = null, label, japanese = false }) {
+export default function ViewThumbnail({ thumbnail, image = null, label }) {
+  const t = useT();
   const [broken, setBroken] = useState(null);
   if (image && broken !== image) {
     return (
@@ -45,7 +43,7 @@ export default function ViewThumbnail({ thumbnail, image = null, label, japanese
         </g>
       </svg>
       {total > nodes.length && (
-        <div className="view-thumbnail__note">{shownNote(nodes.length, total, japanese)}</div>
+        <div className="view-thumbnail__note">{t('{shown} of {total} nodes shown', { shown: nodes.length, total })}</div>
       )}
     </>
   );

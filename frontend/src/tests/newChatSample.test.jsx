@@ -108,7 +108,7 @@ describe('auth redirects preserving presentation and sample', () => {
     render(<App />);
     fireEvent.change(await screen.findByLabelText('Username'), { target: { value: 'participant' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'password' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Sign In' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 
     await waitFor(() => {
       expect(apiMocks.createChat).toHaveBeenCalledWith('New Chat', undefined, undefined, 'text');
@@ -124,10 +124,10 @@ describe('auth redirects preserving presentation and sample', () => {
     await screen.findByRole('heading', { name: 'Create account' });
     fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'newuser' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'password' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Create Account' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
 
     await waitFor(() => {
-      expect(apiMocks.register).toHaveBeenCalledWith('newuser', 'password');
+      expect(apiMocks.register).toHaveBeenCalledWith('newuser', 'password', 'en');
       expect(apiMocks.createChat).toHaveBeenCalledWith('New Chat', undefined, undefined, 'text');
     });
   });

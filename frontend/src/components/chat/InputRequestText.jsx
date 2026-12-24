@@ -1,4 +1,5 @@
-import { answersByNumber, looksJapanese } from '../../utils/chatInteraction';
+import { answersByNumber } from '../../utils/chatInteraction';
+import { useStrings } from '../../i18n';
 
 /** The only words this adds to what the agent wrote (ADR 0069): short and neutral. */
 const STRINGS = {
@@ -14,13 +15,6 @@ const STRINGS = {
   },
 };
 
-const stringsFor = (request) => (
-  looksJapanese([
-    request.question,
-    ...(request.fields ?? []).flatMap((field) => [field.label, ...(field.options ?? [])]),
-  ].join(' ')) ? STRINGS.ja : STRINGS.en
-);
-
 /**
  * An ask_user question written out as text, for a chat in the text
  * presentation mode (ADR 0069).
@@ -30,7 +24,7 @@ const stringsFor = (request) => (
  * controls, no layout previews: the answer is typed in the chat.
  */
 export default function InputRequestText({ request }) {
-  const text = stringsFor(request);
+  const text = useStrings(STRINGS);
   const numbered = answersByNumber(request);
   return (
     // Open like the card, so the panel brings a new question into view the same way.

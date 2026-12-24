@@ -7,6 +7,7 @@ import {
   logout as logoutAPI,
   register as registerAPI,
 } from '../services/api';
+import { getLanguage, setLanguage } from '../i18n';
 
 export const useAuthStore = create(
   persist(
@@ -23,10 +24,14 @@ export const useAuthStore = create(
 
       register: async (username, password) => {
         // Registering signs the new user in.
-        await registerAPI(username, password);
+        await registerAPI(username, password, getLanguage());
         const user = await getCurrentUser();
         set({ user: user.data, isAuthenticated: true, isLoading: false });
       },
+
+      setUserLanguage: (language) => set((state) => ({
+        user: state.user && { ...state.user, language },
+      })),
 
       logout: async () => {
         try {
@@ -60,3 +65,8 @@ export const useAuthStore = create(
     }
   )
 );
+
+// The screens follow the signed-in account; signed out, the browser (ADR 0085).
+const followAccount = (state) => setLanguage(state.user?.language);
+followAccount(useAuthStore.getState());
+useAuthStore.subscribe(followAccount);

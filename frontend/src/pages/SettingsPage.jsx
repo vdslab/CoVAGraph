@@ -4,6 +4,7 @@ import LlmTab from '../components/settings/LlmTab';
 import UsageTab from '../components/settings/UsageTab';
 import '../components/usage/usage.css';
 import './SettingsPage.css';
+import { useT } from '../i18n';
 
 const TABS = [
   { id: 'account', label: 'Account' },
@@ -12,18 +13,19 @@ const TABS = [
 ];
 
 const SettingsPage = () => {
+  const t = useT();
   const [searchParams, setSearchParams] = useSearchParams();
   const requested = searchParams.get('tab');
-  const tab = TABS.some((t) => t.id === requested) ? requested : 'account';
+  const tab = TABS.some(({ id }) => id === requested) ? requested : 'account';
 
   return (
     <div className="settings-page">
-      <h2 className="settings-page__title">Settings</h2>
-      <div className="settings-tabs" role="tablist" aria-label="Settings sections">
-        {TABS.map((t) => (
-          <button key={t.id} type="button" role="tab" aria-selected={tab === t.id}
-            onClick={() => setSearchParams({ tab: t.id })}>
-            {t.label}
+      <h2 className="settings-page__title">{t('Settings')}</h2>
+      <div className="settings-tabs" role="tablist" aria-label={t('Settings sections')}>
+        {TABS.map(({ id, label }) => (
+          <button key={id} type="button" role="tab" aria-selected={tab === id}
+            onClick={() => setSearchParams({ tab: id })}>
+            {t(label)}
           </button>
         ))}
       </div>

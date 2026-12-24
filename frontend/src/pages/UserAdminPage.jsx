@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { createAdminUser, getAdminUsers, getApiErrorMessage } from '../services/api';
+import { createAdminUser, getAdminUsers, getApiErrorMessage, updateAdminUser } from '../services/api';
+import { useAuthStore } from '../stores/authStore';
+import { LANGUAGES } from '../i18n';
 import './AdminPage.css';
 
 const PASSWORD_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
@@ -11,11 +13,20 @@ const generatePassword = (length = 12) => {
   return Array.from(bytes, (v) => PASSWORD_CHARS[v % PASSWORD_CHARS.length]).join('');
 };
 
+const LanguageSelect = (props) => (
+  <select className="admin-language" {...props}>
+    {LANGUAGES.map(({ id, label }) => <option key={id} value={id} lang={id}>{label}</option>)}
+  </select>
+);
+
 export default function UserAdminPage() {
   const [users, setUsers] = useState(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [language, setLanguage] = useState('ja');
+  const [savingId, setSavingId] = useState(null);
+  const [listError, setListError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
@@ -40,7 +51,7 @@ export default function UserAdminPage() {
     setStatus('');
     setError('');
     try {
-      const { data } = await createAdminUser(trimmed, password);
+      const { data } = await createAdminUser(trimmed, password, language);
       setUsers((prev) => (prev ? [data, ...prev] : [data]));
       setStatus(`Created user ${data.username}.`);
       setUsername('');
@@ -50,6 +61,22 @@ export default function UserAdminPage() {
       setError(getApiErrorMessage(err));
     } finally {
       setBusy(false);
+    }
+  };
+
+  // The language of an account's screens (ADR 0085), saved as soon as it is picked.
+  const changeLanguage = async (user, next) => {
+    setSavingId(user.id);
+    setListError('');
+    try {
+      const { data } = await updateAdminUser(user.id, { language: next });
+      setUsers((prev) => prev.map((row) => (row.id === data.id ? data : row)));
+      const { user: me, setUserLanguage } = useAuthStore.getState();
+      if (me?.id === data.id) setUserLanguage(data.language);
+    } catch (err) {
+      setListError(getApiErrorMessage(err));
+    } finally {
+      setSavingId(null);
     }
   };
 
@@ -110,6 +137,11 @@ export default function UserAdminPage() {
               </button>
             </div>
           </div>
+          <div className="admin-user-form__row">
+            <label htmlFor="admin-new-language">Language</label>
+            <LanguageSelect id="admin-new-language" value={language}
+              onChange={(event) => setLanguage(event.target.value)} />
+          </div>
           <div className="admin-page__actions">
             <button type="submit" className="btn btn-primary" disabled={busy || !valid}>
               {busy ? 'Creating…' : 'Create user'}
@@ -124,6 +156,7 @@ export default function UserAdminPage() {
         <div className="admin-user-list__head">
           <h3>Existing users{users ? ` (${users.length})` : ''}</h3>
         </div>
+        {listError && <p role="alert" className="admin-user-form__error admin-user-list__error">{listError}</p>}
         {loadFailed && <p role="alert" className="admin-empty">The users could not be loaded.</p>}
         {!loadFailed && !users && <p role="status" className="admin-empty">Loading…</p>}
         {users && (
@@ -133,6 +166,7 @@ export default function UserAdminPage() {
                 <th scope="col" className="num">ID</th>
                 <th scope="col">Username</th>
                 <th scope="col">Role</th>
+                <th scope="col">Language</th>
                 <th scope="col" className="num">Chats</th>
               </tr>
             </thead>
@@ -142,6 +176,11 @@ export default function UserAdminPage() {
                   <td className="num">{user.id}</td>
                   <td>{user.username}</td>
                   <td>{user.is_admin ? 'Admin' : 'User'}</td>
+                  <td>
+                    <LanguageSelect value={user.language} disabled={savingId !== null}
+                      aria-label={`Language of ${user.username}`}
+                      onChange={(event) => changeLanguage(user, event.target.value)} />
+                  </td>
                   <td className="num">{user.chat_count}</td>
                 </tr>
               ))}

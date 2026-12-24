@@ -14,7 +14,8 @@ import { useViewVersionStore } from '../stores/viewVersionStore';
 import { isUnsent, latestInteraction } from '../utils/chatInteraction';
 import { answerContent } from '../components/chat/inputRequestStrings';
 import { parseMessageContent } from '../utils/parseMessageContent';
-import { tuningStringsFor } from '../components/chat/tuningStrings';
+import { TUNING_STRINGS } from '../components/chat/tuningStrings';
+import { getLanguage } from '../i18n';
 
 export const SENT_VIA = 'webmcp';
 export const DEFAULT_TURN_TIMEOUT_S = 300;
@@ -404,7 +405,7 @@ export const createTools = ({ navigate }) => [
     inputSchema: { type: 'object', properties: { ...timeoutSchema } },
     run: (input) => {
       const offered = openInteraction('tuning');
-      return send(tuningStringsFor(offered).confirm, { parameter_tuning_id: offered.id }, input);
+      return send(TUNING_STRINGS[getLanguage()].confirm, { parameter_tuning_id: offered.id }, input);
     },
   },
   {

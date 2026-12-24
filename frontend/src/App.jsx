@@ -12,6 +12,7 @@ const AdminPage = lazy(() => import('./pages/AdminPage'));
 const AdminChatPage = lazy(() => import('./pages/AdminChatPage'));
 import Layout from './components/Layout';
 import { webMcpRequested } from './webmcp/modelContext';
+import { useT } from './i18n';
 
 // Development only (ADR 0076): the tools load only when VITE_WEBMCP=true.
 const WebMcpTools = webMcpRequested() ? lazy(() => import('./webmcp/WebMcpTools')) : null;
@@ -19,12 +20,13 @@ const WebMcpTools = webMcpRequested() ? lazy(() => import('./webmcp/WebMcpTools'
 // `adminOnly`: the backend refuses others anyway (ADR 0075); this only spares
 // them an empty page.
 const ProtectedRoute = ({ children, adminOnly = false }) => {
+  const t = useT();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isAdmin = useAuthStore((state) => Boolean(state.user?.is_admin));
   const isLoading = useAuthStore((state) => state.isLoading);
   const { pathname, search, hash } = useLocation();
 
-  if (isLoading) return <div>Loading...</div>;
+  if (isLoading) return <div>{t('Loading…')}</div>;
   if (!isAuthenticated) {
     return <Navigate to="/login" replace state={{ from: { pathname, search, hash } }} />;
   }
@@ -37,6 +39,7 @@ const ERROR_BANNER_MS = 5000;
 
 // Shows the latest `api-error` event (dispatched by services/api).
 const ErrorBanner = () => {
+  const t = useT();
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -71,7 +74,7 @@ const ErrorBanner = () => {
       alignItems: 'center',
       gap: '10px'
     }}>
-      <span>⚠️ {error.message || 'Connection Error'}</span>
+      <span>⚠️ {error.message || t('Connection Error')}</span>
       <button 
         onClick={() => setError(null)}
         style={{
@@ -90,6 +93,7 @@ const ErrorBanner = () => {
 };
 
 function App() {
+  const t = useT();
   const checkAuth = useAuthStore((state) => state.checkAuth);
 
   useEffect(() => {
@@ -100,7 +104,7 @@ function App() {
     <Router>
       <ErrorBanner />
       {WebMcpTools && <Suspense fallback={null}><WebMcpTools /></Suspense>}
-      <Suspense fallback={<div role="status" className="page-loading">Loading…</div>}>
+      <Suspense fallback={<div role="status" className="page-loading">{t('Loading…')}</div>}>
       <Routes>
         <Route path="/" element={<Layout><HomePage /></Layout>} />
         <Route path="/login" element={<LoginPage />} />

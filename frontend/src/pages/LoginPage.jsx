@@ -3,8 +3,10 @@ import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import Logo from '../components/Logo';
 import { LogIn, AlertCircle } from 'lucide-react';
+import { useT } from '../i18n';
 
 const LoginPage = () => {
+  const t = useT();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -20,7 +22,7 @@ const LoginPage = () => {
     try {
       await login(username, password);
     } catch {
-      setError('Login failed. Please check your credentials.');
+      setError(t('Login failed. Please check your credentials.'));
     }
   };
 
@@ -40,10 +42,10 @@ const LoginPage = () => {
               color: 'var(--md-sys-color-on-surface)',
             }}
           >
-            Sign in
+            {t('Sign in')}
           </h2>
           <p style={{ margin: 0, color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.875rem' }}>
-            Sign in to continue your network analysis
+            {t('Sign in to continue your network analysis')}
           </p>
         </div>
 
@@ -56,7 +58,7 @@ const LoginPage = () => {
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label className="form-label" htmlFor="auth-username">Username</label>
+            <label className="form-label" htmlFor="auth-username">{t('Username')}</label>
             <input
               type="text"
               id="auth-username"
@@ -64,13 +66,13 @@ const LoginPage = () => {
               className="input"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="Enter your username"
+              placeholder={t('Enter your username')}
               required
               autoFocus
             />
           </div>
           <div className="form-group">
-            <label className="form-label" htmlFor="auth-password">Password</label>
+            <label className="form-label" htmlFor="auth-password">{t('Password')}</label>
             <input
               type="password"
               id="auth-password"
@@ -78,7 +80,7 @@ const LoginPage = () => {
               className="input"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
+              placeholder={t('Enter your password')}
               required
             />
           </div>
@@ -94,7 +96,7 @@ const LoginPage = () => {
             }}
           >
             <LogIn size={18} />
-            <span>Sign In</span>
+            <span>{t('Sign in')}</span>
           </button>
         </form>
 
@@ -107,7 +109,7 @@ const LoginPage = () => {
               color: 'var(--md-sys-color-on-surface-variant)',
             }}
           >
-            Don&apos;t have an account?{' '}
+            {t("Don't have an account?")}{' '}
             <Link
               to="/register"
               state={state}
@@ -116,7 +118,7 @@ const LoginPage = () => {
                 fontWeight: 600,
               }}
             >
-              Sign up
+              {t('Sign up')}
             </Link>
           </div>
         )}

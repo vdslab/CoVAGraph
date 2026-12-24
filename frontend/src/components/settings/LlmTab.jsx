@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useChatStore } from '../../stores/chatStore';
 import { useSettingsStore } from '../../stores/settingsStore';
-import { defaultModelLabel } from '../../utils/llmModels';
+import { serverDefaultLabel } from '../../utils/llmModels';
 import { getApiErrorMessage } from '../../services/api';
 import SettingsStatus from './SettingsStatus';
+import { useT } from '../../i18n';
 
 const encodeValue = (provider, model) => `${provider}::${model}`;
 const SERVER_DEFAULT = 'server-default';
 
 const LlmTab = () => {
+  const t = useT();
   const llmProviders = useChatStore((state) => state.llmProviders);
   const fetchLlmProviders = useChatStore((state) => state.fetchLlmProviders);
   const settings = useSettingsStore((state) => state.settings);
@@ -29,7 +31,6 @@ const LlmTab = () => {
 
   useEffect(() => { setValue(saved); }, [saved]);
 
-  const serverDefaultLabel = defaultModelLabel(llmProviders, null).replace(/^Default/, 'Server default');
   const savedIsOffered = saved === SERVER_DEFAULT || llmProviders.some((provider) =>
     provider.models.some((model) => encodeValue(provider.id, model.id) === saved));
 
@@ -43,7 +44,7 @@ const LlmTab = () => {
         const [provider, model] = value.split('::');
         await setDefaultModel(provider, model);
       }
-      setStatus({ kind: 'success', message: 'Saved. Chats without their own model now use it.' });
+      setStatus({ kind: 'success', message: t('Saved. Chats without their own model now use it.') });
     } catch (error) {
       setStatus({ kind: 'error', message: getApiErrorMessage(error) });
     } finally {
@@ -53,18 +54,17 @@ const LlmTab = () => {
 
   return (
     <section className="settings-section" aria-labelledby="settings-llm">
-      <h3 id="settings-llm" className="settings-section__title">Default model</h3>
+      <h3 id="settings-llm" className="settings-section__title">{t('Default model')}</h3>
       <p className="settings-description">
-        The model a chat uses unless you pick one for that chat in its header.
-        A chat&apos;s own choice always wins.
+        {t("The model a chat uses unless you pick one for that chat in its header. A chat's own choice always wins.")}
       </p>
       <label className="settings-field">
-        <span className="settings-label">Model</span>
+        <span className="settings-label">{t('Model')}</span>
         <select className="input" value={value} onChange={(e) => setValue(e.target.value)}
           disabled={llmProviders.length === 0}>
-          <option value={SERVER_DEFAULT}>{serverDefaultLabel}</option>
+          <option value={SERVER_DEFAULT}>{serverDefaultLabel(llmProviders)}</option>
           {!savedIsOffered && (
-            <option value={saved}>{settings.default_model} (unavailable)</option>
+            <option value={saved}>{t('{model} (unavailable)', { model: settings.default_model })}</option>
           )}
           {llmProviders.map((provider) => (
             <optgroup key={provider.id} label={provider.label}>
@@ -79,7 +79,7 @@ const LlmTab = () => {
       <div>
         <button className="btn btn-primary" type="button" onClick={handleSave}
           disabled={saving || value === saved}>
-          {saving ? 'Saving…' : 'Save'}
+          {saving ? t('Saving…') : t('Save')}
         </button>
       </div>
     </section>

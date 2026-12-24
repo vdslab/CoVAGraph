@@ -9,6 +9,7 @@ import {
   viewportTransform,
 } from '../utils/graphView';
 import { registerGraphExporter } from '../utils/graphImage';
+import { t } from '../i18n';
 
 // Edges are drawn translucent so dense regions read as density; a highlighted
 // edge is the exception the user is meant to see.
@@ -174,7 +175,7 @@ const NetworkGraph = memo(({
       .attr("transform", d => `translate(${d.x},${d.y})`)
       .attr("role", "button")
       .attr("tabindex", 0)
-      .attr("aria-label", d => `Node ${d.label ?? d.id}`)
+      .attr("aria-label", d => t('Node {name}', { name: d.label ?? d.id }))
       .on("keydown", (event, d) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
@@ -322,7 +323,7 @@ const NetworkGraph = memo(({
       data-testid="network-graph"
       style={{ width: '100%', height: '100%', position: 'relative' }}
     >
-      <svg ref={svgRef} role="group" aria-label="Network graph" style={{ width: '100%', height: '100%', display: 'block' }}></svg>
+      <svg ref={svgRef} role="group" aria-label={t('Network graph')} style={{ width: '100%', height: '100%', display: 'block' }}></svg>
     </div>
   );
 });

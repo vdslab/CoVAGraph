@@ -4,6 +4,7 @@ import ParameterTuning from '../components/chat/ParameterTuning';
 import api from '../services/api';
 import { useChatStore } from '../stores/chatStore';
 import { useNetworkStore } from '../stores/networkStore';
+import { setLanguage } from '../i18n';
 
 // The real request helpers, over a mocked HTTP client.
 vi.mock('../services/api', async (importOriginal) => {
@@ -61,6 +62,9 @@ beforeEach(() => {
 
 const applyButton = () => screen.getByRole('button', { name: '適用' });
 
+// These cases read the Japanese screens.
+beforeEach(() => setLanguage('ja'));
+
 describe('ParameterTuning', () => {
   it('waits for the live state, then shows parameter names, ranges and direction', async () => {
     render(<ParameterTuning tuning={tuning} />);
@@ -107,7 +111,7 @@ describe('ParameterTuning', () => {
     render(<ParameterTuning tuning={tuning} />);
     await waitFor(() => expect(screen.getByLabelText('resolution')).toBeEnabled());
     fireEvent.change(screen.getByLabelText('resolution'), { target: { value: '0.5' } });
-    fireEvent.click(screen.getByRole('button', { name: '推奨値にセット' }));
+    fireEvent.click(screen.getByRole('button', { name: '推奨値を入れる' }));
     expect(screen.getByLabelText('resolution')).toHaveValue('1.5');
     expect(api.post).not.toHaveBeenCalled();
   });
@@ -159,7 +163,8 @@ describe('ParameterTuning', () => {
     expect(screen.getByText('resolution = 1.0')).toBeInTheDocument();
   });
 
-  it('uses English chrome for an English panel', async () => {
+  it('uses English chrome for an English account', async () => {
+    setLanguage('en');
     const english = {
       ...tuning,
       question: 'Community granularity',

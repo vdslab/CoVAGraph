@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { translateError } from '../i18n';
 
 const api = axios.create({
   baseURL: '/api', // Proxy handles the rest
@@ -19,7 +20,7 @@ const isRetryable = (error) => error.code === 'ECONNABORTED'
 
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
-export const getApiErrorMessage = (error) => {
+const rawErrorMessage = (error) => {
   const detail = error.response?.data?.detail;
   if (typeof detail === 'string') return detail;
   if (Array.isArray(detail)) {
@@ -29,6 +30,9 @@ export const getApiErrorMessage = (error) => {
   if (detail && typeof detail.message === 'string') return detail.message;
   return error.message || 'Unknown error occurred';
 };
+
+/** Why a request failed, in the language of the screens. */
+export const getApiErrorMessage = (error) => translateError(rawErrorMessage(error));
 
 // A `responseType: 'blob'` request gets its JSON error body as a Blob too,
 // which would hide FastAPI's `detail` from getApiErrorMessage.
@@ -89,8 +93,8 @@ export const login = (username, password) =>
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
   });
 
-export const register = (username, password) =>
-  api.post('/auth/register', { username, password });
+export const register = (username, password, language) =>
+  api.post('/auth/register', { username, password, language });
 
 export const logout = () => api.post('/auth/logout');
 
@@ -194,8 +198,9 @@ export const adminViewVersionImageUrl = (chatId, number) =>
 export const getAdminViewVersionThumbnail = (chatId, number) =>
   api.get(`/admin/chats/${chatId}/view-versions/${number}/thumbnail`);
 export const getAdminUsers = () => api.get('/admin/users');
-export const createAdminUser = (username, password) =>
-  api.post('/admin/users', { username, password });
+export const createAdminUser = (username, password, language) =>
+  api.post('/admin/users', { username, password, language });
+export const updateAdminUser = (userId, data) => api.patch(`/admin/users/${userId}`, data);
 
 // Current user's settings, usage report and password
 export const getUserSettings = () => api.get('/users/me/settings');

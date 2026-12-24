@@ -7,6 +7,7 @@ import { fillDays } from '../../utils/usageDays';
 import DailyChart from './DailyChart';
 import UsageTable from './UsageTable';
 import { downloadUsageOnAltClick } from '../../utils/usageExport';
+import { useT } from '../../i18n';
 
 const PERIODS = [
   { id: '7', label: 'Last 7 days', params: { days: 7 } },
@@ -22,6 +23,7 @@ const METRICS = [
 
 /** The signed-in user's token usage and estimated cost over a period. */
 const UsageTab = () => {
+  const t = useT();
   const [period, setPeriod] = useState('30');
   const [metricId, setMetricId] = useState('tokens');
   const [report, setReport] = useState(null);
@@ -50,53 +52,51 @@ const UsageTab = () => {
     <section className="settings-section" aria-labelledby="settings-usage">
       <div className="settings-toolbar">
         <h3 id="settings-usage" className="settings-section__title"
-          onClick={(event) => downloadUsageOnAltClick(event)}>Token usage</h3>
+          onClick={(event) => downloadUsageOnAltClick(event)}>{t('Token usage')}</h3>
         <select className="input settings-toolbar__select" value={period}
-          onChange={(e) => setPeriod(e.target.value)} aria-label="Period">
-          {PERIODS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+          onChange={(e) => setPeriod(e.target.value)} aria-label={t('Period')}>
+          {PERIODS.map((p) => <option key={p.id} value={p.id}>{t(p.label)}</option>)}
         </select>
       </div>
 
       {error && <p className="settings-status settings-status--error">{error}</p>}
-      {!report && !error && <p className="settings-description">Loading…</p>}
+      {!report && !error && <p className="settings-description">{t('Loading…')}</p>}
 
       {report && (
         <>
           <UsageSummary totals={report.totals} />
 
           <div className="settings-toolbar">
-            <h4 className="settings-subtitle">Per day</h4>
-            <div className="segmented" role="radiogroup" aria-label="Chart metric">
+            <h4 className="settings-subtitle">{t('Per day')}</h4>
+            <div className="segmented" role="radiogroup" aria-label={t('Chart metric')}>
               {METRICS.map((m) => (
                 <button key={m.id} type="button" role="radio" aria-checked={m.id === metricId}
-                  onClick={() => setMetricId(m.id)}>{m.label}</button>
+                  onClick={() => setMetricId(m.id)}>{t(m.label)}</button>
               ))}
             </div>
           </div>
           <DailyChart days={days} metric={metric} />
 
           {report.by_model.length > 0 && (
-            <UsageTable caption="By model" rows={report.by_model}
+            <UsageTable caption={t('By model')} rows={report.by_model}
               nameOf={(row) => ({ key: `${row.provider}/${row.model}`, node: <>{row.model}<span className="usage-table__sub">{row.provider}</span></> })} />
           )}
           {report.by_chat.length > 0 && (
-            <UsageTable caption="By chat" rows={report.by_chat}
+            <UsageTable caption={t('By chat')} rows={report.by_chat}
               nameOf={(row) => ({
                 key: `chat-${row.chat_id}`,
                 node: row.chat_id
-                  ? <Link to={`/chat/${row.chat_id}`}>{row.chat_name || `Chat ${row.chat_id}`}</Link>
-                  : 'Deleted chat',
+                  ? <Link to={`/chat/${row.chat_id}`}>{row.chat_name || t('Chat {id}', { id: row.chat_id })}</Link>
+                  : t('Deleted chat'),
               })} />
           )}
           {report.by_day.length > 0 && (
-            <UsageTable caption="By day" rows={[...report.by_day].reverse()}
+            <UsageTable caption={t('By day')} rows={[...report.by_day].reverse()}
               nameOf={(row) => ({ key: row.date, node: row.date })} />
           )}
 
           <p className="usage-popover__note">
-            Input includes cached tokens; output includes reasoning. Costs are estimates from list prices;
-            “+” marks totals that leave out models without a known price. Usage recorded before
-            this breakdown existed lacks cache-write and reasoning counts.
+            {t('Input includes cached tokens; output includes reasoning. Costs are estimates from list prices; “+” marks totals that leave out models without a known price. Usage recorded before this breakdown existed lacks cache-write and reasoning counts.')}
           </p>
         </>
       )}

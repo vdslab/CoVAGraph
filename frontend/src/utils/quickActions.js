@@ -1,4 +1,5 @@
 import { isUnsent, latestInteraction, looksJapanese } from './chatInteraction';
+import { getLanguage } from '../i18n';
 
 /**
  * Fixed quick-action chips under the latest reply (ADR 0056).
@@ -92,9 +93,12 @@ export const quickActionsFor = (messages) => {
     if (matches(names, executions)) chosen.push(...ids.filter((id) => !chosen.includes(id)));
   }
   const ids = (chosen.length ? chosen : DEFAULTS).slice(0, MAX_QUICK_ACTIONS);
-  const language = looksJapanese(latest.content) ? 'ja' : 'en';
-  return ids.map((id) => {
-    const [label, message] = ACTIONS[id][language];
-    return { id, label, message };
-  });
+  // The chip is part of the screen; the message it sends belongs to the
+  // conversation, whose language it must not change (ADR 0085).
+  const conversation = looksJapanese(latest.content) ? 'ja' : 'en';
+  return ids.map((id) => ({
+    id,
+    label: ACTIONS[id][getLanguage()][0],
+    message: ACTIONS[id][conversation][1],
+  }));
 };

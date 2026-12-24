@@ -1,7 +1,9 @@
 import React from 'react';
 import { X, Sparkles, Tag, Info } from 'lucide-react';
+import { useT } from '../i18n';
 
 const NodeDetailsPanel = ({ selectedNode, onClose, onAskAboutNode }) => {
+  const t = useT();
   if (!selectedNode) return null;
 
   const { id, label, details } = selectedNode;
@@ -61,7 +63,7 @@ const NodeDetailsPanel = ({ selectedNode, onClose, onAskAboutNode }) => {
               color: 'var(--md-sys-color-on-surface)',
             }}
           >
-            Node Details
+            {t('Node Details')}
           </h3>
         </div>
         <button
@@ -76,7 +78,7 @@ const NodeDetailsPanel = ({ selectedNode, onClose, onAskAboutNode }) => {
             alignItems: 'center',
             justifyContent: 'center',
           }}
-          aria-label="Close details"
+          aria-label={t('Close details')}
         >
           <X size={16} />
         </button>
@@ -109,7 +111,7 @@ const NodeDetailsPanel = ({ selectedNode, onClose, onAskAboutNode }) => {
           </code>
         </div>
         <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--md-sys-color-on-surface)' }}>
-          <span style={{ fontWeight: 600, color: 'var(--md-sys-color-outline)', fontSize: '0.8125rem' }}>Label:</span>{' '}
+          <span style={{ fontWeight: 600, color: 'var(--md-sys-color-outline)', fontSize: '0.8125rem' }}>{t('Label:')}</span>{' '}
           {label}
         </div>
       </div>
@@ -129,7 +131,7 @@ const NodeDetailsPanel = ({ selectedNode, onClose, onAskAboutNode }) => {
           }}
         >
           <Sparkles size={15} />
-          <span>Ask about this node</span>
+          <span>{t('Ask about this node')}</span>
         </button>
       </div>
 
@@ -157,7 +159,7 @@ const NodeDetailsPanel = ({ selectedNode, onClose, onAskAboutNode }) => {
             }}
           >
             <Info size={12} />
-            <span>Description</span>
+            <span>{t('Description')}</span>
           </div>
           <p
             style={{
@@ -167,7 +169,7 @@ const NodeDetailsPanel = ({ selectedNode, onClose, onAskAboutNode }) => {
               lineHeight: 1.5,
             }}
           >
-            {description}
+            {t(description)}
           </p>
         </div>
       )}
@@ -184,7 +186,7 @@ const NodeDetailsPanel = ({ selectedNode, onClose, onAskAboutNode }) => {
               marginBottom: '8px',
             }}
           >
-            Attributes
+            {t('Attributes')}
           </div>
           <div
             style={{

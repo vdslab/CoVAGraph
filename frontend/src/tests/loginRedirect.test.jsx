@@ -22,7 +22,7 @@ it('restores the requested presentation mode after sign-in', async () => {
   render(<App />);
   fireEvent.change(await screen.findByLabelText('Username'), { target: { value: 'participant' } });
   fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'password' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Sign In' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 
   expect(await screen.findByText('text presentation')).toBeVisible();
   expect(window.location.pathname + window.location.search).toBe('/chat/new?presentation=text');

@@ -5,8 +5,9 @@ import { useChatStore } from '../../stores/chatStore';
 import { applyTuning } from '../../stores/tuningActions';
 import { useLiveInteraction } from '../../hooks/useLiveInteraction';
 import { formatValue, sameValues, snap } from '../../utils/parameterTuning';
-import { tuningStringsFor } from './tuningStrings';
+import { TUNING_STRINGS } from './tuningStrings';
 import TuningField from './TuningField';
+import { useStrings } from '../../i18n';
 
 const FILTER_TOOL = 'visualization_set_filter';
 
@@ -55,7 +56,7 @@ export default function ParameterTuning({ tuning }) {
   const [busy, setBusy] = useState(null);
   // The applied values the draft last followed.
   const knownValues = useRef(tuning.values);
-  const text = tuningStringsFor(current);
+  const text = useStrings(TUNING_STRINGS);
 
   const follow = (latest) => {
     setCurrent(latest);

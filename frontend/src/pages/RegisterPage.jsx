@@ -3,8 +3,10 @@ import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import Logo from '../components/Logo';
 import { AlertCircle, ArrowRight } from 'lucide-react';
+import { useT } from '../i18n';
 
 const RegisterPage = () => {
+  const t = useT();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -19,7 +21,7 @@ const RegisterPage = () => {
       await register(username, password);
       navigate(state?.from ?? '/', { replace: true });
     } catch {
-      setError('Registration failed. Username might be taken.');
+      setError(t('Registration failed. Username might be taken.'));
     }
   };
 
@@ -39,10 +41,10 @@ const RegisterPage = () => {
               color: 'var(--md-sys-color-on-surface)',
             }}
           >
-            Create account
+            {t('Create account')}
           </h2>
           <p style={{ margin: 0, color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.875rem' }}>
-            Choose a username and password to start.
+            {t('Choose a username and password to start.')}
           </p>
         </div>
 
@@ -55,7 +57,7 @@ const RegisterPage = () => {
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label className="form-label" htmlFor="auth-username">Username</label>
+            <label className="form-label" htmlFor="auth-username">{t('Username')}</label>
             <input
               type="text"
               id="auth-username"
@@ -63,13 +65,13 @@ const RegisterPage = () => {
               className="input"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="Choose a username"
+              placeholder={t('Choose a username')}
               required
               autoFocus
             />
           </div>
           <div className="form-group">
-            <label className="form-label" htmlFor="auth-password">Password</label>
+            <label className="form-label" htmlFor="auth-password">{t('Password')}</label>
             <input
               type="password"
               id="auth-password"
@@ -77,7 +79,7 @@ const RegisterPage = () => {
               className="input"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Choose a password"
+              placeholder={t('Choose a password')}
               required
             />
           </div>
@@ -92,7 +94,7 @@ const RegisterPage = () => {
               boxShadow: 'var(--md-sys-elevation-2)',
             }}
           >
-            <span>Create Account</span>
+            <span>{t('Create account')}</span>
             <ArrowRight size={18} />
           </button>
         </form>
@@ -105,7 +107,7 @@ const RegisterPage = () => {
             color: 'var(--md-sys-color-on-surface-variant)',
           }}
         >
-          Already have an account?{' '}
+          {t('Already have an account?')}{' '}
           <Link
             to="/login"
             state={state}
@@ -114,7 +116,7 @@ const RegisterPage = () => {
               fontWeight: 600,
             }}
           >
-            Sign in
+            {t('Sign in')}
           </Link>
         </div>
       </div>

@@ -13,6 +13,7 @@ import {
 } from '../utils/usageFormat';
 import './usage/usage.css';
 import { downloadUsageOnAltClick } from '../utils/usageExport';
+import { getLocale, useT } from '../i18n';
 
 const POPOVER_WIDTH = 420;
 const VIEWPORT_GUTTER = 16;
@@ -20,12 +21,13 @@ const VIEWPORT_GUTTER = 16;
 const formatTime = (iso) => {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleString(undefined, {
+  return date.toLocaleString(getLocale(), {
     month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
   });
 };
 
 const UsageEntry = ({ entry }) => {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const calls = entry.calls || [];
   const expandable = calls.length > 1;
@@ -46,20 +48,20 @@ const UsageEntry = ({ entry }) => {
           style={{ visibility: expandable ? 'visible' : 'hidden', transform: open ? 'rotate(90deg)' : undefined }}
         />
         <span className="usage-entry__what">
-          <span>{PURPOSE_LABELS[entry.purpose] || entry.purpose}</span>
+          <span>{t(PURPOSE_LABELS[entry.purpose] || entry.purpose)}</span>
           <span className="usage-entry__meta">
             {formatTime(entry.created_at)} · {entry.model}
-            {calls.length > 1 ? ` · ${calls.length} requests` : ''}
+            {calls.length > 1 ? ` · ${t('{count} requests', { count: calls.length })}` : ''}
           </span>
         </span>
-        <span className="usage-entry__num" title="Input tokens">{formatTokenCount(entry.input_tokens)}</span>
-        <span className="usage-entry__num" title="Output tokens">{formatTokenCount(entry.output_tokens)}</span>
+        <span className="usage-entry__num" title={t('Input tokens')}>{formatTokenCount(entry.input_tokens)}</span>
+        <span className="usage-entry__num" title={t('Output tokens')}>{formatTokenCount(entry.output_tokens)}</span>
         <span className="usage-entry__num">{formatCost(entry.estimated_cost_usd)}</span>
       </button>
       {open && (
         <table className="usage-calls">
           <thead>
-            <tr><th>#</th><th>Input</th><th>Cached</th><th>Output</th><th>Reasoning</th></tr>
+            <tr><th>#</th><th>{t('Input')}</th><th>{t('Cached')}</th><th>{t('Output')}</th><th>{t('Reasoning')}</th></tr>
           </thead>
           <tbody>
             {calls.map((call, index) => (
@@ -79,6 +81,7 @@ const UsageEntry = ({ entry }) => {
 };
 
 const UsageBadge = () => {
+  const t = useT();
   const chatId = useChatStore((state) => state.chatId);
   const chatUsage = useChatStore((state) => state.chatUsage);
   const currentTurnUsage = useChatStore((state) => state.currentTurnUsage);
@@ -155,9 +158,11 @@ const UsageBadge = () => {
         onClick={toggle}
         aria-expanded={open}
         aria-haspopup="dialog"
-        title="Token usage of this chat"
+        title={t('Token usage of this chat')}
       >
-        {formatTokenCount(totalTokens)} tokens · {formatTotalCost(totals)}
+        {t('{count} tokens · {cost}', {
+          count: formatTokenCount(totalTokens), cost: formatTotalCost(totals),
+        })}
       </button>
 
       {open && position && createPortal(
@@ -165,39 +170,43 @@ const UsageBadge = () => {
           ref={popoverRef}
           className="usage-popover"
           role="dialog"
-          aria-label="Token usage of this chat"
+          aria-label={t('Token usage of this chat')}
           style={position}
         >
           <div className="usage-popover__header">
-            <span>This chat</span>
+            <span>{t('This chat')}</span>
             <Link to="/settings?tab=usage" className="usage-popover__link" onClick={() => setOpen(false)}>
-              All usage
+              {t('All usage')}
             </Link>
           </div>
           <UsageSummary totals={totals} />
 
           {liveTurn && (
             <div className="usage-popover__live">
-              In progress · {liveTurn.model} · {formatTokenCount(liveTurn.input_tokens)} in ·{' '}
-              {formatTokenCount(liveTurn.output_tokens)} out · {formatCost(liveTurn.estimated_cost_usd)}
+              {t('In progress · {model} · {input} in · {output} out · {cost}', {
+                model: liveTurn.model,
+                input: formatTokenCount(liveTurn.input_tokens),
+                output: formatTokenCount(liveTurn.output_tokens),
+                cost: formatCost(liveTurn.estimated_cost_usd),
+              })}
             </div>
           )}
 
           <div className="usage-entry__head">
             <span />
-            <span>Task</span>
-            <span>In</span>
-            <span>Out</span>
-            <span>Cost</span>
+            <span>{t('Task')}</span>
+            <span>{t('In')}</span>
+            <span>{t('Out')}</span>
+            <span>{t('Cost')}</span>
           </div>
           <ul className="usage-popover__list">
             {entries.map((entry) => <UsageEntry key={entry.id} entry={entry} />)}
             {entries.length === 0 && !liveTurn && (
-              <li className="usage-popover__empty">No stored usage yet.</li>
+              <li className="usage-popover__empty">{t('No stored usage yet.')}</li>
             )}
           </ul>
           <p className="usage-popover__note">
-            Input includes cached tokens; output includes reasoning. Costs are estimates from list prices.
+            {t('Input includes cached tokens; output includes reasoning. Costs are estimates from list prices.')}
           </p>
         </div>,
         document.body,

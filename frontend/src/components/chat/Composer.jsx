@@ -1,12 +1,13 @@
 import { useRef, useEffect } from 'react';
 import clsx from 'clsx';
 import { ArrowUp, Paperclip, X } from 'lucide-react';
+import { useT } from '../../i18n';
 
 const MAX_HEIGHT = 160;
 
-const placeholderFor = ({ busy, answering, japanese }) => {
+const placeholderFor = ({ busy, answering }) => {
   if (busy) return 'Add another message…';
-  if (answering) return japanese ? '質問への回答を入力…' : 'Answer the question…';
+  if (answering) return 'Answer the question…';
   return 'Ask about this network…';
 };
 
@@ -30,8 +31,8 @@ const Composer = ({
   queuedCount,
   busy,
   answering = false,
-  japanese = false,
 }) => {
+  const t = useT();
   const textareaRef = useRef(null);
 
   useEffect(() => {
@@ -53,13 +54,13 @@ const Composer = ({
       {contextNode && (
         <div className="composer__context">
           <span className="composer__context-label">
-            Node <strong>{contextNode.label}</strong>
+            {t('Node')} <strong>{contextNode.label}</strong>
           </span>
           <button
             type="button"
             onClick={onCancelContext}
             className="composer__context-clear"
-            title="Remove context"
+            title={t('Remove context')}
           >
             <X size={13} aria-hidden />
           </button>
@@ -68,8 +69,9 @@ const Composer = ({
 
       {queuedCount > 0 && (
         <div className="composer__queued">
-          {queuedCount} message{queuedCount > 1 ? 's' : ''} waiting for the current
-          turn to finish
+          {t(queuedCount > 1
+            ? '{count} messages waiting for the current turn to finish'
+            : '{count} message waiting for the current turn to finish', { count: queuedCount })}
         </div>
       )}
 
@@ -79,7 +81,7 @@ const Composer = ({
             type="button"
             className="composer__icon-btn"
             onClick={onAttach}
-            title="Upload GraphML"
+            title={t('Upload GraphML')}
           >
             <Paperclip size={16} aria-hidden />
           </button>
@@ -90,14 +92,14 @@ const Composer = ({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={placeholderFor({ busy, answering, japanese })}
+          placeholder={t(placeholderFor({ busy, answering }))}
           rows={1}
         />
         <button
           type="submit"
           className="composer__send"
           disabled={!value.trim()}
-          title="Send"
+          title={t('Send')}
         >
           <ArrowUp size={16} aria-hidden />
         </button>

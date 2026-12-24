@@ -8,6 +8,7 @@ import ParameterTuning from './ParameterTuning';
 import TuningText from './TuningText';
 import { useChatStore } from '../../stores/chatStore';
 import useToolDescriptions from '../../hooks/useToolDescriptions';
+import { useT } from '../../i18n';
 
 const formatDuration = (startedAt, completedAt) => {
   if (!startedAt || !completedAt) return null;
@@ -60,6 +61,7 @@ const STATUS_ICON = {
  * agent's actual answer off the screen.
  */
 const ToolCall = ({ execution }) => {
+  const t = useT();
   const [showArgs, setShowArgs] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
   const summaryId = useId();
@@ -115,8 +117,8 @@ const ToolCall = ({ execution }) => {
             className={`toolcall__toggle ${showArgs ? 'is-open' : ''}`}
             onClick={() => setShowArgs((open) => !open)}
             aria-expanded={showArgs}
-            aria-label={showArgs ? 'Hide arguments' : 'Show arguments'}
-            title="Arguments"
+            aria-label={t(showArgs ? 'Hide arguments' : 'Show arguments')}
+            title={t('Arguments')}
           >
             <ChevronDown size={13} aria-hidden />
           </button>
@@ -132,7 +134,7 @@ const ToolCall = ({ execution }) => {
         <div className="toolcall__thought">
           <Disclosure
             icon={<Brain size={13} aria-hidden />}
-            label="Thinking"
+            label={t('Thinking')}
             tone="thought"
           >
             <pre className="thought__text">{thought}</pre>

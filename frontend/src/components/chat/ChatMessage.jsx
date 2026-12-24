@@ -6,7 +6,8 @@ import ToolCall from './ToolCall';
 import ToolActivity from './ToolActivity';
 import Markdown from './Markdown';
 import ViewRestore from './ViewRestore';
-import { interactionForExecution, interactionKey, looksJapanese } from '../../utils/chatInteraction';
+import { interactionForExecution, interactionKey } from '../../utils/chatInteraction';
+import { useStrings, useT } from '../../i18n';
 
 /**
  * Tool calls this message made but did not place inline.
@@ -27,21 +28,26 @@ const legacyExecutions = (metaData) => {
   );
 };
 
-const ThoughtBlock = ({ block }) => (
+const ThoughtBlock = ({ block }) => {
+  const t = useT();
+  return (
   <Disclosure
     icon={<Brain size={13} aria-hidden />}
-    label="Thinking"
+    label={t('Thinking')}
     tone="thought"
     forceOpen={!block.complete}
   >
     <pre className="thought__text">{block.content}</pre>
   </Disclosure>
-);
+  );
+};
 
-const StepsBlock = ({ block }) => (
+const StepsBlock = ({ block }) => {
+  const t = useT();
+  return (
   <Disclosure
     icon={<ListChecks size={13} aria-hidden />}
-    label="Steps"
+    label={t('Steps')}
     meta={`${block.steps.length}`}
     tone="steps"
   >
@@ -51,10 +57,13 @@ const StepsBlock = ({ block }) => (
       ))}
     </ol>
   </Disclosure>
-);
+  );
+};
 
 // A failed turn: what happened up front, the raw error folded away.
-const ErrorBlock = ({ block }) => (
+const ErrorBlock = ({ block }) => {
+  const t = useT();
+  return (
   <div className="msg-error" role="alert">
     <div className="msg-error__title">
       <AlertTriangle size={14} aria-hidden />
@@ -66,12 +75,13 @@ const ErrorBlock = ({ block }) => (
       </div>
     )}
     {block.detail && (
-      <Disclosure label="Details" tone="section">
+      <Disclosure label={t('Details')} tone="section">
         <pre className="thought__text">{block.detail}</pre>
       </Disclosure>
     )}
   </div>
-);
+  );
+};
 
 const isRetriedAskUserFailure = (execution, allExecutions, currentIndex) => {
   if (execution.tool_name !== 'ask_user' || execution.status !== 'failed') {
@@ -116,6 +126,8 @@ const ChatMessage = ({
   railKey = undefined,
   streaming = false,
 }) => {
+  const t = useT();
+  const heldText = useStrings(HELD_TEXT);
   const blocks = useMemo(
     () => parseMessageContent(message.content),
     [message.content],
@@ -144,47 +156,44 @@ const ChatMessage = ({
         <div className="msg__footnote">
           {message.status === 'queued' && (
             <span className="msg__state">
-              <Clock size={11} aria-hidden /> Queued
+              <Clock size={11} aria-hidden /> {t('Queued')}
             </span>
           )}
-          {message.status === 'held' && (() => {
-            const text = HELD_TEXT[looksJapanese(message.content) ? 'ja' : 'en'];
-            return (
-              <>
-                <span className="msg__state msg__state--held">
-                  <Clock size={11} aria-hidden /> {text.held}
-                </span>
+          {message.status === 'held' && (
+            <>
+              <span className="msg__state msg__state--held">
+                <Clock size={11} aria-hidden /> {heldText.held}
+              </span>
+              <button type="button" className="msg__retry"
+                onClick={() => onRelease?.(message, { asAnswer: false })}>
+                {heldText.asRequest}
+              </button>
+              {canAnswer && (
                 <button type="button" className="msg__retry"
-                  onClick={() => onRelease?.(message, { asAnswer: false })}>
-                  {text.asRequest}
+                  onClick={() => onRelease?.(message, { asAnswer: true })}>
+                  {heldText.asAnswer}
                 </button>
-                {canAnswer && (
-                  <button type="button" className="msg__retry"
-                    onClick={() => onRelease?.(message, { asAnswer: true })}>
-                    {text.asAnswer}
-                  </button>
-                )}
-                <button type="button" className="msg__retry"
-                  onClick={() => onDiscard?.(message)}>
-                  {text.discard}
-                </button>
-              </>
-            );
-          })()}
+              )}
+              <button type="button" className="msg__retry"
+                onClick={() => onDiscard?.(message)}>
+                {heldText.discard}
+              </button>
+            </>
+          )}
           {message.status === 'sending' && (
-            <span className="msg__state">Sending…</span>
+            <span className="msg__state">{t('Sending…')}</span>
           )}
           {message.status === 'failed' && (
             <>
               <span className="msg__state msg__state--error">
-                <AlertCircle size={11} aria-hidden /> Not sent
+                <AlertCircle size={11} aria-hidden /> {t('Not sent')}
               </span>
               <button
                 type="button"
                 className="msg__retry"
                 onClick={() => onRetry?.(message)}
               >
-                <RotateCw size={11} aria-hidden /> Retry
+                <RotateCw size={11} aria-hidden /> {t('Retry')}
               </button>
             </>
           )}
@@ -192,8 +201,6 @@ const ChatMessage = ({
       </div>
     );
   }
-
-  const japanese = looksJapanese(message.content);
 
   // Fold each run of plain tool calls (and the reasoning between them) into
   // one ToolActivity. What the user must act on — a question, a tuning panel,
@@ -207,7 +214,7 @@ const ChatMessage = ({
       // A marker whose record has not arrived yet. Rare now that early
       // results are buffered (see chatStore.pendingToolExecutions), but
       // the marker must still render as *something* placed correctly.
-      const execution = executions[block.index] || { tool_name: 'Tool call', status: 'running' };
+      const execution = executions[block.index] || { tool_name: t('Tool call'), status: 'running' };
       if (isRetriedAskUserFailure(execution, executions, block.index)) return;
       if (isActive(execution)) {
         segments.push({ type: 'active', execution, idx });
@@ -265,7 +272,6 @@ const ChatMessage = ({
               <ToolActivity
                 key={segment.idx}
                 items={segment.items}
-                japanese={japanese}
                 live={streaming && segment === lastSegment}
               />
             );
@@ -287,7 +293,6 @@ const ChatMessage = ({
       {orphanExecutions.length > 0 && (
         <ToolActivity
           items={orphanExecutions.map((execution) => ({ kind: 'tool', execution }))}
-          japanese={japanese}
         />
       )}
 
@@ -297,7 +302,7 @@ const ChatMessage = ({
         </div>
       )}
 
-      {viewVersion && <ViewRestore version={viewVersion} japanese={japanese} />}
+      {viewVersion && <ViewRestore version={viewVersion} />}
     </div>
   );
 };

@@ -1,7 +1,10 @@
 import { AlertTriangle } from 'lucide-react';
+import { useT } from '../../i18n';
 
 /** The live stream to the backend is down (see useNetworkRealtime). */
-const ConnectionBanner = ({ message }) => (
+const ConnectionBanner = ({ message }) => {
+  const t = useT();
+  return (
   <div
     role="status"
     style={{
@@ -18,8 +21,9 @@ const ConnectionBanner = ({ message }) => (
     }}
   >
     <AlertTriangle size={15} />
-    <span>{message}</span>
+    <span>{t(message)}</span>
   </div>
-);
+  );
+};
 
 export default ConnectionBanner;

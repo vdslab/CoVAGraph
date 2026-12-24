@@ -1,12 +1,15 @@
 import { SIDEBAR_MAX, SIDEBAR_MIN } from '../../hooks/useResizableSidebar';
+import { useT } from '../../i18n';
 
 /** The separator between graph and chat; see useResizableSidebar. */
-const ResizeHandle = ({ width, isResizing, handlers }) => (
+const ResizeHandle = ({ width, isResizing, handlers }) => {
+  const t = useT();
+  return (
   <div
     className="workspace-separator"
     role="separator"
     tabIndex={0}
-    aria-label="Chat panel width"
+    aria-label={t('Chat panel width')}
     aria-controls="workspace-chat"
     aria-orientation="vertical"
     aria-valuemin={SIDEBAR_MIN}
@@ -29,7 +32,7 @@ const ResizeHandle = ({ width, isResizing, handlers }) => (
       borderLeft: '1px solid var(--md-sys-color-outline-subtle)',
       borderRight: '1px solid var(--md-sys-color-outline-subtle)',
     }}
-    title="Drag to resize chat panel"
+    title={t('Drag to resize chat panel')}
   >
     <div
       style={{
@@ -40,6 +43,7 @@ const ResizeHandle = ({ width, isResizing, handlers }) => (
       }}
     />
   </div>
-);
+  );
+};
 
 export default ResizeHandle;
