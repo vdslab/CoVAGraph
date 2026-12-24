@@ -3,12 +3,14 @@ import { useAuthStore } from '../stores/authStore';
 import ChatList from '../components/ChatList';
 import Logo from '../components/Logo';
 import { Plus } from 'lucide-react';
+import { useT } from '../i18n';
 
 /**
  * Signed in, Home is a workspace: the chats, one click from a new analysis.
  * Signed out, it says what the tool does and where to sign in — no more.
  */
 const HomePage = () => {
+  const t = useT();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const user = useAuthStore((state) => state.user);
 
@@ -25,14 +27,14 @@ const HomePage = () => {
           }}
         >
           <div>
-            <h1 style={{ fontSize: '1.5rem', marginBottom: '0.25rem' }}>Chats</h1>
+            <h1 style={{ fontSize: '1.5rem', marginBottom: '0.25rem' }}>{t('Chats')}</h1>
             <p style={{ margin: 0, color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.875rem' }}>
-              Signed in as {user?.username}
+              {t('Signed in as {username}', { username: user?.username })}
             </p>
           </div>
           <Link to="/chat/new" className="btn btn-primary">
             <Plus size={16} aria-hidden />
-            <span>New Analysis</span>
+            <span>{t('New Analysis')}</span>
           </Link>
         </div>
 
@@ -64,7 +66,7 @@ const HomePage = () => {
       <div style={{ margin: 'auto 0', textAlign: 'center', maxWidth: '560px', padding: '3rem 0' }}>
         <Logo size={48} />
         <h1 style={{ fontSize: '2rem', margin: '1.25rem 0 0.75rem' }}>
-          Network analysis, by conversation
+          {t('Network analysis, by conversation')}
         </h1>
         <p
           style={{
@@ -74,19 +76,18 @@ const HomePage = () => {
             margin: '0 0 2rem',
           }}
         >
-          Upload a GraphML file and ask questions about it. An agent runs the
-          NetworkX analysis and redraws the network as you go.
+          {t('Upload a GraphML file and ask questions about it. An agent runs the NetworkX analysis and redraws the network as you go.')}
         </p>
         <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
           {import.meta.env.VITE_ALLOW_REGISTRATION !== 'false' && (
-            <Link to="/register" className="btn btn-primary">Create account</Link>
+            <Link to="/register" className="btn btn-primary">{t('Create account')}</Link>
           )}
-          <Link to="/login" className="btn btn-outline">Sign in</Link>
+          <Link to="/login" className="btn btn-outline">{t('Sign in')}</Link>
         </div>
       </div>
 
       <footer style={{ padding: '1.5rem 0', color: 'var(--md-sys-color-outline)', fontSize: '0.8125rem' }}>
-        CoVAGraph — Master&apos;s Thesis Network Analytics
+        {t("CoVAGraph — Master's Thesis Network Analytics")}
       </footer>
     </div>
   );

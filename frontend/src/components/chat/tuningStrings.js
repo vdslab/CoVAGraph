@@ -1,8 +1,6 @@
-import { looksJapanese } from '../../utils/chatInteraction';
-
-/** Chrome only: parameter and tool names are shown verbatim; each row's description is
- * written by the agent in the conversation language, the tool's own one kept as a tooltip. */
-const STRINGS = {
+/** Chrome only, in the account's language (ADR 0085): parameter and tool names are shown
+ * verbatim, and each row's description is written by the agent in the conversation's. */
+export const TUNING_STRINGS = {
   en: {
     apply: 'Apply',
     applying: 'Applying…',
@@ -22,6 +20,7 @@ const STRINGS = {
     agent: 'agent',
     form: 'panel',
     lastRun: 'Last run',
+    typeHint: 'To change a value, type it in the chat.',
     hint: 'You can also adjust this in words in the chat, e.g. “a bit finer”.',
     confirmed: 'Confirmed',
     superseded: 'Replaced by a newer panel',
@@ -31,7 +30,7 @@ const STRINGS = {
   ja: {
     apply: '適用',
     applying: '適用中…',
-    suggest: '推奨値にセット',
+    suggest: '推奨値を入れる',
     reset: '初期値に戻す',
     confirm: 'この値で決定',
     extract: 'この条件で抽出して表示',
@@ -42,11 +41,12 @@ const STRINGS = {
     current: '現在',
     suggested: '推奨',
     range: '範囲',
-    step: 'step',
+    step: '刻み',
     history: (n) => `変更履歴（${n}）`,
     agent: 'エージェント',
     form: 'パネル',
     lastRun: '直近の実行',
+    typeHint: '値を変えるときは、チャットで入力してください。',
     hint: 'チャットで「もう少し細かく」のように言葉でも調整できます。',
     confirmed: '決定済み',
     superseded: '新しいパネルに置き換えられました',
@@ -54,11 +54,3 @@ const STRINGS = {
     valueOf: (name) => `${name} の値`,
   },
 };
-
-/** Match the chrome to the language the agent wrote the panel in. */
-export const tuningStringsFor = (tuning) => (
-  looksJapanese([
-    tuning.question,
-    ...(tuning.fields ?? []).flatMap((f) => [f.label, f.rationale, f.low_label, f.high_label]),
-  ].filter(Boolean).join(' ')) ? STRINGS.ja : STRINGS.en
-);

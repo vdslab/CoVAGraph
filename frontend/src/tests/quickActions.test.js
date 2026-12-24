@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { setLanguage } from '../i18n';
 import { MAX_QUICK_ACTIONS, quickActionsFor } from '../utils/quickActions';
 
 const reply = (tools, content = '描画しました。') => ({
@@ -19,12 +20,18 @@ describe('quickActionsFor', () => {
     ]);
     expect(actions.map((a) => a.id)).toEqual(['extract', 'compareLayouts', 'tuneLayout']);
     expect(actions).toHaveLength(MAX_QUICK_ACTIONS);
-    expect(actions[0].label).toBe('この条件で抽出する');
+    expect(actions[0].label).toBe('Extract this');
   });
 
-  it('speaks the language of the reply', () => {
-    const [first] = quickActionsFor([reply(['analysis_pagerank'], 'Done.')]);
-    expect(first.label).toBe('Emphasize key nodes');
+  it('labels a chip for the account and keeps its message in the conversation', () => {
+    const [english] = quickActionsFor([reply(['analysis_pagerank'])]);
+    expect(english.label).toBe('Emphasize key nodes');
+    expect(english.message).toBe('重要度の高いノードを大きくして、名前を表示して。');
+
+    setLanguage('ja');
+    const [japanese] = quickActionsFor([reply(['analysis_pagerank'], 'Done.')]);
+    expect(japanese.label).toBe('重要なノードを目立たせる');
+    expect(japanese.message).toBe('Make the most important nodes larger and label them.');
   });
 
   it('stays out of the way of a question and of the user’s own last message', () => {

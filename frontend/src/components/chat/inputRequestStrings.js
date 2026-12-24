@@ -1,9 +1,5 @@
-import { looksJapanese } from '../../utils/chatInteraction';
-
-/** Chrome the model does not write, in the two languages it writes questions in.
- *  The backend sends question, labels and options in the conversation language
- *  (see prompts.py, Language), so an English "Other (free text)" card next to
- *  Japanese options reads as a different, untranslated control. */
+/** Chrome the model does not write, in the account's language (ADR 0085). The
+ *  question, labels and options are the model's, in the conversation's language. */
 export const STRINGS = {
   en: {
     other: 'Other (free text)',
@@ -30,14 +26,6 @@ export const STRINGS = {
     submitFailed: '送信できませんでした。入力内容を確認してもう一度お試しください。',
   },
 };
-
-/** Match the chrome to the language the question itself is written in. */
-export const stringsFor = (request) => (
-  looksJapanese([
-    request.question,
-    ...(request.fields ?? []).flatMap((field) => [field.label, ...(field.options ?? [])]),
-  ].join(' ')) ? STRINGS.ja : STRINGS.en
-);
 
 export const formatAnswer = (value, text = STRINGS.en) => Array.isArray(value)
   ? value.map((item) => formatAnswer(item, text)).join(', ')

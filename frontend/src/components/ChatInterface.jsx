@@ -16,9 +16,10 @@ import { quickActionsFor } from '../utils/quickActions';
 import { useViewVersionStore, versionsByMessage } from '../stores/viewVersionStore';
 import ConversationRail from './chat/ConversationRail';
 import { MIN_MARKS, railMarks } from '../utils/railMarks';
-import { interactionKey, isUnsent, latestInteraction, looksJapanese } from '../utils/chatInteraction';
+import { interactionKey, isUnsent, latestInteraction } from '../utils/chatInteraction';
 import { renderKeyOf } from '../utils/messageKeys';
 import './chat/chat.css';
+import { useT } from '../i18n';
 
 // How far from the bottom still counts as "following the conversation".
 const AT_BOTTOM_PX = 60;
@@ -41,6 +42,7 @@ const interactionTop = (el) => {
 };
 
 const ChatInterface = ({ contextNode, onMessageSent, onCancelContext }) => {
+  const t = useT();
   const {
     messages,
     sendMessage,
@@ -103,13 +105,11 @@ const ChatInterface = ({ contextNode, onMessageSent, onCancelContext }) => {
   const wasEmpty = useRef(true);
   const interaction = latestInteraction(messages);
   const currentInteractionKey = interactionKey(interaction);
-  const japaneseInteraction = looksJapanese(interaction?.data.question);
   // Typing while a question is on screen answers it (ADR 0039); a message
   // written during the turn was not, and is held instead.
   const answering = interaction?.kind === 'choice' && !isLoading;
   const jumpToInteractionLabel = interaction?.kind === 'choice'
-    ? (japaneseInteraction ? '質問へ' : 'To the question')
-    : (japaneseInteraction ? '調整パネルへ' : 'To the adjustment');
+    ? t('To the question') : t('To the adjustment');
 
   // Whether the UI the reply is waiting on is out of sight, above or below.
   const checkInteractionVisible = useCallback(() => {
@@ -276,9 +276,9 @@ const ChatInterface = ({ contextNode, onMessageSent, onCancelContext }) => {
   return (
     <div className="chat">
       <div className="chat__header">
-        <h3 className="chat__title">Chat</h3>
+        <h3 className="chat__title">{t('Chat')}</h3>
         {textPresentation && (
-          <span className="chat__presentation-mark" title="Text presentation (ADR 0069)"
+          <span className="chat__presentation-mark" title={t('Text presentation (ADR 0069)')}
             aria-hidden="true">T</span>
         )}
         <StudyRecord key={chatId} chatId={chatId} />
@@ -302,8 +302,8 @@ const ChatInterface = ({ contextNode, onMessageSent, onCancelContext }) => {
           {messages.length === 0 && !isLoading && (
             <div className="chat__empty">
               {nodes.length > 0
-                ? 'Ask about this network — its communities, its central nodes, or how it should be drawn.'
-                : 'Upload a GraphML file or choose a sample network to get started.'}
+                ? t('Ask about this network — its communities, its central nodes, or how it should be drawn.')
+                : t('Upload a GraphML file or choose a sample network to get started.')}
             </div>
           )}
 
@@ -329,7 +329,7 @@ const ChatInterface = ({ contextNode, onMessageSent, onCancelContext }) => {
           />
         </div>
 
-        <ConversationRail marks={marks} scrollRef={scrollRef} japanese={looksJapanese(messages.find((m) => m.role === 'user')?.content)} />
+        <ConversationRail marks={marks} scrollRef={scrollRef} />
 
         {interaction && interactionOffscreen ? (
           <button
@@ -347,7 +347,7 @@ const ChatInterface = ({ contextNode, onMessageSent, onCancelContext }) => {
             type="button"
             className="chat__jump"
             onClick={() => scrollToBottom('smooth')}
-            title="Jump to latest"
+            title={t('Jump to latest')}
           >
             <ArrowDown size={14} aria-hidden />
           </button>
@@ -365,7 +365,6 @@ const ChatInterface = ({ contextNode, onMessageSent, onCancelContext }) => {
         queuedCount={queuedCount}
         busy={isLoading}
         answering={answering}
-        japanese={looksJapanese(interaction?.data.question)}
       />
     </div>
   );

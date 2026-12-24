@@ -1,6 +1,7 @@
 from typing import Any, Dict, List, Optional, Tuple
 
 from app.core.logging import get_logger
+from app.core.ui_text import say
 
 from . import mcp_client
 
@@ -162,12 +163,19 @@ def _weight_line(structure: Any) -> Optional[str]:
     return line
 
 
-def _format_attr_stats(dtype: Optional[str], stats: Optional[Dict[str, Any]]) -> str:
+def _format_attr_stats(
+    dtype: Optional[str], stats: Optional[Dict[str, Any]], language: str = "en"
+) -> str:
     """Render a value range (floats) or top values (strings) as a suffix."""
     if not stats:
         return ""
     if dtype == "float" and "min" in stats and "max" in stats:
-        return f" [min: {stats['min']:.2f}, max: {stats['max']:.2f}]"
+        return say(
+            language,
+            " [min: {min}, max: {max}]",
+            min=f"{stats['min']:.2f}",
+            max=f"{stats['max']:.2f}",
+        )
     if dtype == "string" and "top_values" in stats:
         top_vals = stats["top_values"]
         # Only show up to 5 values to avoid overwhelming the reader/context.
@@ -175,7 +183,7 @@ def _format_attr_stats(dtype: Optional[str], stats: Optional[Dict[str, Any]]) ->
         vals_str = ", ".join([f"'{v}'" for v in display_vals])
         if len(top_vals) > 5:
             vals_str += ", ..."
-        return f" [values: {vals_str}]"
+        return say(language, " [values: {values}]", values=vals_str)
     return ""
 
 
@@ -358,7 +366,7 @@ async def build_turn_context(network_id: int) -> Tuple[str, bool]:
     return "\n".join(summary_lines), is_large(structure)
 
 
-def _overview_title(metadata: Any, structure: Any) -> str:
+def _overview_title(metadata: Any, structure: Any, language: str) -> str:
     """One line naming the network and its size — the only part always visible.
 
     The rest of the overview sits behind it in a collapsible, so this has to
@@ -367,18 +375,25 @@ def _overview_title(metadata: Any, structure: Any) -> str:
     name = metadata.get("name") if isinstance(metadata, dict) else None
     size = ""
     if not _failed(structure):
-        n_count = structure.get("node_count", "?")
-        e_count = structure.get("edge_count", "?")
-        size = f"{n_count} nodes, {e_count} edges"
+        size = _size(structure, language)
     parts = [part for part in (name, size) if part]
-    return " — ".join(["Uploaded network"] + parts) if parts else "Uploaded network"
+    return " — ".join([say(language, "Uploaded network"), *parts])
 
 
-def _attr_detail(attr: Dict[str, Any]) -> str:
+def _size(structure: Any, language: str) -> str:
+    return say(
+        language,
+        "{nodes} nodes, {edges} edges",
+        nodes=structure.get("node_count", "?"),
+        edges=structure.get("edge_count", "?"),
+    )
+
+
+def _attr_detail(attr: Dict[str, Any], language: str) -> str:
     """`name` (type) with its range or most common values, as one bullet."""
     name = attr.get("name")
     dtype = attr.get("data_type")
-    stats = _format_attr_stats(dtype, attr.get("stats")).strip()
+    stats = _format_attr_stats(dtype, attr.get("stats"), language).strip()
     head = f"  - `{name}`" + (f" ({dtype})" if dtype else "")
     return f"{head} {stats}" if stats else head
 
@@ -387,63 +402,87 @@ def _attr_detail(attr: Dict[str, Any]) -> str:
 _INITIAL_LAYOUT_LABELS = {"forceatlas2": "ForceAtlas2", "spring": "Spring"}
 
 
-def _overview_metadata_lines(metadata: Any) -> List[str]:
+def _overview_metadata_lines(metadata: Any, language: str) -> List[str]:
     if not isinstance(metadata, dict):
         return []
     lines = []
     name = metadata.get("name")
     description = _shorten(metadata.get("description"))
     if name:
-        lines.append(f"- **Name:** {name}")
+        lines.append(say(language, "- **Name:** {value}", value=name))
     if description:
-        lines.append(f"- **Description:** {description}")
+        lines.append(say(language, "- **Description:** {value}", value=description))
     return lines
 
 
-def _overview_structure_lines(structure: Any) -> List[str]:
+def _overview_structure_lines(structure: Any, language: str) -> List[str]:
     if _failed(structure):
         return []
     n_count = structure.get("node_count", "?")
     e_count = structure.get("edge_count", "?")
-    size_line = f"- **Size:** {n_count} nodes, {e_count} edges"
+    size_line = say(language, "- **Size:** {value}", value=_size(structure, language))
     if isinstance(n_count, int) and isinstance(e_count, int) and n_count:
-        size_line += f" (average degree {2 * e_count / n_count:.1f})"
+        size_line += say(
+            language,
+            " (average degree {value})",
+            value=f"{2 * e_count / n_count:.1f}",
+        )
     lines = [size_line]
     if is_large(structure):
         lines.append(
-            "- **Large network:** the first layout was shortened to finish "
-            "quickly, and the drawing is dense. Ask to narrow it down "
-            '(e.g. "reduce the network") to see measured options.'
+            say(
+                language,
+                "- **Large network:** the first layout was shortened to finish "
+                "quickly, and the drawing is dense. Ask to narrow it down "
+                '(e.g. "reduce the network") to see measured options.',
+            )
         )
 
     density = structure.get("density")
-    kind = "directed" if structure.get("is_directed") else "undirected"
+    kind = say(language, "directed" if structure.get("is_directed") else "undirected")
     if isinstance(density, (int, float)):
-        lines.append(f"- **Density:** {density:.3g} ({kind})")
+        lines.append(
+            say(
+                language,
+                "- **Density:** {value} ({kind})",
+                value=f"{density:.3g}",
+                kind=kind,
+            )
+        )
     else:
-        lines.append(f"- **Type:** {kind}")
+        lines.append(say(language, "- **Type:** {kind}", kind=kind))
 
     weights = structure.get("edge_weights")
     if isinstance(weights, dict) and weights.get("is_informative"):
-        weight_line = f"- **Edge weights:** {weights['min']:.3g}–{weights['max']:.3g}"
+        weight_line = say(
+            language,
+            "- **Edge weights:** {min}–{max}",
+            min=f"{weights['min']:.3g}",
+            max=f"{weights['max']:.3g}",
+        )
         distinct = weights.get("distinct_values")
         if distinct:
-            weight_line += f", {distinct} distinct values"
-        weight_line += " — used by force-directed layouts by default"
+            weight_line += say(language, ", {count} distinct values", count=distinct)
+        weight_line += say(language, " — used by force-directed layouts by default")
         lines.append(weight_line)
     return lines
 
 
-def _overview_attr_lines(attrs: Any, label: str) -> List[str]:
+def _overview_attr_lines(attrs: Any, label: str, language: str) -> List[str]:
+    label = say(language, label)
     if _failed(attrs):
-        return [f"- **{label}:** could not be read"]
+        return [say(language, "- **{label}:** could not be read", label=label)]
     attrs_list = _without_layout_coordinates(_normalize_attrs(attrs))
     attrs_list = [attr for attr in attrs_list if attr.get("name")]
     if not attrs_list:
-        return [f"- **{label}:** none"]
+        return [say(language, "- **{label}:** none", label=label)]
 
-    lines = [f"- **{label} ({len(attrs_list)}):**"]
-    lines.extend(_attr_detail(attr) for attr in attrs_list[:ATTR_DETAIL_LIMIT])
+    lines = [
+        say(language, "- **{label} ({count}):**", label=label, count=len(attrs_list))
+    ]
+    lines.extend(
+        _attr_detail(attr, language) for attr in attrs_list[:ATTR_DETAIL_LIMIT]
+    )
 
     # Past the detail limit, names only — a long tail of ranges helps nobody,
     # but knowing the columns exist does.
@@ -451,13 +490,15 @@ def _overview_attr_lines(attrs: Any, label: str) -> List[str]:
     if rest:
         shown = [f"`{n}`" for n in rest[:ATTR_NAME_LIMIT]]
         if len(rest) > ATTR_NAME_LIMIT:
-            shown.append(f"... and {len(rest) - ATTR_NAME_LIMIT} more")
-        lines.append(f"  - also: {', '.join(shown)}")
+            shown.append(
+                say(language, "... and {count} more", count=len(rest) - ATTR_NAME_LIMIT)
+            )
+        lines.append(say(language, "  - also: {names}", names=", ".join(shown)))
     return lines
 
 
 async def build_data_overview(
-    network_id: int, layout_name: str = "forceatlas2"
+    network_id: int, layout_name: str = "forceatlas2", language: str = "en"
 ) -> Tuple[str, str]:
     """Build the user-facing overview of an uploaded network, as (title, body).
 
@@ -484,10 +525,14 @@ async def build_data_overview(
 
     layout_label = _INITIAL_LAYOUT_LABELS.get(layout_name, layout_name)
     lines = [
-        *_overview_metadata_lines(metadata),
-        *_overview_structure_lines(structure),
-        *_overview_attr_lines(node_attrs, "Node attributes"),
-        *_overview_attr_lines(edge_attrs, "Edge attributes"),
-        f"- **Already applied:** {layout_label} layout, uniform node size and colour",
+        *_overview_metadata_lines(metadata, language),
+        *_overview_structure_lines(structure, language),
+        *_overview_attr_lines(node_attrs, "Node attributes", language),
+        *_overview_attr_lines(edge_attrs, "Edge attributes", language),
+        say(
+            language,
+            "- **Already applied:** {layout} layout, uniform node size and colour",
+            layout=layout_label,
+        ),
     ]
-    return _overview_title(metadata, structure), "\n".join(lines)
+    return _overview_title(metadata, structure, language), "\n".join(lines)

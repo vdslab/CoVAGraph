@@ -4,6 +4,7 @@ import InputRequest from '../components/chat/InputRequest';
 import api from '../services/api';
 import { useChatStore } from '../stores/chatStore';
 import { useNetworkStore } from '../stores/networkStore';
+import { setLanguage } from '../i18n';
 
 // The real request helpers, over a mocked HTTP client.
 vi.mock('../services/api', async (importOriginal) => {
@@ -29,6 +30,9 @@ beforeEach(() => {
   useNetworkStore.mockImplementation((selector) => selector({ networkId: 1 }));
   api.get.mockResolvedValue({ data: request });
 });
+
+// These cases read the Japanese screens.
+beforeEach(() => setLanguage('ja'));
 
 describe('InputRequest', () => {
   it('waits for validation and submits only after an explicit click', async () => {
@@ -110,6 +114,7 @@ it('renders a persisted custom answer after reload', async () => {
 });
 
 it('renders an English conversation without introducing Japanese UI text', async () => {
+  setLanguage('en');
   const form = { ...request, question: 'What would you like to explore?', fields: [
     { id: 'analysis_goal', label: 'Analysis goal', kind: 'select', options: ['Compare clubs', 'Find hubs', 'Explore communities'] },
   ] };
@@ -126,12 +131,11 @@ it('renders an English conversation without introducing Japanese UI text', async
   ));
 });
 
-it('writes the form chrome in the language of the question', async () => {
-  // The question, labels and options arrive in the conversation language; an
-  // English "Other (free text)" card beside Japanese options reads as a
-  // different control rather than as one of the choices.
-  api.get.mockResolvedValue({ data: request });
-  render(<InputRequest request={request} />);
+it('writes the form chrome in the language of the account', async () => {
+  // Even around an English question (ADR 0085).
+  const english = { ...request, question: 'Which measure?' };
+  api.get.mockResolvedValue({ data: english });
+  render(<InputRequest request={english} />);
   await waitFor(() => expect(screen.getByRole('button', { name: '決定' })).toBeEnabled());
   expect(screen.getByRole('radio', { name: 'その他（自由記述）' })).toBeInTheDocument();
   expect(screen.getByText('チャットで直接返信することもできます。')).toBeInTheDocument();

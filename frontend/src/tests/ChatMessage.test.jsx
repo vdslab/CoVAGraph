@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import ChatMessage from '../components/chat/ChatMessage';
 import { useChatStore } from '../stores/chatStore';
 import { useNetworkStore } from '../stores/networkStore';
+import { setLanguage } from '../i18n';
 
 vi.mock('../stores/chatStore');
 vi.mock('../hooks/useToolDescriptions', () => ({ default: () => ({}) }));
@@ -80,6 +81,7 @@ describe('ChatMessage', () => {
   });
 
   it('folds consecutive tool calls into one line and keeps the answer outside', () => {
+    setLanguage('ja');
     const message = {
       role: 'model',
       content: [

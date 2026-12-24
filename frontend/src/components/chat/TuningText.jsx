@@ -1,12 +1,6 @@
-import { looksJapanese } from '../../utils/chatInteraction';
 import { formatValue } from '../../utils/parameterTuning';
-import { tuningStringsFor } from './tuningStrings';
-
-/** Text-mode wording (ADR 0069); the rest comes from the panel's own strings. */
-const HINT = {
-  ja: '値を変えるときは、チャットで入力してください。',
-  en: 'To change a value, type it in the chat.',
-};
+import { TUNING_STRINGS } from './tuningStrings';
+import { useStrings } from '../../i18n';
 
 /**
  * A tuning panel written out as text, for a chat in the text presentation
@@ -15,11 +9,7 @@ const HINT = {
  * chat reaches the pipeline through the agent (apply_parameter_tuning).
  */
 export default function TuningText({ tuning }) {
-  const text = tuningStringsFor(tuning);
-  const hint = looksJapanese([
-    tuning.question,
-    ...(tuning.fields ?? []).flatMap((f) => [f.label, f.rationale, f.low_label, f.high_label]),
-  ].filter(Boolean).join(' ')) ? HINT.ja : HINT.en;
+  const text = useStrings(TUNING_STRINGS);
   const values = tuning.values ?? {};
   const suggested = tuning.suggested_values ?? {};
   return (
@@ -60,7 +50,7 @@ export default function TuningText({ tuning }) {
           );
         })}
       </ul>
-      <p className="text-presentation__hint">{hint}</p>
+      <p className="text-presentation__hint">{text.typeHint}</p>
     </div>
   );
 }

@@ -1,7 +1,10 @@
 import { ExternalLink, Network, Upload } from "lucide-react";
 import "./NetworkDataChooser.css";
+import { useT } from '../i18n';
 
-const SampleGrid = ({ samples, busy, loadingSampleId, onSelectSample }) => (
+const SampleGrid = ({ samples, busy, loadingSampleId, onSelectSample }) => {
+  const t = useT();
+  return (
   <div className="network-chooser__samples">
     {samples.map((sample) => {
       const isLoading = loadingSampleId === sample.id;
@@ -12,17 +15,17 @@ const SampleGrid = ({ samples, busy, loadingSampleId, onSelectSample }) => (
             className="network-chooser__sample-button"
             onClick={() => onSelectSample(sample.id)}
             disabled={busy}
-            aria-label={`Load ${sample.name} sample network`}
+            aria-label={t('Load {name} sample network', { name: sample.name })}
           >
             <span className="network-chooser__sample-name">
-              {isLoading ? `Loading ${sample.name}…` : sample.name}
+              {isLoading ? t('Loading {name}…', { name: sample.name }) : sample.name}
             </span>
             <span className="network-chooser__sample-description">
-              {sample.description}
+              {t(sample.description)}
             </span>
             <span className="network-chooser__sample-stats">
-              <span>{sample.node_count.toLocaleString("en-US")} nodes</span>
-              <span>{sample.edge_count.toLocaleString("en-US")} edges</span>
+              <span>{t('{count} nodes', { count: sample.node_count.toLocaleString('en-US') })}</span>
+              <span>{t('{count} edges', { count: sample.edge_count.toLocaleString('en-US') })}</span>
             </span>
           </button>
           <a
@@ -30,15 +33,16 @@ const SampleGrid = ({ samples, busy, loadingSampleId, onSelectSample }) => (
             href={sample.source_url}
             target="_blank"
             rel="noreferrer"
-            aria-label={`Open the source for ${sample.name}`}
+            aria-label={t('Open the source for {name}', { name: sample.name })}
           >
-            Dataset source <ExternalLink size={12} aria-hidden />
+            {t('Dataset source')} <ExternalLink size={12} aria-hidden />
           </a>
         </article>
       );
     })}
   </div>
-);
+  );
+};
 
 // The evaluation's networks come first; everything else is folded away (ADR 0070).
 const NetworkDataChooser = ({
@@ -51,6 +55,7 @@ const NetworkDataChooser = ({
   onSelectSample,
   fileInputRef,
 }) => {
+  const t = useT();
   const experimentSamples = samples.filter(
     (sample) => sample.group === "experiment",
   );
@@ -67,9 +72,9 @@ const NetworkDataChooser = ({
           <Network size={24} />
         </div>
         <div>
-          <h2 id="network-chooser-title">Choose a network to explore</h2>
+          <h2 id="network-chooser-title">{t('Choose a network to explore')}</h2>
           <p>
-            Upload your own GraphML data, or start with a sample network.
+            {t('Upload your own GraphML data, or start with a sample network.')}
           </p>
         </div>
       </div>
@@ -90,16 +95,16 @@ const NetworkDataChooser = ({
         disabled={busy}
       >
         <Upload size={17} aria-hidden />
-        {busy && !loadingSampleId ? "Importing GraphML…" : "Upload GraphML"}
+        {busy && !loadingSampleId ? t('Importing GraphML…') : t('Upload GraphML')}
       </button>
 
       <div className="network-chooser__divider" aria-hidden>
-        <span>or try a sample</span>
+        <span>{t('or try a sample')}</span>
       </div>
 
       {catalogStatus === "loading" && (
         <p className="network-chooser__status" role="status">
-          Loading sample networks…
+          {t('Loading sample networks…')}
         </p>
       )}
 
@@ -108,7 +113,7 @@ const NetworkDataChooser = ({
           className="network-chooser__status network-chooser__status--error"
           role="alert"
         >
-          {catalogError || "Sample networks could not be loaded."}
+          {catalogError || t('Sample networks could not be loaded.')}
         </p>
       )}
 
@@ -118,7 +123,7 @@ const NetworkDataChooser = ({
 
       {moreSamples.length > 0 && experimentSamples.length > 0 && (
         <details className="network-chooser__more">
-          <summary>More samples ({moreSamples.length})</summary>
+          <summary>{t('More samples ({count})', { count: moreSamples.length })}</summary>
           <SampleGrid samples={moreSamples} {...gridProps} />
         </details>
       )}

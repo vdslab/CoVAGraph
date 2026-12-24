@@ -7,6 +7,7 @@ import {
 } from '../services/api';
 import { VERSION_IMAGE_WIDTH, captureGraph } from '../utils/graphImage';
 import { useNetworkStore } from './networkStore';
+import { translateMessage } from '../i18n';
 
 // Lets the canvas finish drawing what the latest reply sent before the picture.
 export const CAPTURE_DELAY_MS = 400;
@@ -90,7 +91,7 @@ export const useViewVersionStore = create((set, get) => ({
       if (data.visualization) useNetworkStore.getState().setNetworkData(data.visualization);
       await get().load(chatId);
     } catch (failure) {
-      set({ error: failure?.response?.data?.detail ?? 'Restore failed' });
+      set({ error: translateMessage(failure?.response?.data?.detail ?? 'Restore failed') });
     } finally {
       set({ restoring: null });
     }

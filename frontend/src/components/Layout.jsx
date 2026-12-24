@@ -3,8 +3,10 @@ import { Settings } from 'lucide-react';
 import Logo from './Logo';
 import { useAuthStore } from '../stores/authStore';
 import { useSettingsStore } from '../stores/settingsStore';
+import { useT } from '../i18n';
 
 const Layout = ({ children, fullScreen = false }) => {
+  const t = useT();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
@@ -83,7 +85,7 @@ const Layout = ({ children, fullScreen = false }) => {
                   transition: 'all 0.15s ease',
                 }}
               >
-                Home
+                {t('Home')}
               </Link>
               {user?.is_admin && (
                 <Link
@@ -103,7 +105,7 @@ const Layout = ({ children, fullScreen = false }) => {
                     textDecoration: 'none',
                   }}
                 >
-                  Admin
+                  {t('Admin')}
                 </Link>
               )}
             </nav>
@@ -115,7 +117,7 @@ const Layout = ({ children, fullScreen = false }) => {
             <>
               <Link
                 to="/settings"
-                title="Settings"
+                title={t('Settings')}
                 aria-current={location.pathname === '/settings' ? 'page' : undefined}
                 style={{
                   display: 'flex',
@@ -163,7 +165,7 @@ const Layout = ({ children, fullScreen = false }) => {
                   color: 'var(--md-sys-color-on-surface-variant)',
                 }}
               >
-                Logout
+                {t('Logout')}
               </button>
             </>
           ) : (
@@ -173,7 +175,7 @@ const Layout = ({ children, fullScreen = false }) => {
                 className="btn btn-ghost"
                 style={{ fontSize: '0.875rem', padding: '0.5rem 1rem' }}
               >
-                Sign in
+                {t('Sign in')}
               </Link>
               {import.meta.env.VITE_ALLOW_REGISTRATION !== 'false' && (
                 <Link
@@ -184,7 +186,7 @@ const Layout = ({ children, fullScreen = false }) => {
                     fontSize: '0.875rem',
                   }}
                 >
-                  Create account
+                  {t('Create account')}
                 </Link>
               )}
             </div>

@@ -8,6 +8,7 @@ import { useChatStore } from '../stores/chatStore';
 import { useNetworkStore } from '../stores/networkStore';
 import { answersByNumber } from '../utils/chatInteraction';
 import { requestedPresentation } from '../hooks/useChatRoute';
+import { setLanguage } from '../i18n';
 
 // ADR 0069: the same question and panel, written out as text.
 vi.mock('../services/api', async (importOriginal) => {
@@ -52,6 +53,9 @@ beforeEach(() => {
   useNetworkStore.mockImplementation((selector) => selector({ networkId: 1, setNetworkData: vi.fn() }));
   api.get.mockResolvedValue({ data: question });
 });
+
+// These cases read the Japanese screens.
+beforeEach(() => setLanguage('ja'));
 
 describe('text presentation', () => {
   it('lists the options in the card order, numbered, with no controls or previews', () => {

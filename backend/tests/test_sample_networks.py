@@ -113,6 +113,7 @@ async def test_select_sample_uses_the_upload_pipeline(async_client, db):
         graphml,
         "Zachary's Karate Club.graphml",
         saved_layout=None,
+        language="ja",
     )
 
 

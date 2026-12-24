@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useChatStore } from '../stores/chatStore';
 import { Plus, Edit2, MessageSquare } from 'lucide-react';
+import { getLocale, useT } from '../i18n';
 
 // `showHeader={false}` where the page already titles the list and offers
 // "New Analysis" (Home).
 const ChatList = ({ currentChatId, onClose, showHeader = true }) => {
+  const t = useT();
   const navigate = useNavigate();
   const fetchChats = useChatStore((state) => state.fetchChats);
   const chatPresentation = useChatStore((state) => state.chatPresentation);
@@ -87,7 +89,7 @@ const ChatList = ({ currentChatId, onClose, showHeader = true }) => {
           textAlign: 'center',
         }}
       >
-        Loading analyses...
+        {t('Loading analyses...')}
       </div>
     );
   }
@@ -119,7 +121,7 @@ const ChatList = ({ currentChatId, onClose, showHeader = true }) => {
               color: 'var(--md-sys-color-on-surface)',
             }}
           >
-            Your Chats
+            {t('Your Chats')}
           </h3>
           <button
             onClick={handleNewChat}
@@ -131,7 +133,7 @@ const ChatList = ({ currentChatId, onClose, showHeader = true }) => {
             }}
           >
             <Plus size={13} strokeWidth={2.5} />
-            <span>New</span>
+            <span>{t('New')}</span>
           </button>
         </div>
       )}
@@ -145,7 +147,7 @@ const ChatList = ({ currentChatId, onClose, showHeader = true }) => {
               fontSize: '0.875rem',
             }}
           >
-            No chats yet. Start a new analysis!
+            {t('No chats yet. Start a new analysis!')}
           </div>
         ) : (
           <ul
@@ -240,7 +242,7 @@ const ChatList = ({ currentChatId, onClose, showHeader = true }) => {
                               marginTop: '2px',
                             }}
                           >
-                            {new Date(chat.updated_at).toLocaleDateString()}
+                            {new Date(chat.updated_at).toLocaleDateString(getLocale())}
                           </div>
                         </div>
                         <button
@@ -258,8 +260,8 @@ const ChatList = ({ currentChatId, onClose, showHeader = true }) => {
                             alignItems: 'center',
                             borderRadius: 'var(--md-sys-shape-xs)',
                           }}
-                          title="Rename chat"
-                          aria-label="Rename chat"
+                          title={t('Rename chat')}
+                          aria-label={t('Rename chat')}
                         >
                           <Edit2 size={13} />
                         </button>

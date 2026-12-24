@@ -1,6 +1,7 @@
 import { Brain } from 'lucide-react';
 import Disclosure from './Disclosure';
 import ToolCall from './ToolCall';
+import { useStrings, useT } from '../../i18n';
 
 const durationMs = (execution) => {
   if (!execution.started_at || !execution.completed_at) return 0;
@@ -39,8 +40,9 @@ const TEXT = {
  *
  * items: [{ kind: 'tool', execution } | { kind: 'thought', block }]
  */
-const ToolActivity = ({ items, live = false, japanese = false }) => {
-  const text = TEXT[japanese ? 'ja' : 'en'];
+const ToolActivity = ({ items, live = false }) => {
+  const t = useT();
+  const text = useStrings(TEXT);
   const tools = items.filter((item) => item.kind === 'tool').map((item) => item.execution);
   const failed = tools.filter((e) => e.status === 'failed').length;
   const inFlight = tools.find((e) => e.status === 'running');
@@ -77,7 +79,7 @@ const ToolActivity = ({ items, live = false, japanese = false }) => {
             ) : (
               <Disclosure
                 icon={<Brain size={13} aria-hidden />}
-                label="Thinking"
+                label={t('Thinking')}
                 tone="thought"
                 forceOpen={!item.block.complete}
               >

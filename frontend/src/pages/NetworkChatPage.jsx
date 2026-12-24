@@ -18,12 +18,14 @@ import ChatListDrawer from '../components/workspace/ChatListDrawer';
 import ConnectionBanner from '../components/workspace/ConnectionBanner';
 import GraphToolbar from '../components/workspace/GraphToolbar';
 import ResizeHandle from '../components/workspace/ResizeHandle';
+import { useT } from '../i18n';
 
 /**
  * The workspace for one chat: graph on the left, conversation on the right.
  * On narrow screens the two are tabs (data-mobile-panel).
  */
 const NetworkChatPage = () => {
+  const t = useT();
   const { id: routeId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -87,9 +89,9 @@ const NetworkChatPage = () => {
     <div className="network-workspace" data-mobile-panel={mobilePanel}>
       {sseError && <ConnectionBanner message={sseError} />}
 
-      <div className="workspace-tabs" aria-label="Workspace panels">
-        <button type="button" aria-pressed={mobilePanel === 'graph'} onClick={() => setMobilePanel('graph')}>Network</button>
-        <button type="button" aria-pressed={mobilePanel === 'chat'} onClick={() => setMobilePanel('chat')}>Chat</button>
+      <div className="workspace-tabs" aria-label={t('Workspace panels')}>
+        <button type="button" aria-pressed={mobilePanel === 'graph'} onClick={() => setMobilePanel('graph')}>{t('Network')}</button>
+        <button type="button" aria-pressed={mobilePanel === 'chat'} onClick={() => setMobilePanel('chat')}>{t('Chat')}</button>
       </div>
 
       <div ref={splitRef} className="workspace-split">

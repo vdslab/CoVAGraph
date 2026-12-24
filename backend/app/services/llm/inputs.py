@@ -12,6 +12,7 @@ from app.core.database import for_update
 from app.core.timeutil import as_utc
 from common import models
 
+from . import language
 from .numbers import is_valid_number
 from .tuning import latest_confirmed
 
@@ -248,10 +249,6 @@ def _is_single_option_select(field) -> bool:
     )
 
 
-def _has_japanese(text: str) -> bool:
-    return any("\u3040" <= c <= "\u30ff" or "\u4e00" <= c <= "\u9fff" for c in text)
-
-
 def _merge_single_option_selects(fields: list, question: str):
     """One select holding every field's option, or None with fewer than two."""
     options = []
@@ -272,7 +269,7 @@ def _merge_single_option_selects(fields: list, question: str):
     return {
         "id": field_id,
         "kind": "select",
-        "label": "分析目的" if _has_japanese(question) else "Analysis goal",
+        "label": "分析目的" if language.has_japanese(question) else "Analysis goal",
         "options": options,
         "allow_other": any(f.get("allow_other", True) is not False for f in fields),
     }

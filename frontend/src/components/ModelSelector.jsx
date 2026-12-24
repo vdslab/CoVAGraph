@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { useChatStore } from '../stores/chatStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { defaultModelLabel } from '../utils/llmModels';
+import { useT } from '../i18n';
 
 const DEFAULT_VALUE = 'default';
 const encodeValue = (provider, model) => `${provider}::${model}`;
 
 const ModelSelector = () => {
+  const t = useT();
   const chatId = useChatStore((state) => state.chatId);
   const chatProvider = useChatStore((state) => state.chatProvider);
   const chatModel = useChatStore((state) => state.chatModel);
@@ -50,7 +52,7 @@ const ModelSelector = () => {
       onFocus={() => fetchLlmProviders().catch(() => {})}
       onChange={handleChange}
       disabled={isSaving}
-      title="LLM provider/model used for this chat. Default follows your settings."
+      title={t('LLM provider/model used for this chat. Default follows your settings.')}
       style={{
         padding: '0.3125rem 0.75rem',
         borderRadius: 'var(--md-sys-shape-full)',
@@ -71,7 +73,7 @@ const ModelSelector = () => {
       <option value={DEFAULT_VALUE}>{defaultLabel}</option>
       {value !== DEFAULT_VALUE && !llmProviders.some((p) => p.id === chatProvider
         && p.models.some((m) => m.id === chatModel)) && (
-        <option disabled value={value}>{chatModel} unavailable — choose another</option>
+        <option disabled value={value}>{t('{model} unavailable — choose another', { model: chatModel })}</option>
       )}
       {llmProviders.map((provider) => (
         <optgroup key={provider.id} label={provider.label}>

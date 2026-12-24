@@ -17,11 +17,15 @@ import * as api from '../services/api';
 import { captureGraph } from '../utils/graphImage';
 import { useViewVersionStore } from '../stores/viewVersionStore';
 import ViewThumbnail from '../components/chat/ViewThumbnail';
+import { setLanguage } from '../i18n';
 
 const versions = (hasImage) => [
   { number: 1, has_image: true },
   { number: 2, has_image: hasImage },
 ];
+
+// These cases read the Japanese screens.
+beforeEach(() => setLanguage('ja'));
 
 describe('version pictures (ADR 0064)', () => {
   beforeEach(() => {

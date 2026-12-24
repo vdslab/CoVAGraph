@@ -31,6 +31,7 @@ from .usage import (
     UserUsageReport,
 )
 from .user import (
+    AdminUserUpdate,
     PasswordChange,
     Token,
     User,

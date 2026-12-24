@@ -11,6 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.core import database
 from app.core.logging import get_logger
+from app.core.ui_text import say
 from app.services import llm as llm_service
 from app.services import network_service
 from app.services.llm import context as llm_context
@@ -29,11 +30,13 @@ class _StepLog:
     labelling these as the agent's thoughts is simply untrue.
     """
 
-    def __init__(self, queue: Any):
+    def __init__(self, queue: Any, language: str):
         self.queue = queue
+        self.language = language
         self.labels: list[str] = []
 
     async def start(self, label: str) -> None:
+        label = say(self.language, label)
         self.labels.append(label)
         await emitters.emit_progress(self.queue, label, status="running")
 
@@ -42,7 +45,7 @@ class _StepLog:
 
     @property
     def current(self) -> str:
-        return self.labels[-1] if self.labels else "Upload"
+        return self.labels[-1] if self.labels else say(self.language, "Upload")
 
 
 def _name_network_after_file(network_id: int, filename: Optional[str]) -> None:
@@ -78,22 +81,29 @@ def _name_network_after_file(network_id: int, filename: Optional[str]) -> None:
         db.close()
 
 
-def _success_content(steps: list[str], overview_title: str, overview: str) -> str:
+def _success_content(
+    language: str, steps: list[str], overview_title: str, overview: str
+) -> str:
     """The step log, the success line, and the data overview folded behind its title.
 
     Folded so the contents are available before the first message without
     filling the panel.
     """
-    parts = [markup.steps_block(steps), SUCCESS_TEXT]
+    parts = [markup.steps_block(steps), say(language, SUCCESS_TEXT)]
     if overview:
         parts.append(markup.collapsible(overview_title, overview))
     return "\n\n".join(part for part in parts if part)
 
 
-def _failure_content(steps: list[str], failed_step: str, error: Exception) -> str:
+def _failure_content(steps: _StepLog, error: Exception) -> str:
     parts = (
-        markup.steps_block(steps),
-        f'The upload failed during "{failed_step}": {error}',
+        markup.steps_block(steps.labels),
+        say(
+            steps.language,
+            'The upload failed during "{step}": {error}',
+            step=steps.current,
+            error=error,
+        ),
     )
     return "\n\n".join(part for part in parts if part)
 
@@ -150,17 +160,19 @@ async def handle_upload_background(
     graphml_data: str,
     filename: Optional[str] = None,
     saved_layout: Optional[dict] = None,
+    language: str = "en",
 ) -> None:
     """Import the file, lay it out, draw it, and describe it, reporting each step.
 
     `saved_layout` is a bundled sample's display snapshot (ADR 0070): it is
-    restored in place of computing the initial layout.
+    restored in place of computing the initial layout. `language` is that of the
+    uploader's account: the steps and overview are stored in it (ADR 0085).
     """
     logger.info(
         f"Background upload started for chat_id={chat_id}, network_id={network_id}"
     )
     queue = await llm_service.get_event_queue(chat_id)
-    steps = _StepLog(queue)
+    steps = _StepLog(queue, language)
 
     try:
         await steps.start("Importing GraphML data")
@@ -190,7 +202,7 @@ async def handle_upload_background(
         # contains before sending their first message.
         await steps.start("Inspecting uploaded data")
         overview_title, overview = await llm_context.build_data_overview(
-            final_network_id, layout_name=layout_name
+            final_network_id, layout_name=layout_name, language=language
         )
         await steps.finish()
 
@@ -201,7 +213,7 @@ async def handle_upload_background(
             final_network_id,
             vis_data,
             filename,
-            _success_content(steps.labels, overview_title, overview),
+            _success_content(language, steps.labels, overview_title, overview),
         )
         await emitters.emit_render_update(queue, vis_data)
     except Exception as e:
@@ -220,7 +232,7 @@ async def _report_upload_failure(
     ends it instead.
     """
     logger.exception(f"Error in upload background task: {error}")
-    content = _failure_content(steps.labels, steps.current, error)
+    content = _failure_content(steps, error)
 
     db = database.SessionLocal()
     try:

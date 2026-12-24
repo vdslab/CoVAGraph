@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 export const formatValue = (value) =>
   typeof value === 'number'
     ? Number(value.toPrecision(4)).toLocaleString(undefined, {
@@ -8,8 +10,8 @@ export const formatValue = (value) =>
 // ADR 0029: a numeric mapping may be log- or rank-scaled, and values beyond an
 // explicit range are drawn like its ends.
 export const scaleNote = (mapping) => (
-  mapping.transform === 'log' ? ' (log scale)'
-    : mapping.transform === 'rank' ? ' (by rank)' : ''
+  mapping.transform === 'log' ? t(' (log scale)')
+    : mapping.transform === 'rank' ? t(' (by rank)') : ''
 );
 export const lowEnd = (mapping, value) =>
   `${mapping.value_min != null ? '≤ ' : ''}${formatValue(value)}`;
@@ -35,8 +37,18 @@ export const sizeRange = (mapping) =>
     : null;
 
 export const filterCounts = (filter) =>
-  `${filter.nodes_passing} of ${filter.nodes_total} nodes · ${filter.edges_passing} of ${filter.edges_total} edges`;
+  t('{nodes} of {allNodes} nodes · {edges} of {allEdges} edges', {
+    nodes: filter.nodes_passing,
+    allNodes: filter.nodes_total,
+    edges: filter.edges_passing,
+    allEdges: filter.edges_total,
+  });
+
+const ISOLATED = {
+  hide: '{count} nodes left without edges (hidden)',
+  dim: '{count} nodes left without edges (dimmed)',
+};
 
 export const isolatedNodes = (filter) => filter.isolated_nodes > 0
-  ? `${filter.isolated_nodes} nodes left without edges${{ hide: ' (hidden)', dim: ' (dimmed)' }[filter.isolated] ?? ''}`
+  ? t(ISOLATED[filter.isolated] ?? '{count} nodes left without edges', { count: filter.isolated_nodes })
   : null;

@@ -3,8 +3,9 @@ import clsx from 'clsx';
 import { getInputRequest } from '../../services/api';
 import { useChatStore } from '../../stores/chatStore';
 import { useLiveInteraction } from '../../hooks/useLiveInteraction';
-import { answerContent, formatAnswer, stringsFor } from './inputRequestStrings';
+import { STRINGS, answerContent, formatAnswer } from './inputRequestStrings';
 import LayoutPreview from './LayoutPreview';
+import { useStrings } from '../../i18n';
 
 /** A persisted question. Server state, never initial UI values, proves submission. */
 export default function InputRequest({ request }) {
@@ -12,7 +13,7 @@ export default function InputRequest({ request }) {
   const isLoading = useChatStore((state) => state.isLoading);
   const sendMessage = useChatStore((state) => state.sendMessage);
   const [current, setCurrent] = useState(request);
-  const text = stringsFor(current);
+  const text = useStrings(STRINGS);
   const { verified, error, setError } = useLiveInteraction(
     () => getInputRequest(request.chat_id, request.id), setCurrent, `${request.chat_id}:${request.id}`,
   );

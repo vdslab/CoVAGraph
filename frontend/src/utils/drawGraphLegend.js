@@ -1,6 +1,7 @@
 import {
   colorGradient, describeRule, filterCounts, highEnd, isolatedNodes, lowEnd, scaleNote, sizeRange,
 } from './graphLegend';
+import { t } from '../i18n';
 
 const WIDTH = 800;
 const PADDING = 20;
@@ -55,8 +56,8 @@ export function prepareGraphLegend(context, legend, width) {
   };
 
   if (color?.type?.toLowerCase() === 'categorical') {
-    heading(`Color: ${color.attribute}`);
-    if (color.palette) row(`Palette: ${color.palette}`);
+    heading(t('Color: {name}', { name: color.attribute }));
+    if (color.palette) row(t('Palette: {name}', { name: color.palette }));
     const entries = Object.entries(color.mapping ?? {});
     const column = (WIDTH - 2 * PADDING) / 3;
     for (let start = 0; start < entries.length; start += 3) {
@@ -76,7 +77,7 @@ export function prepareGraphLegend(context, legend, width) {
   }
 
   if (color?.type?.toLowerCase() === 'linear') {
-    heading(`Color: ${color.attribute}${scaleNote(color)}`);
+    heading(`${t('Color: {name}', { name: color.attribute })}${scaleNote(color)}`);
     const top = y;
     commands.push((target) => {
       const gradient = target.createLinearGradient(PADDING, 0, PADDING + 240, 0);
@@ -90,13 +91,13 @@ export function prepareGraphLegend(context, legend, width) {
   }
 
   if (size) {
-    heading(`Size: ${size.attribute}${scaleNote(size)}`);
+    heading(`${t('Size: {name}', { name: size.attribute })}${scaleNote(size)}`);
     const range = sizeRange(size);
     if (range) row(range);
   }
 
   if (filter) {
-    heading(`Filter (${filter.mode === 'hide' ? 'hidden' : 'dimmed'})`);
+    heading(t(filter.mode === 'hide' ? 'Filter (hidden)' : 'Filter (dimmed)'));
     for (const rule of [filter.node, filter.edge].filter(Boolean)) row(describeRule(rule));
     row(filterCounts(filter));
     const isolated = isolatedNodes(filter);
@@ -104,7 +105,7 @@ export function prepareGraphLegend(context, legend, width) {
   }
 
   if (layout) {
-    heading('Layout');
+    heading(t('Layout'));
     row(layout);
   }
   if (!commands.length) return null;

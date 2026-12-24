@@ -5,6 +5,7 @@ import { useChatStore } from '../stores/chatStore';
 import { useNetworkStore } from '../stores/networkStore';
 import { useViewVersionStore } from '../stores/viewVersionStore';
 import { studyFormUrl } from '../utils/studyForm';
+import { setLanguage } from '../i18n';
 
 // ADR 0072: what a study deployment adds to the chat, and what it hides.
 vi.mock('../stores/chatStore');
@@ -42,13 +43,16 @@ const renderChat = (chatPresentation) => {
 beforeEach(() => vi.clearAllMocks());
 afterEach(() => vi.unstubAllEnvs());
 
+// These cases read the Japanese screens.
+beforeEach(() => setLanguage('ja'));
+
 describe.each(['ui', 'text'])('study record in %s mode', (mode) => {
   it('changes nothing while VITE_STUDY_FORM_URL is unset', () => {
     vi.stubEnv('VITE_STUDY_FORM_URL', '');
     renderChat(mode);
     expect(screen.queryByText(/チャットID/)).toBeNull();
     expect(screen.queryByText('回答フォームを開く')).toBeNull();
-    expect(screen.getByRole('group', { name: 'Quick actions' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: '次の操作の候補' })).toBeInTheDocument();
     expect(screen.getByText('この表示に戻す')).toBeInTheDocument();
   });
 
@@ -60,7 +64,7 @@ describe.each(['ui', 'text'])('study record in %s mode', (mode) => {
     expect(link).toHaveAttribute('href', FORM.replace('{chat_id}', '392'));
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-    expect(screen.queryByRole('group', { name: 'Quick actions' })).toBeNull();
+    expect(screen.queryByRole('group', { name: '次の操作の候補' })).toBeNull();
     expect(screen.queryByText('この表示に戻す')).toBeNull();
   });
 });

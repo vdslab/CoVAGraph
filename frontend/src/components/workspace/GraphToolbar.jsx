@@ -3,6 +3,7 @@ import { Download, Image as ImageIcon, Menu, Tag } from 'lucide-react';
 import { useNetworkStore } from '../../stores/networkStore';
 import { useChatStore } from '../../stores/chatStore';
 import { IMAGE_FORMATS, captureGraph, downloadBlob, extensionOf } from '../../utils/graphImage';
+import { useT } from '../../i18n';
 
 const PILL = {
   padding: '6px 12px',
@@ -20,6 +21,7 @@ const stamp = (now = new Date()) => {
 
 /** Download the whole drawing as PNG or WebP (ADR 0064). */
 const ImageDownload = ({ chatId }) => {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const ref = useRef(null);
@@ -53,13 +55,13 @@ const ImageDownload = ({ chatId }) => {
         onClick={() => setOpen((v) => !v)}
         disabled={busy}
         className="btn btn-ghost"
-        title="Download the drawing as an image"
+        title={t('Download the drawing as an image')}
         aria-haspopup="menu"
         aria-expanded={open}
         style={{ ...PILL, color: 'var(--md-sys-color-on-surface-variant)', border: 'none' }}
       >
         <ImageIcon size={14} />
-        <span>{busy ? 'Saving…' : 'Image'}</span>
+        <span>{busy ? t('Saving…') : t('Image')}</span>
       </button>
       {open && (
         <div
@@ -101,6 +103,7 @@ const ImageDownload = ({ chatId }) => {
  * download the displayed network and save the drawing as an image.
  */
 const GraphToolbar = ({ chatId, hasNetwork, showChatListButton, onOpenChatList, showLabels, onToggleLabels }) => {
+  const t = useT();
   const exportNetworkAsGraphML = useChatStore((state) => state.exportNetworkAsGraphML);
   const [isExporting, setIsExporting] = useState(false);
 
@@ -122,14 +125,17 @@ const GraphToolbar = ({ chatId, hasNetwork, showChatListButton, onOpenChatList, 
         position: 'absolute',
         top: 14,
         left: 14,
+        maxWidth: 'calc(100% - 28px)',
         zIndex: 10,
         display: 'flex',
+        flexWrap: 'wrap',
+        whiteSpace: 'nowrap',
         alignItems: 'center',
         gap: '6px',
         padding: '4px 6px',
         backgroundColor: 'rgba(255, 255, 255, 0.92)',
         backdropFilter: 'blur(16px)',
-        borderRadius: 'var(--md-sys-shape-full)',
+        borderRadius: 22,
         border: '1px solid var(--md-sys-color-outline-subtle)',
         boxShadow: 'var(--md-sys-elevation-2)',
       }}
@@ -141,7 +147,7 @@ const GraphToolbar = ({ chatId, hasNetwork, showChatListButton, onOpenChatList, 
           style={{ ...PILL, color: 'var(--md-sys-color-on-surface)' }}
         >
           <Menu size={15} />
-          <span>Chats</span>
+          <span>{t('Chats')}</span>
         </button>
       )}
 
@@ -162,7 +168,7 @@ const GraphToolbar = ({ chatId, hasNetwork, showChatListButton, onOpenChatList, 
           }}
         >
           <Tag size={14} />
-          <span>Labels</span>
+          <span>{t('Labels')}</span>
         </button>
       )}
 
@@ -172,11 +178,11 @@ const GraphToolbar = ({ chatId, hasNetwork, showChatListButton, onOpenChatList, 
           onClick={handleExport}
           disabled={isExporting}
           className="btn btn-ghost"
-          title="Download the displayed network as GraphML"
+          title={t('Download the displayed network as GraphML')}
           style={{ ...PILL, color: 'var(--md-sys-color-on-surface-variant)', border: 'none' }}
         >
           <Download size={14} />
-          <span>{isExporting ? 'Exporting…' : 'Export'}</span>
+          <span>{isExporting ? t('Exporting…') : t('Export')}</span>
         </button>
       )}
 

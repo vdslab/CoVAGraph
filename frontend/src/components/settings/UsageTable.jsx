@@ -1,11 +1,14 @@
 import { formatTotalCost } from '../../utils/usageFormat';
+import { useT } from '../../i18n';
 
-const UsageTable = ({ caption, rows, nameOf }) => (
+const UsageTable = ({ caption, rows, nameOf }) => {
+  const t = useT();
+  return (
   <div className="usage-table-wrap">
   <table className="usage-table">
     <caption>{caption}</caption>
     <thead>
-      <tr><th>Name</th><th>Input</th><th>Cached</th><th>Output</th><th>Reasoning</th><th>Requests</th><th>Est. cost</th></tr>
+      <tr><th>{t('Name')}</th><th>{t('Input')}</th><th>{t('Cached')}</th><th>{t('Output')}</th><th>{t('Reasoning')}</th><th>{t('Requests')}</th><th>{t('Est. cost')}</th></tr>
     </thead>
     <tbody>
       {rows.map((row) => (
@@ -22,6 +25,7 @@ const UsageTable = ({ caption, rows, nameOf }) => (
     </tbody>
   </table>
   </div>
-);
+  );
+};
 
 export default UsageTable;

@@ -4,6 +4,7 @@ import {
   getUserSettings,
   updateUserSettings,
 } from '../services/api';
+import { useAuthStore } from './authStore';
 
 // The signed-in user's settings (ADR 0026). defaultProvider/defaultModel are
 // what an unpinned chat runs on; null means the server default.
@@ -32,6 +33,12 @@ export const useSettingsStore = create((set, get) => ({
     });
     set({ settings: res.data, status: 'success' });
     return res.data;
+  },
+
+  setLanguage: async (language) => {
+    const res = await updateUserSettings({ language });
+    set({ settings: res.data, status: 'success' });
+    useAuthStore.getState().setUserLanguage(res.data.language);
   },
 
   // The backend signs out every other session and re-issues this one's cookie.

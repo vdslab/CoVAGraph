@@ -5,15 +5,18 @@ import { MARK_KINDS, MIN_MARKS } from '../../utils/railMarks';
 import { viewVersionImageUrl } from '../../services/api';
 import { useViewVersionStore } from '../../stores/viewVersionStore';
 import ViewThumbnail from './ViewThumbnail';
+import { useStrings } from '../../i18n';
 
 const TEXT = {
   ja: {
     request: 'あなたの依頼', question: '質問と回答', view: '表示の変化',
     answer: '回答', unanswered: '未回答', version: (n) => `表示 v${n}`, filter: '目印の種類',
+    rail: '会話の目印',
   },
   en: {
     request: 'Your requests', question: 'Questions', view: 'Display changes',
     answer: 'Answer', unanswered: 'Not answered', version: (n) => `View v${n}`, filter: 'Mark types',
+    rail: 'Conversation marks',
   },
 };
 
@@ -29,8 +32,8 @@ const elementOf = (scroller, key) => scroller?.querySelector(`[data-rail-key="${
  * message is; hovering shows what it was, clicking scrolls there. Restoring
  * a display is left to the button under the reply, never the rail.
  */
-export default function ConversationRail({ marks, scrollRef, japanese }) {
-  const text = TEXT[japanese ? 'ja' : 'en'];
+export default function ConversationRail({ marks, scrollRef }) {
+  const text = useStrings(TEXT);
   const [positions, setPositions] = useState({});
   const [hidden, setHidden] = useState(() => new Set());
   const [hovered, setHovered] = useState(null);
@@ -77,7 +80,7 @@ export default function ConversationRail({ marks, scrollRef, japanese }) {
   const shown = marks.filter((mark) => !hidden.has(mark.kind));
 
   return (
-    <nav className="conversation-rail" aria-label={japanese ? '会話の目印' : 'Conversation marks'}>
+    <nav className="conversation-rail" aria-label={text.rail}>
       <button type="button" className={clsx('conversation-rail__filter', hidden.size && 'is-active')}
         title={text.filter} aria-expanded={filterOpen} onClick={() => setFilterOpen((open) => !open)}>
         <SlidersHorizontal size={10} aria-hidden />
@@ -116,7 +119,7 @@ export default function ConversationRail({ marks, scrollRef, japanese }) {
             <>
               <ViewThumbnail thumbnail={thumbnails[hovered.version.number]?.thumbnail}
                 image={hovered.version.has_image ? viewVersionImageUrl(chatId, hovered.version.number) : null}
-                label={text.version(hovered.version.number)} japanese={japanese} />
+                label={text.version(hovered.version.number)} />
               <div className="conversation-rail__popup-meta">
                 {text.version(hovered.version.number)}
                 {hovered.version.layout && ` · ${hovered.version.layout}`}

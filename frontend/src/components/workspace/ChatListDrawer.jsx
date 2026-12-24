@@ -1,8 +1,11 @@
 import { X } from 'lucide-react';
 import ChatList from '../ChatList';
+import { useT } from '../../i18n';
 
 /** The chat list as a drawer at the left edge of the workspace. */
-const ChatListDrawer = ({ currentChatId, onClose }) => (
+const ChatListDrawer = ({ currentChatId, onClose }) => {
+  const t = useT();
+  return (
   <div
     className="fade-in workspace-drawer"
     style={{
@@ -31,7 +34,7 @@ const ChatListDrawer = ({ currentChatId, onClose }) => (
           color: 'var(--md-sys-color-on-surface)',
         }}
       >
-        Workspaces
+        {t('Workspaces')}
       </span>
       <button
         onClick={onClose}
@@ -45,13 +48,14 @@ const ChatListDrawer = ({ currentChatId, onClose }) => (
           alignItems: 'center',
           justifyContent: 'center',
         }}
-        aria-label="Close chat list"
+        aria-label={t('Close chat list')}
       >
         <X size={16} />
       </button>
     </div>
     <ChatList currentChatId={currentChatId} onClose={onClose} />
   </div>
-);
+  );
+};
 
 export default ChatListDrawer;

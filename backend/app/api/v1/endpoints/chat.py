@@ -244,6 +244,7 @@ async def upload_network(
         chat.network_id,
         graphml_data,
         file.filename,
+        language=current_user.language,
     )
 
     return {"status": "accepted"}
@@ -270,6 +271,7 @@ async def load_sample_network(
         sample_networks.load_graphml(sample),
         sample.upload_filename,
         saved_layout=sample_networks.load_saved_layout(sample),
+        language=current_user.language,
     )
 
     return {"status": "accepted"}

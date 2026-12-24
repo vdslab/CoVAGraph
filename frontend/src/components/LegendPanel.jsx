@@ -4,6 +4,7 @@ import {
   scaleNote, sizeRange,
 } from '../utils/graphLegend';
 import './LegendPanel.css';
+import { useT } from '../i18n';
 
 const swatchStyle = {
   display: 'inline-block',
@@ -51,6 +52,7 @@ const percent = (value) => typeof value === 'number'
   ? `${Math.round(value * 100)}%` : '—';
 
 const LegendPanel = () => {
+  const t = useT();
   const legend = useNetworkStore((state) => state.legend);
   const quality = useNetworkStore((state) => state.layoutQuality);
 
@@ -83,15 +85,15 @@ const LegendPanel = () => {
         fontFamily: 'inherit',
       }}
     >
-      <summary>Legend</summary>
+      <summary>{t('Legend')}</summary>
       {nodeColor &&
         nodeColor.type?.toLowerCase() === 'categorical' &&
         nodeColor.mapping && (
           <div style={sectionStyle}>
-            <div style={sectionTitleStyle}>Color: {nodeColor.attribute}</div>
+            <div style={sectionTitleStyle}>{t('Color: {name}', { name: nodeColor.attribute })}</div>
             {nodeColor.palette && (
               <div style={{ ...rowStyle, fontSize: '0.6875rem', color: 'var(--md-sys-color-outline)' }}>
-                Palette: {nodeColor.palette}
+                {t('Palette: {name}', { name: nodeColor.palette })}
               </div>
             )}
             {Object.entries(nodeColor.mapping).map(([category, color]) => (
@@ -107,7 +109,7 @@ const LegendPanel = () => {
 
       {nodeColor && nodeColor.type?.toLowerCase() === 'linear' && (
         <div style={sectionStyle}>
-          <div style={sectionTitleStyle}>Color: {nodeColor.attribute}{scaleNote(nodeColor)}</div>
+          <div style={sectionTitleStyle}>{t('Color: {name}', { name: nodeColor.attribute })}{scaleNote(nodeColor)}</div>
           <div
             style={{
               height: '10px',
@@ -134,7 +136,7 @@ const LegendPanel = () => {
 
       {nodeSize && (
         <div style={sectionStyle}>
-          <div style={sectionTitleStyle}>Size: {nodeSize.attribute}{scaleNote(nodeSize)}</div>
+          <div style={sectionTitleStyle}>{t('Size: {name}', { name: nodeSize.attribute })}{scaleNote(nodeSize)}</div>
           {sizeRange(nodeSize) && (
             <div style={rowStyle}>
               <span style={{ fontFamily: 'var(--font-family-code)', fontSize: '0.75rem' }}>
@@ -146,8 +148,8 @@ const LegendPanel = () => {
       )}
 
       {filter && (
-        <div style={sectionStyle} aria-label="Filter">
-          <div style={sectionTitleStyle}>Filter ({filter.mode === 'hide' ? 'hidden' : 'dimmed'})</div>
+        <div style={sectionStyle} aria-label={t('Filter')}>
+          <div style={sectionTitleStyle}>{t(filter.mode === 'hide' ? 'Filter (hidden)' : 'Filter (dimmed)')}</div>
           {[filter.node, filter.edge].filter(Boolean).map((rule) => (
             <div key={rule.attribute} style={rowStyle}>
               <span style={{ fontFamily: 'var(--font-family-code)' }}>{describeRule(rule)}</span>
@@ -166,7 +168,7 @@ const LegendPanel = () => {
 
       {layout && (
         <div>
-          <div style={sectionTitleStyle}>Layout</div>
+          <div style={sectionTitleStyle}>{t('Layout')}</div>
           <div
             style={{
               ...rowStyle,
@@ -183,31 +185,31 @@ const LegendPanel = () => {
             <>
               <div style={{ ...rowStyle, marginTop: '6px' }}>
                 {quality.issues?.length
-                  ? issueLabels[quality.issues[0]] || 'Check the layout details'
-                  : 'No major readability issues detected'}
+                  ? t(issueLabels[quality.issues[0]] || 'Check the layout details')
+                  : t('No major readability issues detected')}
               </div>
-              <details className="layout-quality" aria-label="Layout readability details">
-                <summary>Readability details</summary>
+              <details className="layout-quality" aria-label={t('Layout readability details')}>
+                <summary>{t('Readability details')}</summary>
                 {quality.issues?.length > 1 && (
                   <ul>
                     {quality.issues.slice(1).map((issue) => (
-                      <li key={issue}>{issueLabels[issue] || issue}</li>
+                      <li key={issue}>{t(issueLabels[issue] || issue)}</li>
                     ))}
                   </ul>
                 )}
                 <dl>
-                  <dt>Nodes overlapping</dt><dd>{percent(quality.node_overlap)}</dd>
-                  <dt>Edge crossings</dt>
-                  <dd>{formatValue(quality.crossings)}{quality.crossings_sampled ? ' (estimated)' : ''}</dd>
+                  <dt>{t('Nodes overlapping')}</dt><dd>{percent(quality.node_overlap)}</dd>
+                  <dt>{t('Edge crossings')}</dt>
+                  <dd>{formatValue(quality.crossings)}{quality.crossings_sampled ? t(' (estimated)') : ''}</dd>
                   {quality.core_extent != null && (
-                    <><dt>Central area used</dt><dd>{percent(quality.core_extent)}</dd></>
+                    <><dt>{t('Central area used')}</dt><dd>{percent(quality.core_extent)}</dd></>
                   )}
                   {quality.edge_length_cv != null && (
-                    <><dt>Edge length variation</dt><dd>{formatValue(quality.edge_length_cv)}</dd></>
+                    <><dt>{t('Edge length variation')}</dt><dd>{formatValue(quality.edge_length_cv)}</dd></>
                   )}
-                  <dt>Shape stretch</dt><dd>{formatValue(quality.aspect)}×</dd>
+                  <dt>{t('Shape stretch')}</dt><dd>{formatValue(quality.aspect)}×</dd>
                 </dl>
-                <p>Use these measures to compare layouts of this network.</p>
+                <p>{t('Use these measures to compare layouts of this network.')}</p>
               </details>
             </>
           )}

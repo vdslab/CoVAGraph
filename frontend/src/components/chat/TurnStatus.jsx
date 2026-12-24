@@ -1,5 +1,6 @@
 import { Loader2, Check, Brain, Wrench } from 'lucide-react';
 import Disclosure from './Disclosure';
+import { useT } from '../../i18n';
 
 /**
  * What the agent is doing right now.
@@ -11,6 +12,7 @@ import Disclosure from './Disclosure';
  * because it is the one the user is least often reading.
  */
 const TurnStatus = ({ isLoading, progressSteps, runningTool, thinkingMessage }) => {
+  const t = useT();
   const hasProgress = progressSteps && progressSteps.length > 0;
   if (!isLoading && !hasProgress && !runningTool && !thinkingMessage) return null;
 
@@ -18,7 +20,7 @@ const TurnStatus = ({ isLoading, progressSteps, runningTool, thinkingMessage }) 
     ? { icon: <Wrench size={13} aria-hidden />, label: runningTool.name, kind: 'tool' }
     : hasProgress
       ? { icon: null, label: progressSteps[progressSteps.length - 1].label }
-      : { icon: null, label: 'Working' };
+      : { icon: null, label: t('Working') };
 
   const done = hasProgress ? progressSteps.slice(0, -1) : [];
 
@@ -42,7 +44,7 @@ const TurnStatus = ({ isLoading, progressSteps, runningTool, thinkingMessage }) 
       {thinkingMessage && (
         <Disclosure
           icon={<Brain size={13} aria-hidden />}
-          label="Thinking"
+          label={t('Thinking')}
           tone="thought"
         >
           <pre className="thought__text">{thinkingMessage}</pre>

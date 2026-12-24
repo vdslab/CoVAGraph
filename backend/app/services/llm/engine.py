@@ -8,8 +8,9 @@ from typing import Any, AsyncIterator, Dict, List, Optional, Tuple
 from dotenv import load_dotenv
 
 from app.core.logging import get_logger
+from app.core.ui_text import say
 
-from . import emitters, hooks, inputs, local_tools, markup, mcp_client
+from . import emitters, hooks, inputs, language, local_tools, markup, mcp_client
 from .catalog import read_policy
 from .hooks.builtin.intent import missing_count_message, missing_group_count
 from .observations import truncate_tool_result
@@ -48,10 +49,14 @@ PREPARATION_TOOLS = frozenset({"skill_load", "tool_search"})
 # of a row of tool cards and no words (chat 280).
 BUDGET_EXHAUSTED_PROMPT = (
     "[System] This turn's tool budget is used up; tool calls are no longer "
-    "executed. Without calling any tool, write the closing reply to the user in "
-    "their language: what was done, what the results show, and what is left "
+    "executed. Without calling any tool, write the closing reply to the "
+    "user: what was done, what the results show, and what is left "
     "undone, with the next step the user can ask for."
 )
+
+
+def _language(turn_state: Dict[str, Any]) -> str:
+    return turn_state.get("language", "en")
 
 
 def _is_preparation_step(step_log: Dict[str, Any]) -> bool:
@@ -158,6 +163,7 @@ class CoVAGraphAgent:
         presentation_mode: str = "ui",
         answer_channel: Optional[str] = None,
         trace: Optional[TurnTrace] = None,
+        turn_language: str = "en",
     ) -> Tuple[str, List[Dict[str, Any]], UsageData]:
         """Run one agent turn: user input -> [thoughts/actions] -> final response.
 
@@ -181,6 +187,7 @@ class CoVAGraphAgent:
         turn_state["network_id"] = network_id
         turn_state["resumed_from_input"] = resumed_from_input
         turn_state["user_text"] = user_text
+        turn_state["language"] = turn_language
         # From the context fetch; read by inject_skill_suggestions (ADR 0034).
         turn_state["network_large"] = network_large
         # How the chat panel shows questions and tuning panels (ADR 0069). For
@@ -212,6 +219,8 @@ class CoVAGraphAgent:
         if context_summary:
             sections.append(context_summary)
         sections.extend(hook_blocks)
+        # Last, after the English and dataset text above (ADR 0085).
+        sections.append(language.directive(turn_language))
         self.system_instruction = "\n\n---\n\n".join(sections)
 
         if trace is None:
@@ -227,6 +236,7 @@ class CoVAGraphAgent:
             provider=self.provider_name,
             model=self.provider.model_name,
             user_text=user_text,
+            language=turn_language,
             resumed_from_input=resumed_from_input,
             presentation_mode=presentation_mode,
             answer_channel=answer_channel,
@@ -429,11 +439,14 @@ class CoVAGraphAgent:
                         "Continuation requested by "
                         f"{continuation.get('requested_by')}; regenerating"
                     )
+                    prompt = continuation["prompt"] + language.reminder(
+                        _language(turn_state)
+                    )
                     self.trace.emit(
                         "continuation",
                         iteration=iteration,
                         requested_by=continuation.get("requested_by"),
-                        prompt=continuation.get("prompt"),
+                        prompt=prompt,
                     )
                     history.append(
                         LLMMessage(
@@ -449,7 +462,7 @@ class CoVAGraphAgent:
                     history.append(
                         LLMMessage(
                             role="user",
-                            parts=[LLMTextPart(text=continuation["prompt"])],
+                            parts=[LLMTextPart(text=prompt)],
                         )
                     )
                     tools = self._tools_for_generation(
@@ -466,7 +479,11 @@ class CoVAGraphAgent:
                     full_transcript = markup.append_block(full_transcript, note)
                 result_text = markup.sanitize_model_output(full_transcript)
                 if not result_text.strip():
-                    return "I have processed your request.", execution_log, total_usage
+                    return (
+                        say(_language(turn_state), "I have processed your request."),
+                        execution_log,
+                        total_usage,
+                    )
                 return result_text, execution_log, total_usage
 
             # Step C: Execute tools, one at a time in dependency order
@@ -554,8 +571,11 @@ class CoVAGraphAgent:
             full_transcript = markup.append_block(full_transcript, text).rstrip("\n")
         if not markup.visible_text(full_transcript).strip():
             return (
-                "I have completed the requested actions, but the process reached its "
-                "step limit before generating a final report.",
+                say(
+                    _language(turn_state),
+                    "I have completed the requested actions, but the process reached "
+                    "its step limit before generating a final report.",
+                ),
                 execution_log,
                 total_usage,
             )
@@ -586,7 +606,15 @@ class CoVAGraphAgent:
             LLMMessage(role="model", parts=[LLMTextPart(text="I will report now.")])
         )
         history.append(
-            LLMMessage(role="user", parts=[LLMTextPart(text=BUDGET_EXHAUSTED_PROMPT)])
+            LLMMessage(
+                role="user",
+                parts=[
+                    LLMTextPart(
+                        text=BUDGET_EXHAUSTED_PROMPT
+                        + language.reminder(_language(turn_state))
+                    )
+                ],
+            )
         )
         tools = self._tools_for_generation(
             tool_catalog, turn_state, iteration=iteration
