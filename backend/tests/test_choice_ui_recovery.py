@@ -117,3 +117,42 @@ def test_empty_provider_response_retries_once_without_claiming_success():
     repeated = context("", {"continuations_granted": 1})
     retry_empty_response(repeated)
     assert not repeated.turn_state.get("continuation")
+
+
+BARE_QUESTION = (
+    "「重要な科目」の基準によって選ばれる 3 科目が変わるため、どの基準で上位 3 科目を"
+    "選び、現在の色を保ったまま目立たせるか選んでください。"
+)
+UNASKED_ANSWER = (
+    "「重要」の定義によって上位 3 科目が大きく変わります。色分けは維持したまま、"
+    "選んだ基準で上位 3 科目を特定して図上で強調表示します。"
+)
+
+
+def test_a_question_without_any_option_asks_for_the_options():
+    for text in (
+        BARE_QUESTION,
+        UNASKED_ANSWER,
+        "The answer depends on the definition. Which metric would you prefer?",
+    ):
+        ctx = context(text)
+        nudge_choice_ui(ctx)
+        prompt = ctx.turn_state["continuation"]["prompt"]
+        assert "ask_user" in prompt
+        assert "Do not execute" in prompt
+        assert ctx.turn_state["choice_ui_nudged"] is True
+
+
+def test_reports_open_questions_and_recorded_questions_are_not_missing_options():
+    done = {"name": "offer_parameter_tuning", "status": "completed", "args": {}}
+    for ctx in [
+        context(UNASKED_ANSWER, {"resumed_from_input": True}),
+        context(UNASKED_ANSWER, {"tools_run": 2}),
+        context(BARE_QUESTION, {"input_request": {"id": "q"}}),
+        context(BARE_QUESTION, {"executed_calls": [done]}),
+        context(BARE_QUESTION, {"continuations_granted": 1}),
+        context("どの科目について詳しく知りたいか教えてください。"),
+        context("次数中心性は、つながりの多さを表す指標です。"),
+    ]:
+        nudge_choice_ui(ctx)
+        assert not ctx.turn_state.get("continuation")

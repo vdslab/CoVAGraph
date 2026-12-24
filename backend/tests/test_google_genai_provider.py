@@ -288,3 +288,21 @@ async def test_a_stream_that_breaks_off_reports_its_usage(provider):
         async for chunk in provider._stream([], [], "system"):
             chunks.append(chunk)
     assert (chunks[-1].usage.input_tokens, chunks[-1].usage.output_tokens) == (9, 2)
+
+
+@pytest.mark.asyncio
+async def test_the_finish_reason_arrives_with_the_usage(provider):
+    from types import SimpleNamespace
+
+    from google.genai import types
+
+    meta = SimpleNamespace(prompt_token_count=9, candidates_token_count=2)
+    candidate = SimpleNamespace(
+        content=None, finish_reason=types.FinishReason.MALFORMED_FUNCTION_CALL
+    )
+    chunk = SimpleNamespace(usage_metadata=meta, candidates=[candidate])
+    provider._raw_generate = AsyncMock(return_value=_async_iter([chunk]))
+
+    result = [item async for item in provider._stream([], [], "system")]
+
+    assert [c.finish_reason for c in result] == ["MALFORMED_FUNCTION_CALL"]

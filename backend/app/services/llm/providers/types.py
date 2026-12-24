@@ -89,6 +89,8 @@ class StreamChunk:
     usage: Optional[UsageData] = None
     # A finished native reasoning block to replay verbatim (see LLMThinkingPart).
     thinking_part: Optional["LLMThinkingPart"] = None
+    # Why the response ended, in the provider's own words. For the trace only.
+    finish_reason: Optional[str] = None
 
 
 # --- History message part types ---

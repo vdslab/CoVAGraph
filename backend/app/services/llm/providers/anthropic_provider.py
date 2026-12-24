@@ -379,7 +379,9 @@ class AnthropicProvider(LLMProvider):
 
                     elif etype == "message_stop":
                         usage_reported = True
-                        yield StreamChunk(usage=usage_so_far())
+                        yield StreamChunk(
+                            usage=usage_so_far(), finish_reason=stop_reason
+                        )
                         if stop_reason == "refusal":
                             # Usage goes first: a refused response is still billed.
                             raise ClaudeRefusalError(
