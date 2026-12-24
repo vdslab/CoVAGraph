@@ -55,6 +55,17 @@ def test_agents_md_fits_in_the_rules_file_limit(agents_md: str) -> None:
     )
 
 
+def test_adr_numbers_are_unique() -> None:
+    """Two machines can each add the next number without a merge conflict."""
+    decisions = AGENTS_MD.parent / "specification" / "4_Decisions"
+    files = sorted(path.name for path in decisions.glob("[0-9]*.md"))
+    numbers = [name[:4] for name in files]
+    assert len(numbers) == len(set(numbers)), files
+    index = (decisions / "README.md").read_text(encoding="utf-8")
+    missing = [name for name in files if name[:4] != "0000" and name not in index]
+    assert not missing, f"Not listed in 4_Decisions/README.md: {missing}"
+
+
 def test_hook_events_named_in_agents_md_exist(agents_md: str) -> None:
     for event in HookEvent:
         name = event.name

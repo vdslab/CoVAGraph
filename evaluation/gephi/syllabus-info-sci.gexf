@@ -4,7 +4,7 @@
   <creator>CoVAGraph (ADR 0070)</creator>
   <description>日本大学文理学部の情報科学科の学生が選択・履修できる科目（学科専門科目と、総合教育・基礎教育・コース科目などの関連科目）のシラバス 457 件をノードとする無向・重み付きグラフ。同じ教員が同名科目を前期・後期など複数クラスで開講している場合は内容がほぼ同一のため1ノードに統合し（開講数属性に統合したクラス数）、埋め込みベクトルは統合元の平均を用いた。同名科目を複数の教員が担当している場合（研究室別の講究・卒業研究など）は、「情報科学研究２／尾上洋介」のように「科目名／教員名」の形式でノード名を区別している。エッジは、各シラバスの本文（科目名・授業概要・授業のねらい・到達目標・授業計画の各回テーマ、博士後期課程では指導可能な研究領域・目標・方法）を Gemini Enterprise Agent Platform（Vertex AI）経由で Gemini Embedding API（gemini-embedding-001）によりベクトル化し、各科目についてコサイン類似度の上位 20 件（rank &lt;= 20）と、コサイン類似度が 0.9 以上の全ペア（weight &gt;= 0.9）の和集合で結んだものである。分析ツール側で weight（類似度閾値）や rank（上位N件）でフィルタリングすることで、閾値グラフと k 近傍グラフの両方を自由に構成できる。ノードの座標（レイアウト）は計算しておらず、連結成分への分割もしていない。
 
-出典: 日本大学文理学部 シラバス検索（https://syllabus.chs.nihon-u.ac.jp/op/bunri.html）の2026年度シラバス。</description>
+出典: 日本大学文理学部 シラバス検索（https://syllabus.chs.nihon-u.ac.jp/bunri.html）の2026年度シラバス。</description>
  </meta>
  <graph defaultedgetype="undirected" mode="static">
   <attributes class="node" mode="static">

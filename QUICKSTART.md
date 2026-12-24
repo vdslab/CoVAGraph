@@ -149,6 +149,41 @@ A `docker compose up` alone does not refresh an existing base image.
 PostgreSQL major upgrades require a separate dump/restore or `pg_upgrade` plan;
 do not point a newer major image at the existing data directory.
 
+## Working on several machines
+
+`origin/main` is the only copy every machine shares, so take from it before
+starting and give back as soon as a branch is merged.
+
+```bash
+# Before starting: --ff-only stops instead of mixing if this main has diverged
+git switch main
+git pull --ff-only
+git switch -c fix/something
+
+# When done and tested: take what the other machine pushed meanwhile
+git switch main
+git pull --ff-only
+git merge --no-ff fix/something
+git push origin main
+```
+
+- **Leaving a branch unfinished**: commit it and `git push -u origin BRANCH`, so
+  the other machine can `git fetch` and `git switch BRANCH`. A stash or an
+  uncommitted change stays on the machine that made it.
+- **`pull --ff-only` refuses**: this machine has commits that were never pushed.
+  Look with `git log origin/main..main`, then `git merge origin/main`. Do not
+  force-push or `reset --hard`; both discard work.
+- **Push rejected**: the other machine pushed first. `git fetch`, then
+  `git merge origin/main`, test, and push again.
+- **Two branches that both add an ADR or a migration** merge without a conflict
+  but clash. `test_adr_numbers_are_unique` and
+  `test_alembic_has_a_single_head` fail then: renumber the ADR that is not on
+  `origin/main` yet, or point its migration's `down_revision` at the other one.
+- **After pulling**: `docker compose up -d --build` when a `requirements.lock`,
+  `package-lock.json` or Dockerfile changed. The backend migrates the database
+  as it starts. `.env` is not in git; copy new settings by hand from
+  `.env.sample`.
+
 ## Troubleshooting
 
 **Services won't start**

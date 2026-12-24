@@ -15,7 +15,7 @@ service, and the result reaches a D3 canvas over SSE.
 | `frontend/` | 5173 | React + D3. Draws what the backend sends; computes nothing |
 | `db` | 5433 → 5432 | Postgres. Models are shared via `common/models.py` |
 
-Setup: `QUICKSTART.md`.
+Setup, CI: `QUICKSTART.md`.
 
 ## Documentation policy
 
@@ -24,8 +24,6 @@ Setup: `QUICKSTART.md`.
 | **Code** — docstrings, `Field(description=...)`, types | The facts: what a tool or parameter does, the schema |
 | **AGENTS.md** (this file) | How to work here: where things live, how to add, run and test, invariants |
 | **`specification/`** (Japanese) | **Why**: decisions and rationale, contracts, diagrams of intent |
-
-A fact derivable from the code belongs in the code.
 
 **New features are spec-driven**: a short ADR in `specification/4_Decisions/`
 (copy `0000-template.md`), then code, then the rationale folded into
@@ -38,6 +36,8 @@ row), glossary in specification/GLOSSARY.md.
 - Run the application with Docker.
 - Before writing code, produce a task list and wait for approval.
 - Commit often. Always use `git mv` when moving or renaming a file.
+- Several PCs share `main`: `git pull --ff-only` before starting and again before
+  merging, push right after. Never force-push. Steps: `QUICKSTART.md`.
 - If a browser check fails or the console errors, stop and capture the log.
 - After a UI/CSS change, verify visually in a browser before declaring it done.
 
@@ -56,8 +56,8 @@ row), glossary in specification/GLOSSARY.md.
 | What an attribute means (`role`, `measurement`) | `networkx-api/app/logic/attribute_semantics.py` (ADR 0030) |
 
 Tool docstrings and `Field` descriptions are **prompt surface**, sent to the
-model verbatim. Name no dataset. Write them for a reader with no other context, and never describe
-a parameter as effective when it is not.
+model verbatim. Name no dataset. Assume a reader with no other context, and never
+describe a parameter as effective when it is not.
 
 ### Skills
 
@@ -196,7 +196,7 @@ A deprecated local tool sets `deprecated=True`.
 
 ```bash
 docker compose up -d                 # db / backend:8000 / networkx-api:8001 / frontend:5173
-scripts/local/start.sh               # non-Docker macOS runner (state under .local/)
+scripts/local/start.sh               # non-Docker macOS runner
 
 cd backend       && pytest
 cd networkx-api  && python -m pytest
@@ -205,9 +205,7 @@ cd frontend      && npm run test:ci && npm run lint
 
 Schema changes need an Alembic revision in `backend/alembic/versions/` and
 `python -m common.schema_doc` (from `backend/`) to regenerate the ER diagram
-`common/schema.md`; a test fails otherwise (ADR 0031). Lint: root
-`pyproject.toml` (ruff check and format).
-CI: `QUICKSTART.md`.
+`common/schema.md` (ADR 0031). Lint: ruff, root `pyproject.toml`.
 
 ## Known rough edges
 
