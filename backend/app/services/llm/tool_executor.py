@@ -278,7 +278,12 @@ class ToolExecutor:
                 result = await local_tools.execute_local_tool(name, args, context)
             else:
                 database.end_transaction(self.db)  # a layout may take minutes
-                result = await mcp_client.execute_tool(name, args, session=session)
+                result = await mcp_client.execute_tool(
+                    name,
+                    args,
+                    session=session,
+                    on_wait=emitters.wait_reporter(queue),
+                )
         except Exception as e:
             logger.exception("Tool execution failed: %s", e)
             if isinstance(e, SQLAlchemyError) and self.db is not None:

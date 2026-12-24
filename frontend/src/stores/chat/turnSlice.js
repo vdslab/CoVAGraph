@@ -13,6 +13,7 @@ const IDLE_TURN = {
   thinkingMessage: null,
   progressSteps: [],
   runningTool: null,
+  toolWaiting: false,
   pendingToolExecutions: [],
   interruptedMessageId: null,
 };
@@ -43,6 +44,8 @@ export const createTurnSlice = (set, get) => ({
   isLoading: false,
   thinkingMessage: null,
   runningTool: null,
+  // The tool (or a tuning panel's re-run) is queued behind other calculations.
+  toolWaiting: false,
   // Backend pipeline steps for the turn in progress. Kept apart from
   // thinkingMessage on purpose: these are our labels, not model reasoning.
   progressSteps: [],
@@ -81,5 +84,7 @@ export const createTurnSlice = (set, get) => ({
   appendThinkingMessage: (chunk) => set((state) => ({
     thinkingMessage: (state.thinkingMessage || '') + chunk,
   })),
-  setRunningTool: (tool) => set({ runningTool: tool }),
+  // A tool that starts or ends is not waiting, even if the event saying so was lost.
+  setRunningTool: (tool) => set({ runningTool: tool, toolWaiting: false }),
+  setToolWaiting: (toolWaiting) => set({ toolWaiting }),
 });

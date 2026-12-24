@@ -9,6 +9,7 @@ from app.services.llm import drawing, emitters, events, mcp_client, tuning
 from app.services.llm.markup import tool_execution_marker
 from app.services.llm.providers.types import UsageData
 from app.services.llm.tool_catalog import ToolCatalog
+from app.services.llm.tool_executor import ToolExecutor
 from common import models
 
 
@@ -19,11 +20,19 @@ async def scripted_reply(chat_id, user_message, db, **kwargs):
     state = {"network_id": chat.network_id, "executed_calls": []}
     catalog.initialize_turn(state)
     executions = []
+    executor = ToolExecutor(db)
     for name, arguments in [
         ("layout_spring", {"network_id": chat.network_id, "k": 0.5, "iterations": 50}),
         ("visualization_generate", {"network_id": chat.network_id}),
     ]:
-        result = await mcp_client.execute_tool(name, arguments)
+        # The real executor, so the running tool and a wait for a slot are shown.
+        await emitters.emit_tool_event(queue, name, "started", arguments)
+        result, status, error = await executor.run(
+            name, arguments, chat_id=chat_id, session=None, queue=queue
+        )
+        await emitters.emit_tool_event(queue, name, status, error)
+        if status != "completed":
+            raise RuntimeError(error)
         call = {
             "name": name,
             "args": arguments,

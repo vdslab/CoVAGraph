@@ -52,7 +52,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   sendMessage = vi.fn().mockResolvedValue(true);
   setNetworkData = vi.fn();
-  chatState = { chatId: 1, isLoading: false, messages: [], sendMessage };
+  chatState = {
+    chatId: 1, isLoading: false, messages: [], sendMessage,
+    toolWaiting: false, setToolWaiting: vi.fn(),
+  };
   useChatStore.mockImplementation((selector) => selector(chatState));
   useNetworkStore.mockImplementation((selector) => selector({ networkId: 1, setNetworkData }));
   // `applyTuning`, shared with the WebMCP tools, draws through getState (ADR 0076).

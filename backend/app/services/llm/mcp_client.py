@@ -2,6 +2,7 @@ import asyncio
 import json
 import os
 import time
+from collections.abc import Awaitable, Callable
 from contextlib import AsyncExitStack, asynccontextmanager
 
 import anyio
@@ -42,6 +43,13 @@ CONNECT_TIMEOUT_SECONDS = float(os.getenv("MCP_CONNECT_TIMEOUT") or 15)
 # forever with nothing in any log. It must stay above the slowest legitimate
 # call (a large layout requested from chat), so it is generous.
 CALL_TIMEOUT_SECONDS = float(os.getenv("MCP_CALL_TIMEOUT") or 600)
+
+# Progress messages networkx-api sends when a call has to wait for a free slot
+# and when it then starts (`networkx-api/app/core/mcp.py`, ADR 0091).
+_WAIT_MESSAGES = {"waiting": True, "running": False}
+
+# Told True when the call starts waiting for a slot and False when it runs.
+OnWait = Callable[[bool], Awaitable[None]]
 
 
 class ToolTimeoutError(RuntimeError):
@@ -302,11 +310,17 @@ def _unwrap_exception(e: BaseException) -> BaseException:
     return e
 
 
-async def execute_tool(tool_name: str, arguments: dict, session: ClientSession = None):
+async def execute_tool(
+    tool_name: str,
+    arguments: dict,
+    session: ClientSession = None,
+    on_wait: OnWait | None = None,
+):
     """Run a tool on networkx-api's MCP server and return its parsed result.
 
     Uses `session` when given (a `ResilientSession` reconnects around a
-    dropped connection); otherwise opens a session for this one call.
+    dropped connection); otherwise opens a session for this one call. `on_wait`
+    is called only if the server is too busy to start the tool at once.
     """
     logger.info(
         f"Executing tool: {tool_name} with arguments: "
@@ -318,12 +332,14 @@ async def execute_tool(tool_name: str, arguments: dict, session: ClientSession =
             if isinstance(session, ResilientSession):
                 return await session.run(
                     tool_name,
-                    lambda live: _execute_internal(live, tool_name, arguments),
+                    lambda live: _execute_internal(live, tool_name, arguments, on_wait),
                 )
             if session:
-                return await _execute_internal(session, tool_name, arguments)
+                return await _execute_internal(session, tool_name, arguments, on_wait)
             async with session_scope() as new_session:
-                return await _execute_internal(new_session, tool_name, arguments)
+                return await _execute_internal(
+                    new_session, tool_name, arguments, on_wait
+                )
     except TimeoutError as e:
         logger.error(
             f"Tool {tool_name} timed out after {CALL_TIMEOUT_SECONDS:g}s "
@@ -388,9 +404,20 @@ async def _list_resources_as_tool(session: ClientSession) -> dict:
 
 
 async def _call_server_tool(
-    session: ClientSession, tool_name: str, arguments: dict
+    session: ClientSession,
+    tool_name: str,
+    arguments: dict,
+    on_wait: OnWait | None = None,
 ) -> dict:
-    result = await session.call_tool(tool_name, arguments)
+    options = {}
+    if on_wait is not None:
+
+        async def on_progress(progress, total, message):
+            if message in _WAIT_MESSAGES:
+                await on_wait(_WAIT_MESSAGES[message])
+
+        options["progress_callback"] = on_progress
+    result = await session.call_tool(tool_name, arguments, **options)
     # Tools answer in text content, normally one JSON document.
     output_text = "".join(
         content.text for content in result.content if content.type == "text"
@@ -403,13 +430,18 @@ async def _call_server_tool(
         return {"content": output_text}
 
 
-async def _execute_internal(session: ClientSession, tool_name: str, arguments: dict):
+async def _execute_internal(
+    session: ClientSession,
+    tool_name: str,
+    arguments: dict,
+    on_wait: OnWait | None = None,
+):
     try:
         if tool_name == "read_resource":
             return await _read_resource_as_tool(session, arguments.get("uri"))
         if tool_name == "list_resources":
             return await _list_resources_as_tool(session)
-        return await _call_server_tool(session, tool_name, arguments)
+        return await _call_server_tool(session, tool_name, arguments, on_wait)
     except Exception as e:  # Logged and re-raised, unwrapped from its task group.
         _log_exception_details(
             e,

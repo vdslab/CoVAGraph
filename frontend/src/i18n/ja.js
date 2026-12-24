@@ -159,6 +159,8 @@ export default {
   Steps: '手順',
   Details: '詳細',
   Working: '処理しています',
+  'Busy with other work. Waiting for a turn…':
+    'ほかの操作で混み合っているため、順番を待っています…',
   'Tool call': 'ツールの呼び出し',
   'Hide arguments': '引数を隠す',
   'Show arguments': '引数を表示',

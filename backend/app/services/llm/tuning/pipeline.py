@@ -96,7 +96,9 @@ async def apply(
         if not plan["changes"]:
             return {**plan, "steps": [], "visualization": None}
 
-        results, visualization = await _run_pipeline(plan["steps"], network_id, session)
+        results, visualization = await _run_pipeline(
+            plan["steps"], network_id, session, emitters.wait_reporter(queue)
+        )
 
         try:
             row = _lock_active(db, tuning_id, active_network_id)
@@ -165,13 +167,13 @@ def _plan(row, changes, *, source, schemas) -> dict:
     return {"changes": diff, "values": values, "steps": steps}
 
 
-async def _run_pipeline(steps, network_id, session):
+async def _run_pipeline(steps, network_id, session, on_wait=None):
     """Run every step; no db access, so no transaction is open while it awaits."""
     results, last = [], None
     for step in steps:
         try:
             result = await mcp_client.execute_tool(
-                step["tool"], step["arguments"], session=session
+                step["tool"], step["arguments"], session=session, on_wait=on_wait
             )
         except Exception as exc:
             raise TuningExecutionError(step["tool"], str(exc)) from exc

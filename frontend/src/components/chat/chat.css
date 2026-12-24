@@ -605,6 +605,10 @@
   font-weight: 600;
 }
 
+.turnstatus__step--waiting {
+  padding-left: 1.25rem;
+}
+
 .turnstatus__step span {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -1590,6 +1594,15 @@
 .parameter-tuning__closed-value {
   font-family: var(--font-family-code);
   font-size: 0.75rem;
+}
+
+.parameter-tuning__waiting {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 0.75rem;
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 .parameter-tuning__error {

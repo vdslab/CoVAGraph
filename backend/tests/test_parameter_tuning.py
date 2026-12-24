@@ -579,7 +579,7 @@ def _remote_checking(db, *results):
     seen = []
     queue = list(results)
 
-    async def execute(tool, arguments, session=None):
+    async def execute(tool, arguments, session=None, on_wait=None):
         seen.append(db.in_transaction())
         return queue.pop(0)
 
@@ -623,7 +623,7 @@ async def test_panel_confirmed_mid_pipeline_is_not_overwritten(db, chat):
     panel = _offer(db, chat)[0]["parameter_tuning"]
     row = db.get(models.ParameterTuning, panel["id"])
 
-    async def execute(tool, arguments, session=None):
+    async def execute(tool, arguments, session=None, on_wait=None):
         # The user confirms the panel while the layout is still running.
         db.query(models.ParameterTuning).filter_by(id=panel["id"]).update(
             {"status": "confirmed"}

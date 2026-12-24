@@ -53,6 +53,7 @@ const ChatInterface = ({ contextNode, onMessageSent, onCancelContext }) => {
     thinkingMessage,
     progressSteps,
     runningTool,
+    toolWaiting,
     chatId,
     streamingMessageId,
   } = useChatStore(useShallow((state) => ({
@@ -65,6 +66,7 @@ const ChatInterface = ({ contextNode, onMessageSent, onCancelContext }) => {
     thinkingMessage: state.thinkingMessage,
     progressSteps: state.progressSteps,
     runningTool: state.runningTool,
+    toolWaiting: state.toolWaiting,
     chatId: state.chatId,
     streamingMessageId: state.streamingMessageId,
   })));
@@ -325,6 +327,7 @@ const ChatInterface = ({ contextNode, onMessageSent, onCancelContext }) => {
             isLoading={isLoading}
             progressSteps={progressSteps}
             runningTool={runningTool}
+            toolWaiting={toolWaiting}
             thinkingMessage={thinkingMessage}
           />
         </div>

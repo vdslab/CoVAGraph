@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { SlidersHorizontal } from 'lucide-react';
+import { Hourglass, SlidersHorizontal } from 'lucide-react';
 import { getApiErrorMessage, getParameterTuning } from '../../services/api';
 import { useChatStore } from '../../stores/chatStore';
 import { applyTuning } from '../../stores/tuningActions';
@@ -49,6 +49,8 @@ const TuningHistory = ({ history, text }) => (
 export default function ParameterTuning({ tuning }) {
   const chatId = useChatStore((state) => state.chatId);
   const isLoading = useChatStore((state) => state.isLoading);
+  const toolWaiting = useChatStore((state) => state.toolWaiting);
+  const setToolWaiting = useChatStore((state) => state.setToolWaiting);
   const sendMessage = useChatStore((state) => state.sendMessage);
   const [current, setCurrent] = useState(tuning);
   // The values being edited; they start at the suggestion, never applied.
@@ -90,6 +92,7 @@ export default function ParameterTuning({ tuning }) {
     } catch (failure) {
       setError(getApiErrorMessage(failure));
     } finally {
+      setToolWaiting(false);
       setBusy(null);
     }
   };
@@ -178,6 +181,13 @@ export default function ParameterTuning({ tuning }) {
           )}
         </div>
       </fieldset>
+
+      {busy === 'apply' && toolWaiting && (
+        <p role="status" className="parameter-tuning__waiting">
+          <Hourglass size={13} aria-hidden />
+          {text.waiting}
+        </p>
+      )}
 
       {current.last_result?.length > 0 && (
         <p className="parameter-tuning__last-run">
