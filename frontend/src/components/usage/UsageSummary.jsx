@@ -1,5 +1,6 @@
 import { formatTokenCount, formatTotalCost } from '../../utils/usageFormat';
 import { useT } from '../../i18n';
+import './usage.css';
 
 // The token counts and cost of a usage total, in the normalized meaning of
 // ADR 0025: input includes cache reads/writes, output includes reasoning.

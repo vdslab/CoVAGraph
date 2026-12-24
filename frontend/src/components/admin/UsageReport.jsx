@@ -66,6 +66,15 @@ const UsageReport = ({ userId }) => {
 
   return (
     <>
+      {report && (
+        <UsageTags tags={report.tags}
+          onShow={(tag) => setPeriod({
+            id: 'custom',
+            since: new Date(tag.starts_at),
+            until: tag.ends_at ? new Date(tag.ends_at) : null,
+          })}
+          onChanged={everyone ? () => setReloads((n) => n + 1) : undefined} />
+      )}
       <section className="admin-card settings-section" aria-label={t('Usage')}>
         <div className="admin-usage__controls">
           <label>
@@ -148,15 +157,6 @@ const UsageReport = ({ userId }) => {
           </>
         )}
       </section>
-      {report && (
-        <UsageTags tags={report.tags}
-          onShow={(tag) => setPeriod({
-            id: 'custom',
-            since: new Date(tag.starts_at),
-            until: tag.ends_at ? new Date(tag.ends_at) : null,
-          })}
-          onChanged={everyone ? () => setReloads((n) => n + 1) : undefined} />
-      )}
     </>
   );
 };
