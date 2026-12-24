@@ -55,7 +55,9 @@ copy_missing() {
   prune "$COPY"
 }
 
-run() {
+# A subshell, so the lock is released when the run ends: the loop would otherwise
+# hold it while it sleeps, and a run by hand would never start.
+run() (
   local part=$DIR/.auto.part new last newest name
   # A run by hand waits for the scheduled one, and the other way round.
   exec 9>"$DIR/.auto.lock" && flock 9
@@ -80,7 +82,7 @@ run() {
   copy_missing || return 1
   prune "$DIR"
   echo "$new" > "$STAMP"
-}
+)
 
 case "${1:-loop}" in
   once) run ;;
