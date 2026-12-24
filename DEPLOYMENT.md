@@ -40,6 +40,8 @@ ingress:
 
 `~/cova/.env` の `ADMIN_USERNAMES` に発行済みのユーザー名をカンマ区切りで設定する。管理者は全員の会話を閲覧できる。変更後は下記の cova 関数で `cova up -d --no-build backend` を実行し、コンテナを再作成する。
 
+評価実験の期間は、`/admin/models` で実験に使う 1 つだけを Allow と Default にする。参加者は画面でモデルを選べるが、許可されていないモデルは選択肢に出ない。
+
 初回保存までは `LLM_ALLOWED_MODELS` と環境の既定モデルを使う。未指定時の本番用許可リストには Claude Sonnet 5.6、Opus 5.5、Opus 5.6 も含む。Claude Fable 5.2 は含まないので、使うときは `/admin/models` で許可する。Sonnet 5.6 と Fable 5.2 は Model Garden で有効にするまで失敗し、Fable 5.2 は Opus 5.6 と同じくデータ共有の設定も要る。既存の環境変数はそのまま優先される。管理者でログインし、`/admin/models` で Allow と Default を選び Save changes を押すと、以後は DB の設定が優先される。List provider models は提供元の一覧を取得する。Test は短い推論を実行し、料金が発生する場合がある。
 
 ## 起動とアカウント発行
@@ -115,6 +117,33 @@ cova logs networkx-api | grep 'Graph backend'
 
 `nx-cugraph (CUDA GPU)` と出れば GPU、`networkx (CPU)` なら CPU で計算している。CPU に固定するときは `~/cova/.env` に `GRAPH_BACKEND=cpu` を書き、`cova up -d --no-build networkx-api` を実行する。GPU のデバイスが見えないとコンテナは起動しない。そのときは `compose.production.yml` だけを指定し、CPU 版のイメージをビルドして起動する。
 
+## 自動バックアップ
+
+`backup` コンテナが 12 時間ごとに DB をダンプし、`~/cova/backups/auto-日時.dump` に保存する（ADR 0089）。前回から変更がなければ新しいファイルは作らない。新しい 60 個を残し、古い `auto-*.dump` から消す。手動で取ったダンプは消さない。
+
+HDD にも控えを置くため、サーバーで一度だけ次を実行する。
+
+```bash
+mountpoint /mnt/data && mkdir -p /mnt/data/cova-backups && echo 'BACKUP_COPY_DIR=/mnt/data/cova-backups' >> ~/cova/.env
+```
+
+設定は `cova up -d --no-build backup` で反映する。動いているかは次で確認する。
+
+```bash
+cova ps backup
+cova logs --tail 20 backup
+```
+
+`healthy` なら、直近の 13 時間以内に成功している。`unhealthy` のときはログの `ERROR` を見る。HDD がマウントされていないと、SSD には保存したうえでエラーにし、5 分ごとにやり直す。HDD をマウントし直したら `cova restart backup` を実行する。
+
+すぐに取りたいとき（実験の直後など）は次を実行する。
+
+```bash
+cova exec backup bash /backup.sh once
+```
+
+間隔と残す数は、`~/cova/.env` の `BACKUP_INTERVAL_HOURS` と `BACKUP_KEEP` で変えられる。含まれるのは DB だけで、`~/cova/.env` と `~/cova/secrets` は含まれない。
+
 ## 手動更新とバックアップ
 
 main の CI 成功を確認し、利用者と停止時間を調整する。新しいコードを別ディレクトリに展開し、旧版を残す。以下は同じ Bash セッションでエラーが出たら中断する。実行中の分析が終了してから Tunnel を停止する。
@@ -159,13 +188,13 @@ cmp ~/cova/backups/"$stamp.dump" /mnt/data/cova-backups/"$stamp.dump"
 
 ## 復元
 
-更新前の stamp を指定する。`~/cova/backups` にダンプがなければ、`/mnt/data/cova-backups` から同じ名前のファイルをコピーしておく。旧 DB を残し、別の DB に復元して内容を確認してから名前を切り替える。復元時点より後の変更は切り替え先には含まれない。
+更新前の stamp を指定する。自動バックアップから戻すときは、`backups/$stamp.dump` を `backups/auto-日時.dump` に読み替える。`~/cova/backups` にダンプがなければ、`/mnt/data/cova-backups` から同じ名前のファイルをコピーしておく。旧 DB を残し、別の DB に復元して内容を確認してから名前を切り替える。復元時点より後の変更は切り替え先には含まれない。
 
 ```bash
 set -eo pipefail
 cd ~/cova
 cova --profile public stop tunnel
-cova stop web backend networkx-api
+cova stop web backend networkx-api backup
 cova exec -T db createdb -U cova cova_restore
 cova exec -T db pg_restore -U cova --exit-on-error -d cova_restore < "backups/$stamp.dump"
 cova exec -T db psql -U cova -d cova_restore -c 'SELECT count(*) FROM chats'
