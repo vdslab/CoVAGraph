@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Upload } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { useChatStore } from '../stores/chatStore';
 import { useNetworkStore } from '../stores/networkStore';
 import { useAuthStore } from '../stores/authStore';
 import { useChatConnection } from '../hooks/useChatConnection';
 import { useChatRoute } from '../hooks/useChatRoute';
+import { useFileDrop } from '../hooks/useFileDrop';
 import { useNetworkImport } from '../hooks/useNetworkImport';
 import { useNodeSelection } from '../hooks/useNodeSelection';
 import { useResizableSidebar } from '../hooks/useResizableSidebar';
@@ -54,7 +56,8 @@ const NetworkChatPage = () => {
   );
 
   const {
-    fileInputRef, isUploading, loadingSampleId, handleFileUpload, handleSampleSelect,
+    fileInputRef, isUploading, loadingSampleId, dropError,
+    handleFileUpload, handleFileDrop, handleSampleSelect,
   } = useNetworkImport(chatId, isLoading);
 
   useEffect(() => {
@@ -82,6 +85,12 @@ const NetworkChatPage = () => {
   const [showLabels, setShowLabels] = useState(false);
   const [mobilePanel, setMobilePanel] = useState('graph');
   const hasNetwork = nodes.length > 0;
+  const importBusy = isUploading || isLoading || Boolean(initialSample);
+  // Only an empty chat takes a drop: a stray one must not replace the network
+  // being analysed (ADR 0086).
+  const isDraggingFile = useFileDrop(
+    isAuthenticated && isChatReady && !hasNetwork && !importBusy, handleFileDrop,
+  );
 
   if (!isAuthenticated) return null;
 
@@ -133,27 +142,24 @@ const NetworkChatPage = () => {
           {hasNetwork && <LegendPanel />}
           {/* Not before the chat exists: an upload from /chat/new targets no chat (422). */}
           {!hasNetwork && routeId !== 'new' && (
-            <div
-              style={{
-                position: 'absolute',
-                top: '50%',
-                left: '50%',
-                transform: 'translate(-50%, -50%)',
-                width: '100%',
-                display: 'flex',
-                justifyContent: 'center',
-              }}
-            >
+            <div className="network-chooser-layer">
               <NetworkDataChooser
                 samples={sampleNetworks}
                 catalogStatus={sampleNetworksStatus}
                 catalogError={sampleNetworksError}
-                busy={isUploading || isLoading || Boolean(initialSample)}
+                busy={importBusy}
                 loadingSampleId={loadingSampleId || initialSample || null}
+                dropError={dropError}
                 onUpload={handleFileUpload}
                 onSelectSample={handleSampleSelect}
                 fileInputRef={fileInputRef}
               />
+              {isDraggingFile && (
+                <div className="network-chooser-layer__drop" role="status">
+                  <Upload size={28} aria-hidden />
+                  {t('Drop the GraphML file to upload it')}
+                </div>
+              )}
             </div>
           )}
         </div>

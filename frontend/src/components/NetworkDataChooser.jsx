@@ -51,6 +51,7 @@ const NetworkDataChooser = ({
   catalogError,
   busy,
   loadingSampleId,
+  dropError,
   onUpload,
   onSelectSample,
   fileInputRef,
@@ -97,6 +98,14 @@ const NetworkDataChooser = ({
         <Upload size={17} aria-hidden />
         {busy && !loadingSampleId ? t('Importing GraphML…') : t('Upload GraphML')}
       </button>
+      <p className="network-chooser__drop-hint">
+        {t('You can also drag and drop a file here.')}
+      </p>
+      {dropError && (
+        <p className="network-chooser__status network-chooser__status--error" role="alert">
+          {t(dropError)}
+        </p>
+      )}
 
       <div className="network-chooser__divider" aria-hidden>
         <span>{t('or try a sample')}</span>
