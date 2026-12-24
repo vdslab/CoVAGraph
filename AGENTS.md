@@ -9,7 +9,7 @@ user's messages into MCP calls against a NetworkX service; a D3 canvas shows the
 
 **Never touch production, even to test or read**: `cova.shirashoji.com` and its
 server (`ai-pc-*`); no browser, `curl`, SSH, DB, deploy or restart. Work locally;
-if a task needs it, stop and ask. Only the user ends this. Never move the tag `study-2026-12-25`.
+if a task needs it, stop and ask. Only the user ends this. Never move tag `study-2026-12-25`.
 
 ## Services
 
@@ -209,7 +209,7 @@ Schema changes need an Alembic revision in `backend/alembic/versions/` and
 
 ## Known rough edges
 
-- `mypy` has pre-existing errors (`common/models.py`, provider/history modules).
+- `mypy` has known errors (`common/models.py`, provider/history modules).
 - `test_agents_md_facts.py` skips in Docker; after editing this file, run it on the host.
 
 ## Secrets and local config
