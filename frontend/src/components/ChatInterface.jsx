@@ -264,7 +264,7 @@ const ChatInterface = ({ contextNode, onMessageSent, onCancelContext }) => {
   };
 
   const queuedCount = messages.filter((m) => m.status === 'queued').length;
-  const quickActions = isLoading ? [] : quickActionsFor(messages);
+  const quickActions = isLoading || textPresentation ? [] : quickActionsFor(messages);
   const pickQuickAction = (action) => {
     onMessageSent?.();
     sendMessage(action.message);

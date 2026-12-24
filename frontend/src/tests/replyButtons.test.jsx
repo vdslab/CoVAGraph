@@ -6,7 +6,6 @@ import { useNetworkStore } from '../stores/networkStore';
 import { useViewVersionStore } from '../stores/viewVersionStore';
 import { setLanguage } from '../i18n';
 
-// ADR 0094: both presentation modes offer the same buttons under a reply.
 vi.mock('../stores/chatStore');
 vi.mock('../stores/networkStore');
 vi.mock('../hooks/useToolDescriptions', () => ({ default: () => ({}) }));
@@ -42,8 +41,14 @@ beforeEach(() => vi.clearAllMocks());
 // These cases read the Japanese screens.
 beforeEach(() => setLanguage('ja'));
 
-it.each(['ui', 'text'])('offers quick actions and the earlier view in %s mode', (mode) => {
-  renderChat(mode);
+it('offers quick actions and the earlier view in UI mode', () => {
+  renderChat('ui');
   expect(screen.getByRole('group', { name: '次の操作の候補' })).toBeInTheDocument();
+  expect(screen.getByText('この表示に戻す')).toBeInTheDocument();
+});
+
+it('hides quick actions and keeps the earlier view in text mode', () => {
+  renderChat('text');
+  expect(screen.queryByRole('group', { name: '次の操作の候補' })).not.toBeInTheDocument();
   expect(screen.getByText('この表示に戻す')).toBeInTheDocument();
 });
