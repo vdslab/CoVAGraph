@@ -11,10 +11,15 @@ from common import models
 
 
 def node_ids_by_db_id(db: Session, network_id: int) -> Dict[int, str]:
-    """``{db id: node_id}`` for every node of the network, in query order."""
+    """``{db id: node_id}`` for every node of the network, in import order.
+
+    The order is fixed because it becomes the graph's node order, which
+    order-sensitive algorithms (Louvain) depend on even with a fixed seed.
+    """
     return dict(
         db.query(models.Node.id, models.Node.node_id)
         .filter(models.Node.network_id == network_id)
+        .order_by(models.Node.id)
         .all()
     )
 

@@ -148,7 +148,9 @@ def build_graph_from_db(
 ) -> nx.Graph:
     """Reconstructs a NetworkX graph from the database for a given network_id.
 
-    Only ID columns are read; node and edge attributes are not attached.
+    Only ID columns are read; node and edge attributes are not attached. Nodes
+    and edges are added in import order, so that the same network and settings
+    give the same result from order-sensitive algorithms such as Louvain.
 
     Args:
         network_id: The ID of the network.
@@ -186,7 +188,12 @@ def build_graph_from_db(
         columns.append(models.Edge.id)
         if attribute_weights is None:
             columns.append(models.Edge.weight)
-    edges_query = db.query(*columns).filter(models.Edge.network_id == network_id).all()
+    edges_query = (
+        db.query(*columns)
+        .filter(models.Edge.network_id == network_id)
+        .order_by(models.Edge.id)
+        .all()
+    )
 
     edge_count = 0
     for row in edges_query:
