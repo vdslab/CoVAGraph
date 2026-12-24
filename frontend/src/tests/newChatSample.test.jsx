@@ -35,7 +35,9 @@ vi.mock('../hooks/useChatConnection', () => ({
 
 vi.mock('../components/NetworkGraph', () => ({ default: () => <div data-testid="graph" /> }));
 vi.mock('../components/LegendPanel', () => ({ default: () => null }));
-vi.mock('../components/ChatInterface', () => ({ default: () => <div data-testid="chat" /> }));
+vi.mock('../components/ChatInterface', () => ({ 
+  default: ({ importing }) => <div data-testid="chat" data-importing={String(importing)} />,
+}));
 vi.mock('../components/NodeDetailsPanel', () => ({ default: () => null }));
 vi.mock('../components/workspace/GraphToolbar', () => ({ default: () => null }));
 vi.mock('../components/workspace/ChatListDrawer', () => ({ default: () => null }));
@@ -149,6 +151,8 @@ describe('auto-loading sample from /chat/new', () => {
       expect(screen.getByTestId('location-probe')).toHaveAttribute('data-initial-sample', 'syllabus-info-sci');
     });
     expect(apiMocks.loadSampleNetwork).not.toHaveBeenCalled();
+    // Nothing may be sent before the sample has even been requested.
+    expect(screen.getByTestId('chat')).toHaveAttribute('data-importing', 'true');
 
     connectionState.isConnected = true;
     await act(async () => {
@@ -166,6 +170,11 @@ describe('auto-loading sample from /chat/new', () => {
       expect(apiMocks.loadSampleNetwork).toHaveBeenCalledWith(42, 'syllabus-info-sci');
       expect(screen.getByTestId('location-probe')).toHaveAttribute('data-initial-sample', '');
     });
+    expect(screen.getByTestId('chat')).toHaveAttribute('data-importing', 'true');
+
+    // The import's turn ends: sending opens.
+    act(() => useChatStore.setState({ isLoading: false }));
+    expect(screen.getByTestId('chat')).toHaveAttribute('data-importing', 'false');
   });
 });
 

@@ -86,6 +86,8 @@ const NetworkChatPage = () => {
   const [mobilePanel, setMobilePanel] = useState('graph');
   const hasNetwork = nodes.length > 0;
   const importBusy = isUploading || isLoading || Boolean(initialSample);
+  // From opening the page until the network is in: no message may overtake it.
+  const importing = !isChatReady || isUploading || Boolean(initialSample || loadingSampleId);
   // Only an empty chat takes a drop: a stray one must not replace the network
   // being analysed (ADR 0086).
   const isDraggingFile = useFileDrop(
@@ -181,6 +183,7 @@ const NetworkChatPage = () => {
             contextNode={contextNode}
             onMessageSent={clearContextNode}
             onCancelContext={clearContextNode}
+            importing={importing}
           />
         </div>
       </div>

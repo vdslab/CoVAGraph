@@ -141,6 +141,7 @@ export default {
   'To the adjustment': '調整パネルへ',
   'Text presentation (ADR 0069)': 'テキスト表示（ADR 0069）',
   'Quick actions': '次の操作の候補',
+  'Loading… you can send once it finishes.': '読み込み中です。終わると送信できます…',
   'Add another message…': '続けて入力…',
   'Answer the question…': '質問への回答を入力…',
   'Ask about this network…': '質問や依頼を入力…',

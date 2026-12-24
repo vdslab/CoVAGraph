@@ -5,7 +5,8 @@ import { useT } from '../../i18n';
 
 const MAX_HEIGHT = 160;
 
-const placeholderFor = ({ busy, answering }) => {
+const placeholderFor = ({ importing, busy, answering }) => {
+  if (importing) return 'Loading… you can send once it finishes.';
   if (busy) return 'Add another message…';
   if (answering) return 'Answer the question…';
   return 'Ask about this network…';
@@ -20,6 +21,9 @@ const placeholderFor = ({ busy, answering }) => {
  * restriction the system never needed. Anything sent mid-turn is held by the
  * store and dispatched when the turn ends — see `chatStore.sendMessage` —
  * unless that turn ended with a question, which holds it (ADR 0039).
+ *
+ * `importing` is the exception: a message sent before the network arrives would
+ * be answered about an empty one. Typing still works; only sending waits.
  */
 const Composer = ({
   value,
@@ -31,6 +35,7 @@ const Composer = ({
   queuedCount,
   busy,
   answering = false,
+  importing = false,
 }) => {
   const t = useT();
   const textareaRef = useRef(null);
@@ -92,13 +97,13 @@ const Composer = ({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={t(placeholderFor({ busy, answering }))}
+          placeholder={t(placeholderFor({ importing, busy, answering }))}
           rows={1}
         />
         <button
           type="submit"
           className="composer__send"
-          disabled={!value.trim()}
+          disabled={importing || !value.trim()}
           title={t('Send')}
         >
           <ArrowUp size={16} aria-hidden />

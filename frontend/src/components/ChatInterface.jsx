@@ -39,7 +39,7 @@ const interactionTop = (el) => {
   return Math.min(el.scrollTop + offset - 12, el.scrollHeight - el.clientHeight);
 };
 
-const ChatInterface = ({ contextNode, onMessageSent, onCancelContext }) => {
+const ChatInterface = ({ contextNode, onMessageSent, onCancelContext, importing = false }) => {
   const t = useT();
   const {
     messages,
@@ -249,7 +249,7 @@ const ChatInterface = ({ contextNode, onMessageSent, onCancelContext }) => {
   const handleSend = async (event) => {
     event.preventDefault();
     const trimmed = input.trim();
-    if (!trimmed) return;
+    if (!trimmed || importing) return;
 
     const content = contextNode
       ? `${trimmed}\n\n[Context: User selected node ID: '${contextNode.id}', Label: '${contextNode.label}']`
@@ -362,6 +362,7 @@ const ChatInterface = ({ contextNode, onMessageSent, onCancelContext }) => {
         queuedCount={queuedCount}
         busy={isLoading}
         answering={answering}
+        importing={importing}
       />
     </div>
   );

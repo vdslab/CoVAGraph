@@ -59,6 +59,20 @@ describe('ChatInterface', () => {
         });
     });
 
+    it('keeps the draft but sends nothing while the network is loading', () => {
+        const { rerender } = render(<ChatInterface importing />);
+        const box = screen.getByRole('textbox');
+        fireEvent.change(box, { target: { value: 'Colour the groups' } });
+        fireEvent.keyDown(box, { key: 'Enter' });
+        expect(screen.getByTitle('Send')).toBeDisabled();
+        expect(mockSendMessage).not.toHaveBeenCalled();
+        expect(box).toHaveValue('Colour the groups');
+
+        rerender(<ChatInterface />);
+        fireEvent.keyDown(box, { key: 'Enter' });
+        expect(mockSendMessage).toHaveBeenCalledTimes(1);
+    });
+
     it('renders input area', () => {
         render(<ChatInterface />);
         expect(screen.getByPlaceholderText(PLACEHOLDER)).toBeInTheDocument();
