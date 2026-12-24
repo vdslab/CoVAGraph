@@ -78,11 +78,16 @@ async def test_exhausted_budget_ends_with_a_closing_report(db, chat):
                 chat.id,
                 chat.network_id,
                 None,
-                {"network_id": chat.network_id, **engine.hooks.new_turn_state(2)},
+                {
+                    "network_id": chat.network_id,
+                    "language": "ja",
+                    **engine.hooks.new_turn_state(2),
+                },
             )
     assert "PageRank を計算しました" in text
     prompt = agent.provider.generate.call_args_list[-1].args[0][-1].parts[0].text
-    assert prompt == engine.BUDGET_EXHAUSTED_PROMPT
+    assert prompt.startswith(engine.BUDGET_EXHAUSTED_PROMPT)
+    assert "in Japanese" in prompt  # an English prompt must not switch it
 
 
 def test_preparation_rounds_do_not_count():

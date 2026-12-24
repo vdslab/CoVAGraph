@@ -3,9 +3,10 @@ from typing import Any, List, Optional, Tuple
 from sqlalchemy.orm import Session
 
 from app.core.logging import get_logger
+from app.core.ui_text import say
 from common import models
 
-from . import context, emitters, engine, events, history, markup
+from . import context, emitters, engine, events, history, language, markup
 from .providers import factory as provider_factory
 from .providers.types import UsageData
 from .trace import TurnTrace
@@ -45,14 +46,16 @@ INTERNAL_ERROR_SUMMARY = (
 )
 
 
-def internal_error_reply(e: BaseException) -> str:
+def internal_error_reply(e: BaseException, account_language: str) -> str:
     """The stored reply for a failure around the agent, such as storing its reply.
 
     The same error card as `_error_reply`, naming only the exception type: the
     message of such an error (a database error's SQL and parameters, say)
     describes the server, not the request, so it stays in the log.
     """
-    return markup.error_block(type(e).__name__, INTERNAL_ERROR_SUMMARY)
+    return markup.error_block(
+        type(e).__name__, say(account_language, INTERNAL_ERROR_SUMMARY)
+    )
 
 
 async def process_chat(
@@ -87,7 +90,9 @@ async def process_chat(
 
         # Tell the UI the turn has started. This is our status line, not the
         # model's reasoning, so it goes out as `progress` — see emitters.py.
-        await emitters.emit_progress(queue, "Analyzing your request")
+        await emitters.emit_progress(
+            queue, say(chat.user.language, "Analyzing your request")
+        )
 
         # The chat's pinned model, else the user's default.
         provider_name, model_name = provider_factory.resolve_chat_model(chat)
@@ -109,6 +114,7 @@ async def process_chat(
             presentation_mode=chat.presentation_mode or "ui",
             answer_channel=answer_channel,
             trace=trace,
+            turn_language=language.of_turn(db, chat),
         )
 
         return (

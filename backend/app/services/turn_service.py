@@ -11,8 +11,7 @@ from typing import Any, Iterator, Optional, Tuple
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.core import database
-from app.core import app_version
+from app.core import app_version, database
 from app.core.logging import get_logger
 from app.services import agent_turns, view_versions
 from app.services import llm as llm_service
@@ -312,10 +311,13 @@ async def _report_turn_failure(
 
     db = database.SessionLocal()
     try:
+        chat = db.get(models.Chat, chat_id)
         message = models.ChatMessage(
             chat_id=chat_id,
             role="model",
-            content=service.internal_error_reply(error),
+            content=service.internal_error_reply(
+                error, chat.user.language if chat else "en"
+            ),
         )
         db.add(message)
         db.commit()

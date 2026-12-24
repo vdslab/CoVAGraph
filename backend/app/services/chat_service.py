@@ -15,7 +15,7 @@ from app import schemas
 from app.core import database
 from app.core.logging import get_logger
 from app.services import network_service
-from app.services.llm import inputs, tuning
+from app.services.llm import inputs, language, tuning
 from common import models
 
 logger = get_logger(__name__)
@@ -236,6 +236,9 @@ def accept_message(
         if channel is not None
         else {}
     )
+    if request.parameter_tuning_id is not None:
+        # The words are the button's, not the user's (ADR 0085).
+        meta_data[language.TUNING_CONFIRMED] = request.parameter_tuning_id
     if request.sent_via is not None:
         meta_data["sent_via"] = request.sent_via  # ADR 0076
     meta_data = meta_data or None

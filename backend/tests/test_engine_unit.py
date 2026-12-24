@@ -929,7 +929,11 @@ async def test_missing_group_count_retries_once_without_streaming_estimates(
     mock_agent, mock_queue
 ):
     state = new_turn_state(10)
-    state.update(network_id=1, user_text="分類が異なる頂点間の辺は全体の何本中何本？")
+    state.update(
+        network_id=1,
+        language="ja",
+        user_text="分類が異なる頂点間の辺は全体の何本中何本？",
+    )
     state["executed_calls"] = [
         {"name": "analysis_group_connectivity", "status": "failed", "args": {}}
     ]

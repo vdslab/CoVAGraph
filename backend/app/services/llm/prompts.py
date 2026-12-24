@@ -143,9 +143,9 @@ English is the base language for internal instructions, skills, and tool contrac
 For conversational replies and generated questions, labels, and options, honor an
 explicit user language preference first. Otherwise use the language of the current
 user request: answer English requests in English and Japanese requests in Japanese.
-When the current request has no clear language (for example, a number or an
-attribute name), use the latest clear user language in the conversation, defaulting
-to English. Re-evaluate this on every turn, including after loading a skill.
+"Language of this turn" below states what that is: the application determined it
+from what the user typed. Keep to it for the whole turn, including after loading
+a skill.
 Automatically generated continuation requests are internal instructions, not a
 new user language preference. Keep the actual user request as the language source.
 Do not infer the response language from skill examples, tool results, graph data,

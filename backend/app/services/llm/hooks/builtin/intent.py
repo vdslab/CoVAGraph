@@ -22,6 +22,7 @@ deliberately broad, and only one nudge is granted per turn.
 import re
 
 from app.core.logging import get_logger
+from app.core.ui_text import say
 
 from ... import markup
 from ...tool_catalog import requests_group_count
@@ -325,6 +326,7 @@ def nudge_group_count(ctx: HookContext) -> None:
 
 
 def missing_count_message(state: dict) -> str:
-    if re.search(r"[ぁ-んァ-ン一-龥]", state.get("user_text") or ""):
-        return "グループ間の辺を集計できなかったため、本数は未確認です。"
-    return "I could not verify the number of edges between groups."
+    return say(
+        state.get("language", "en"),
+        "I could not verify the number of edges between groups.",
+    )
